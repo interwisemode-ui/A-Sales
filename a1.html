@@ -3483,6 +3483,8 @@ window.setRecView=function(v){
 };
 
 let _monthTrendAll=false; // false=최근12개월, true=전체
+// 인도식 표기: 1천만↑ = Crore(C, 소수2자리) / 10만↑ = Lakh(L, 10L 미만은 소수1자리)
+const fmtINR=v=>{const neg=v<0,a=Math.abs(v);let s;if(a>=10000000)s=(a/10000000).toFixed(2)+'C';else if(a>=1000000)s=Math.round(a/100000)+'L';else if(a>=10000)s=(a/100000).toFixed(1)+'L';else s=Math.round(a)+'';return (neg?'-':'')+s;};
 window.setMonthTrend=function(all){ _monthTrendAll=all; if(window.renderRecGraph)renderRecGraph(); };
 function buildMonthlyTrendSvg(){
   const _d=new Date();
@@ -3499,7 +3501,7 @@ function buildMonthlyTrendSvg(){
   const maxV=Math.max(...buckets.map(b=>b.sales),1);
   const W=Math.max(680, buckets.length*76), H=240, PL=12, PR=12, PT=34, PB=42;
   const cw=(W-PL-PR)/buckets.length, bw=Math.min(cw*0.6,52);
-  const fmtV=v=>v>=1000000?(v/1000000).toFixed(1)+'M':(v>=1000?Math.round(v/1000)+'k':v);
+  const fmtV=fmtINR;
   const bars=buckets.map((b,i)=>{
     const v=b.sales; const bh=Math.max((H-PT-PB)*(v/maxV),1);
     const x=PL+i*cw+(cw-bw)/2, y=H-PB-bh;
@@ -3558,7 +3560,7 @@ window.renderRecGraph=function(){
   // Y축 레이블 (막대 차트)
   const yLabels=[0.25,0.5,0.75,1].map(r=>{
     const v=yMax*r;
-    const label=v>=1000?Math.round(v/1000)+'k':Math.round(v)+'';
+    const label=fmtINR(v);
     const y=toY(v);
     return `<text x="${PL+28}" y="${y+3}" text-anchor="end" font-size="9" fill="rgba(220,220,240,0.9)" font-weight="600">${label}</text>
             <line x1="${PL+30}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>`;
@@ -3646,7 +3648,7 @@ window.renderRecGraph=function(){
     ctx.textAlign='right'; ctx.font='bold 9px monospace'; ctx.fillStyle='rgba(220,220,240,0.9)';
     [0.25,0.5,0.75,1].forEach(r=>{
       const v=cumMax*r, y=PT+cH*(1-r);
-      const label=v>=1000?Math.round(v/1000)+'k':Math.round(v)+'';
+      const label=fmtINR(v);
       ctx.fillText(label, PL-4, y+3);
       ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=0.5;
       ctx.beginPath(); ctx.moveTo(PL,y); ctx.lineTo(W-PR,y); ctx.stroke();
@@ -3681,7 +3683,7 @@ window.renderRecGraph=function(){
     const lcx=PL+(n-1)*groupW+groupW/2;
     const bx2=hasPrev?lcx+1+barW+3:lcx+barW/2+3;
     ctx.fillStyle=diffColor; ctx.font='bold 10px monospace'; ctx.textAlign='left';
-    ctx.fillText((diff>=0?'+':'')+Math.round(diff/1000)+'k', Math.min(bx2,W-PR-30), Math.max(toY(cumThis[n-1])-4,PT+10));
+    ctx.fillText((diff>=0?'+':'')+fmtINR(diff), Math.min(bx2,W-PR-30), Math.max(toY(cumThis[n-1])-4,PT+10));
   }
   setTimeout(()=>{
     drawCumChart();
