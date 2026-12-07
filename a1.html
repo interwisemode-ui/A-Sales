@@ -4542,11 +4542,17 @@ const _POSMON={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Au
 function _posDateISO(d){const p=String(d).split('/');return p[2]+'-'+(_POSMON[p[1]]||'01')+'-'+String(p[0]).padStart(2,'0');}
 function _posMonthKey(d){const p=String(d).split('/');return String(p[2]).slice(2)+(_POSMON[p[1]]||'01');}
 function _posGroupOf(pg,name){
-  const g=String(pg||'').toUpperCase();
-  if(g.includes('WINE')||g.includes('LIQUOR')||g.includes('BAR'))return 'LIQUOR';
-  if(g.includes('ROOM'))return 'ROOMS';
-  if(g.includes('BEVERAGE'))return 'BEVERAGE';
-  if(/COKE|SODA|JUICE|RED\s*BULL|TONIC|WATER|BEVERAGE/i.test(String(name)))return 'BEVERAGE';
+  const g=String(pg||'').toUpperCase().trim();
+  const n=String(name||'').toUpperCase();
+  // ① POS 부서/그룹 헤더 기준 (Group Name : / Department Name :)
+  if(/ROOM/.test(g))return 'ROOMS';
+  if(/BEVERAGE|DRINK/.test(g))return 'BEVERAGE';
+  if(/WINE|LIQUOR|LIQOUR|BAR|WHISKY|WHISKEY|MALT|BLEND|BEER|VODKA|\bGIN\b|\bRUM\b|SAKE|SOJU|TEQUILA|COGNAC|BRANDY|CHAMPAGNE|SCOTCH|ALCOHOL/.test(g))return 'LIQUOR';
+  // ② 부서 정보가 없거나 위 목록에 없는 경우 품목명으로 보정
+  if(/ROOM/.test(n))return 'ROOMS';
+  if(/WHISKY|WHISKEY|VODKA|SCOTCH|COGNAC|BRANDY|TEQUILA|CHAMPAGNE|LIQUOR|SAKE|SOJU|WINE|BEER|\bGIN\b|\bRUM\b|CHIVAS|GLENFIDDICH|GLENLIVET|BALLANTINE|J\.?WALKER|JACK\s*DANIEL|OAK\s*SMITH|SUNTORY|ABSOLUT|JAMESON/.test(n))return 'LIQUOR';
+  if(/COKE|COCA|PEPSI|SODA|JUICE|RED\s*BULL|TONIC|\bWATER\b|SPRITE|FANTA|BEVERAGE|DRINK/.test(n))return 'BEVERAGE';
+  // ③ 안주·음식 부서(SNACK / FRUITS 등)와 기본값
   return 'FOOD';
 }
 async function _posPdfPages(file){
@@ -4568,9 +4574,9 @@ function _posParsePage(lines){
   let loc='',grp='';const rows=[];
   for(const s of lines){
     if(/^Location\s*:/.test(s)){loc=(s.replace(/^Location\s*:/,'').split(':')[0]||'').trim();continue;}
-    const gm=s.match(/^Group Name\s*:\s*(.+)$/);
+    const gm=s.match(/^(?:Group|Department)\s+Name\s*:\s*(.+)$/);
     if(gm){grp=gm[1].trim();continue;}
-    if(/^(Group Total|Location Total|Grand Total|Sales Date)/.test(s))continue;
+    if(/^(Group Total|Department Total|Location Total|Grand Total|Sales Date)/.test(s))continue;
     const m=s.match(/^(\d{2}\/[A-Za-z]{3}\/\d{4})\s+(\d+)\s+(.*)$/);
     if(!m)continue;
     const toks=m[3].split(' ');
@@ -4588,7 +4594,7 @@ function _posParseRawRows(rows){ // 엑셀 원본 'YYMM' 시트(일자별 POS �
     const a=String((row&&row[0])||'').trim();
     if(!a)continue;
     if(/Location\s*:/.test(a)){loc=(a.replace(/^.*Location\s*:/,'').split(':')[0]||'').trim();continue;}
-    const gm=a.match(/Group Name\s*:\s*(.+)$/);
+    const gm=a.match(/(?:Group|Department)\s+Name\s*:\s*(.+)$/);
     if(gm){grp=gm[1].trim();continue;}
     if(/Total/.test(a)||a==='Sales Date')continue;
     if(!/^\d{2}\/[A-Za-z]{3}\/\d{4}$/.test(a))continue;
