@@ -913,6 +913,8 @@ tr:hover td{background:rgba(255,255,255,.018);}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, onValue, get, remove, update }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 
 const firebaseConfig = {
@@ -926,6 +928,7 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db  = getDatabase(app);
+const auth = getAuth(app);
 
 const DEFAULT_STAFF=['WALKIN','ABUN','AKA','ALO','AJUNG','ANABO','ANNIE','ATI','BIBI','CATHERINE','CINDY','DAUDAU','DINDIN','ELLI','ELO','ELYSIA','EVIE','FIONA','GRACE','HENNA','JENJEN','JENNY','JESSICA','KAKA','KAKA2','KANI','KEMCHI','KIMKIM','KUKU','LINA','LUCY','MIMI','MARIA','MOII','NINI','NINGNING','NUNU','RUDDY','SEDE','SEMSEM','SEYA','SHILA','SISI','TUSHILA','VINA','WANGWANG','WIWI','ZAIZAI','ZOEY','ADI','AIEN','ALICE','BERNI','KIPI','KIPWA','SUNIN CA','ALI','ALEM','RAFIC','RAZ','PARBIN','SUSIL','SAGAL','ROHIT'];
 const DEFAULT_MGR=['ADI','AIEN','ALICE','BERNI','KIPI','KIPWA'];
@@ -988,6 +991,16 @@ function init(){
     if(tEl)tEl.addEventListener('change',fn);
   });
 
+  bootAuth();
+}
+
+// ── 실시간 DB 리스너 ─────────────────────────────────────────────
+// 익명 로그인이 끝난 뒤에 1회만 시작한다. 콘솔에서 익명 로그인을 켜기
+// 전이거나 인증이 실패해도 기존처럼 바로 시작해 앱이 멈추지 않는다.
+let _realtimeStarted = false;
+function startRealtime(){
+  if(_realtimeStarted) return;   // 중복 초기화 방지
+  _realtimeStarted = true;
   onValue(ref(db,'records'),snap=>{
     records=[];
     if(snap.exists()){
@@ -1061,6 +1074,27 @@ function init(){
     const ti=document.getElementById('tab-items');
     if(ti&&ti.classList.contains('active'))renderItems();
   });
+}
+
+// ── 익명 인증 부트스트랩 ─────────────────────────────────────────
+// 순서: 익명 로그인(또는 저장된 세션 복원) → 실시간 리스너 시작.
+// 아직 콘솔에서 익명 로그인을 켜지 않아 auth/operation-not-allowed 가
+// 나도 경고만 남기고 예전처럼 DB 를 바로 불러온다.
+function bootAuth(){
+  onAuthStateChanged(auth, user=>{
+    if(user) startRealtime();      // 저장된 세션 복원 / 로그인 완료
+  });
+  signInAnonymously(auth).catch(err=>{
+    console.warn('[auth] 익명 로그인 실패 — 기존 규칙으로 계속 진행:', (err&&err.code)||err);
+    startRealtime();
+  });
+  // 안전장치: 인증 응답이 오래 걸려도 앱이 멈추지 않게
+  setTimeout(()=>{
+    if(!_realtimeStarted){
+      console.warn('[auth] 인증 지연 — DB 로드를 먼저 시작합니다.');
+      startRealtime();
+    }
+  }, 8000);
 }
 
 // ROOM
