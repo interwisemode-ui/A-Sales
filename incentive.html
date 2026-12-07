@@ -347,6 +347,7 @@ input:focus,select:focus{border-color:var(--accent);}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, get, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC0MehTEqcHuBIHEBjYGbwoirJhYP7Mo6o",
@@ -359,6 +360,39 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+const auth = getAuth(app);
+
+// ── 익명 인증 부트스트랩 ──────────────────────────────────────
+// 순서: 익명 로그인(또는 저장된 세션 복원) → DB 리스너/로드 시작.
+// 아직 콘솔에서 익명 로그인을 켜지 않아 auth/operation-not-allowed 가 나도
+// 경고만 남기고 예전처럼 DB 를 바로 읽어 앱이 멈추지 않게 한다.
+let _dbReady = false;
+const _dbQueue = [];
+function onDbReady(fn){
+  if(_dbReady){ try{ fn(); }catch(e){ console.error(e); } return; }
+  _dbQueue.push(fn);
+}
+function startDb(){
+  if(_dbReady) return;   // 중복 초기화 방지
+  _dbReady = true;
+  _dbQueue.splice(0).forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
+}
+function bootAuth(){
+  onAuthStateChanged(auth, user=>{
+    if(user) startDb();    // 저장된 세션 복원 / 로그인 완료
+  });
+  signInAnonymously(auth).catch(err=>{
+    console.warn('[auth] 익명 로그인 실패 — 기존 규칙으로 계속 진행:', (err&&err.code)||err);
+    startDb();
+  });
+  // 안전장치: 인증 응답이 오래 걸려도 앱이 멈추지 않게
+  setTimeout(()=>{
+    if(!_dbReady){
+      console.warn('[auth] 인증 지연 — DB 로드를 먼저 시작합니다.');
+      startDb();
+    }
+  }, 8000);
+}
 
 // ── STATE ──────────────────────────────────────────────────
 let staffList = []; // [{name, role}]
@@ -388,7 +422,8 @@ const thisMonth = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,
   document.getElementById('homeMonth').value = thisMonth;
 })();
 
-// 매출장부의 Staff/Manager 목록 불러오기
+// 매출장부의 Staff/Manager 목록 불러오기 (익명 로그인 후 시작)
+onDbReady(()=>{
 onValue(ref(db,'config/staffList'), snap=>{
   const sv = snap.exists() ? snap.val() : [];
   const sNames = Array.isArray(sv) ? sv : Object.values(sv);
@@ -402,6 +437,7 @@ onValue(ref(db,'config/staffList'), snap=>{
     renderStaffTags();
   },{onlyOnce:true});
 },{onlyOnce:true});
+});
 
 // ── SCREEN ────────────────────────────────────────────────
 window.showScreen = function(name){
@@ -1758,7 +1794,9 @@ let _bkCount = 0;
 let _bkLastBookings = null;
 let _bkLastDate = null;
 let _bkStaffList = [];
+onDbReady(()=>{
 onValue(ref(db,'config/staffList'), function(snap){ if(snap.exists()){ const v=snap.val(); _bkStaffList=Array.isArray(v)?v:Object.values(v); } });
+});
 
 function _mkSel(cls, opts, rowId){
   const onChange = cls==='bk-nation'&&rowId ? 'onchange="bkNationChange(this)"' : '';
@@ -1965,8 +2003,11 @@ window.bkCopy = function(){
   const el=document.getElementById('bkDate');
   if(el){ el.value=todayVal; el.onchange=function(){bkCheckSaved(el.value);}; }
   window.bkAddRow(); window.bkAddRow(); window.bkAddRow();
-  setTimeout(function(){bkCheckSaved(todayVal);},1000);
+  setTimeout(function(){ onDbReady(function(){ bkCheckSaved(todayVal); }); },1000);
 })();
+
+// 익명 로그인 시작 (모든 DB 접근은 로그인 완료 후 실행됨)
+bootAuth();
 
 </script>
 </body>
