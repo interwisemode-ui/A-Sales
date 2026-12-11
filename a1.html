@@ -1060,6 +1060,8 @@ function startRealtime(){
       managerList=Array.isArray(v)?v:Object.values(v);
     }
     renderPickers();renderManageGrid();
+    // 매니저 명단이 (늦게) 로드/갱신되면 출근부도 다시 그려 매니저 섹션에 반영
+    if(_lastAttData) renderAttFromFirebase(_lastAttData);
   });
   onValue(ref(db,'config/itemSales'),snap=>{
     itemSales=snap.exists()?(snap.val()||{}):{};
