@@ -687,7 +687,7 @@ tr:hover td{background:rgba(255,255,255,.018);}
             <input class="input-field" type="month" id="profitMonth" onchange="window.renderProfit()" style="font-size:11px;width:auto;">
             <button class="quick-btn" onclick="window.setProfitMonth('this')">이번달</button>
             <button class="quick-btn" onclick="window.setProfitMonth('last')">지난달</button>
-            <button class="quick-btn" id="profitCaptureBtn" onclick="window.captureProfit()" title="Today's Report 위까지 한 장 이미지로 저장">📷 캡쳐</button>
+            <button class="quick-btn" id="profitCaptureBtn" onclick="window.captureProfit()" title="손익결산을 모바일 공유용 이미지로 만들어 클립보드에 복사">📋 이미지복사</button>
           </div>
         </div>
         <div id="profitContent"></div>
@@ -3187,37 +3187,66 @@ window.toggleProfitDetail=function(){
   const b=document.getElementById('profitDetailToggle');
   if(b)b.textContent=open?'▸ 상세 내역 보기':'▾ 상세 내역 접기';
 };
-// 손익결산 화면을 한 장 이미지로 저장 (Today's Report 제외, 그 위까지)
+// 모바일 공유용 좁은 손익 카드(440px·큰 글씨) 생성
+function _buildProfitShareEl(s){
+  const won=v=>'₹'+fmtWon(Math.round(v||0));
+  const pcol=s.profit>=0?'#34d399':'#f87171';
+  const margin=s.salesTotal>0?(s.profit/s.salesTotal*100).toFixed(1)+'%':'-';
+  const el=document.createElement('div');
+  el.style.cssText="position:fixed;left:-10000px;top:0;width:440px;background:#0a0a0f;color:#e8e8f0;font-family:'Noto Sans KR',sans-serif;padding:22px;box-sizing:border-box;";
+  const tile=(lab,val,col)=>`<div style="flex:1;min-width:0;background:#18181f;border:1px solid #2a2a38;border-radius:12px;padding:12px 14px;">
+    <div style="font-size:13px;color:#9898b0;margin-bottom:5px;">${lab}</div>
+    <div style="font-size:21px;font-weight:700;font-family:'JetBrains Mono',monospace;color:${col};white-space:nowrap;">${val}</div></div>`;
+  const line=(lab,val,o)=>{o=o||{};return `<div style="display:flex;justify-content:space-between;align-items:baseline;${o.top?'border-top:1px solid #2a2a38;':''}${o.bg?'background:'+o.bg+';border-radius:6px;':''}padding:${o.pad||'8px'};">
+    <span style="font-size:${o.lf||16}px;color:${o.lc||'#e8e8f0'};font-weight:${o.lw||700};${o.indent?'padding-left:14px;':''}">${lab}</span>
+    <span style="font-size:${o.vf||16}px;font-family:'JetBrains Mono',monospace;font-weight:${o.vw||700};color:${o.vc||'#e8e8f0'};">${val}</span></div>`;};
+  const sub=(lab,val)=>line(lab,won(val),{lf:13,vf:13,lw:400,vw:400,lc:'#9898b0',vc:'#9898b0',indent:true,pad:'4px 8px'});
+  let h=`<div style="text-align:center;margin-bottom:16px;">
+    <div style="font-size:18px;font-weight:700;color:#a99ef8;">${s.year}년 ${s.month}월 손익결산</div>
+    <div style="font-size:12px;color:#606078;margin-top:3px;">${s.baseDisp} 현재</div></div>`;
+  h+=`<div style="display:flex;gap:8px;margin-bottom:8px;">${tile('매출',won(s.salesTotal),'#a99ef8')}${tile('지출',won(s.expTot),'#f87171')}</div>`;
+  h+=`<div style="display:flex;gap:8px;margin-bottom:16px;">${tile(s.profit>=0?'순이익':'순손실',won(Math.abs(s.profit)),pcol)}${tile('마진율',margin,pcol)}</div>`;
+  h+=line('매출',won(s.salesTotal),{vc:'#a99ef8'});
+  if(s.card>0)h+=sub('카드',s.card); if(s.upi>0)h+=sub('UPI',s.upi); if(s.cash>0)h+=sub('현금',s.cash);
+  h+=line('고정비',won(s.fixedTot),{top:true});
+  if(s.labor>0)h+=sub('급여·인센티브',s.labor); if(s.rent>0)h+=sub('임대료',s.rent); if(s.mgmt>0)h+=sub('관리비',s.mgmt);
+  h+=line('비용',won(s.varTot),{top:true});
+  (s.varItems||[]).forEach(it=>{ if(it[1]>0)h+=sub(it[0],it[1]); });
+  if(s.tax>0)h+=line('TAX',won(s.tax),{top:true});
+  if(s.lic>0)h+=line('라이선스',won(s.lic),{top:true});
+  h+=line('비용 합계',won(s.expTot),{top:true,vc:'#f87171',lc:'#f87171',bg:'rgba(248,113,113,0.1)'});
+  h+=line((s.profit>=0?'순이익':'순손실')+' ('+margin+')',won(Math.abs(s.profit)),{top:true,lf:17,vf:18,vc:pcol,lc:pcol,bg:(s.profit>=0?'rgba(52,211,153,0.12)':'rgba(248,113,113,0.14)')});
+  el.innerHTML=h;
+  return el;
+}
+// 손익결산 → 좁은 공유 카드 이미지로 만들어 클립보드에 복사 (실패 시 저장)
 window.captureProfit=function(){
-  const target=document.getElementById('profitSubContent-summary');
-  if(!target||target.style.display==='none'){ if(window.showToast)showToast('손익결산 탭에서 눌러주세요'); return; }
+  const s=window._profitSnapshot;
+  if(!s){ if(window.showToast)showToast('손익결산을 먼저 불러오세요'); return; }
   const btn=document.getElementById('profitCaptureBtn');
-  const cf=document.getElementById('cashFlowContent'); // 💵 Today's Report → 캡쳐에서 제외
-  const dw=document.getElementById('profitDetailWrap'); // 상세는 캡쳐 때 펼쳐서 전체 포함
-  const tg=document.getElementById('profitDetailToggle');
+  const reset=()=>{ if(btn)btn.textContent='📋 이미지복사'; };
   const _do=()=>{
-    const btnPrev=btn?btn.style.display:''; if(btn)btn.style.display='none';
-    const cfPrev=cf?cf.style.display:''; if(cf)cf.style.display='none';
-    const dwPrev=dw?dw.style.display:''; if(dw)dw.style.display='block';
-    const tgPrev=tg?tg.style.display:''; if(tg)tg.style.display='none';
-    const restore=()=>{ if(btn)btn.style.display=btnPrev; if(cf)cf.style.display=cfPrev; if(dw)dw.style.display=dwPrev; if(tg)tg.style.display=tgPrev; };
-    window.html2canvas(target,{backgroundColor:'#0a0a0f',scale:2,useCORS:true,windowWidth:target.scrollWidth,width:target.scrollWidth}).then(canvas=>{
-      restore();
-      const mk=(document.getElementById('profitMonth')||{}).value||'';
-      const a=document.createElement('a');
-      a.download='손익결산_'+(mk||'capture')+'.png';
-      a.href=canvas.toDataURL('image/png');
-      document.body.appendChild(a); a.click(); a.remove();
-      if(window.showToast)showToast('✓ 손익 화면 이미지 저장됨');
-    }).catch(e=>{ restore(); if(window.showToast)showToast('캡쳐 실패: '+((e&&e.message)||e)); });
+    const card=_buildProfitShareEl(s);
+    document.body.appendChild(card);
+    window.html2canvas(card,{backgroundColor:'#0a0a0f',scale:3,width:440,windowWidth:440}).then(canvas=>{
+      card.remove();
+      const mk=(document.getElementById('profitMonth')||{}).value||'capture';
+      canvas.toBlob(async(blob)=>{
+        let copied=false;
+        try{ if(navigator.clipboard&&window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); copied=true; } }catch(e){}
+        if(copied){ if(window.showToast)showToast('✓ 이미지 복사됨 — 메신저에 붙여넣기(Ctrl+V / 길게눌러 붙여넣기)'); }
+        else{ const a=document.createElement('a'); a.download='손익결산_'+mk+'.png'; a.href=URL.createObjectURL(blob); document.body.appendChild(a); a.click(); a.remove(); if(window.showToast)showToast('클립보드 미지원 — 이미지로 저장했어요'); }
+        reset();
+      },'image/png');
+    }).catch(e=>{ card.remove(); reset(); if(window.showToast)showToast('캡쳐 실패: '+((e&&e.message)||e)); });
   };
-  if(window.html2canvas){ _do(); return; }
   if(btn)btn.textContent='⏳...';
-  const s=document.createElement('script');
-  s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-  s.onload=()=>{ if(btn)btn.textContent='📷 캡쳐'; _do(); };
-  s.onerror=()=>{ if(btn)btn.textContent='📷 캡쳐'; if(window.showToast)showToast('캡쳐 모듈 로드 실패 — 인터넷 확인'); };
-  document.head.appendChild(s);
+  if(window.html2canvas){ _do(); return; }
+  const sc=document.createElement('script');
+  sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  sc.onload=()=>_do();
+  sc.onerror=()=>{ reset(); if(window.showToast)showToast('캡쳐 모듈 로드 실패 — 인터넷 확인'); };
+  document.head.appendChild(sc);
 };
 window.renderStaffStats=renderStaffStats;
 
@@ -5890,6 +5919,8 @@ function renderProfit(){
         // 그래프용 캐시 저장
         const _profitMonthKey = document.getElementById('profitMonth')?.value||'';
         if(_profitMonthKey) profitPeriodCache[_profitMonthKey] = {sales:salesTotal, expense:expTot, profit:profitVal, dv:sumDividend(separateCatTotals)};
+        // 캡쳐/공유용 스냅샷 (좁은 공유 카드에서 사용)
+        window._profitSnapshot={year,month,baseDisp,salesTotal,card:cardVal,upi:upiVal,cash:cashVal,labor:laborVal,rent:rentVal,mgmt:mgmtVal,fixedTot,varItems:varItems.slice(),varTot,tax:taxVal,lic:licVal,expTot,profit:profitVal};
 
         const pct=(v)=>salesTotal>0?((v/salesTotal)*100).toFixed(1)+'%':'-';
         const fmt=(v)=>v>0?'₹'+fmtWon(v):'-';
