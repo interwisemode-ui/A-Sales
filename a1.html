@@ -687,6 +687,7 @@ tr:hover td{background:rgba(255,255,255,.018);}
             <input class="input-field" type="month" id="profitMonth" onchange="window.renderProfit()" style="font-size:11px;width:auto;">
             <button class="quick-btn" onclick="window.setProfitMonth('this')">이번달</button>
             <button class="quick-btn" onclick="window.setProfitMonth('last')">지난달</button>
+            <button class="quick-btn" id="profitCaptureBtn" onclick="window.captureProfit()" title="Today's Report 위까지 한 장 이미지로 저장">📷 캡쳐</button>
           </div>
         </div>
         <div id="profitContent"></div>
@@ -3176,6 +3177,34 @@ window.switchTab=switchTab;
 window.loadExpenseFile=loadExpenseFile;
 window.setProfitMonth=setProfitMonth;
 window.renderProfit=renderProfit;
+// 손익결산 화면을 한 장 이미지로 저장 (Today's Report 제외, 그 위까지)
+window.captureProfit=function(){
+  const target=document.getElementById('profitSubContent-summary');
+  if(!target||target.style.display==='none'){ if(window.showToast)showToast('손익결산 탭에서 눌러주세요'); return; }
+  const btn=document.getElementById('profitCaptureBtn');
+  const cf=document.getElementById('cashFlowContent'); // 💵 Today's Report → 캡쳐에서 제외
+  const _do=()=>{
+    const btnPrev=btn?btn.style.display:''; if(btn)btn.style.display='none';
+    const cfPrev=cf?cf.style.display:''; if(cf)cf.style.display='none';
+    const restore=()=>{ if(btn)btn.style.display=btnPrev; if(cf)cf.style.display=cfPrev; };
+    window.html2canvas(target,{backgroundColor:'#0a0a0f',scale:2,useCORS:true,windowWidth:target.scrollWidth,width:target.scrollWidth}).then(canvas=>{
+      restore();
+      const mk=(document.getElementById('profitMonth')||{}).value||'';
+      const a=document.createElement('a');
+      a.download='손익결산_'+(mk||'capture')+'.png';
+      a.href=canvas.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      if(window.showToast)showToast('✓ 손익 화면 이미지 저장됨');
+    }).catch(e=>{ restore(); if(window.showToast)showToast('캡쳐 실패: '+((e&&e.message)||e)); });
+  };
+  if(window.html2canvas){ _do(); return; }
+  if(btn)btn.textContent='⏳...';
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  s.onload=()=>{ if(btn)btn.textContent='📷 캡쳐'; _do(); };
+  s.onerror=()=>{ if(btn)btn.textContent='📷 캡쳐'; if(window.showToast)showToast('캡쳐 모듈 로드 실패 — 인터넷 확인'); };
+  document.head.appendChild(s);
+};
 window.renderStaffStats=renderStaffStats;
 
 // ── 스태프 상세 분석 ────────────────────────────────────────
