@@ -3197,10 +3197,12 @@ function _buildProfitShareEl(s){
   const tile=(lab,val,col)=>`<div style="flex:1;min-width:0;background:#18181f;border:1px solid #2a2a38;border-radius:12px;padding:12px 14px;">
     <div style="font-size:13px;color:#9898b0;margin-bottom:5px;">${lab}</div>
     <div style="font-size:21px;font-weight:700;font-family:'JetBrains Mono',monospace;color:${col};white-space:nowrap;">${val}</div></div>`;
-  const line=(lab,val,o)=>{o=o||{};return `<div style="display:flex;justify-content:space-between;align-items:baseline;${o.top?'border-top:1px solid #2a2a38;':''}${o.bg?'background:'+o.bg+';border-radius:6px;':''}padding:${o.pad||'8px'};">
-    <span style="font-size:${o.lf||16}px;color:${o.lc||'#e8e8f0'};font-weight:${o.lw||700};${o.indent?'padding-left:14px;':''}">${lab}</span>
-    <span style="font-size:${o.vf||16}px;font-family:'JetBrains Mono',monospace;font-weight:${o.vw||700};color:${o.vc||'#e8e8f0'};">${val}</span></div>`;};
-  const sub=(lab,val)=>line(lab,won(val),{lf:13,vf:13,lw:400,vw:400,lc:'#9898b0',vc:'#9898b0',indent:true,pad:'4px 8px'});
+  const pct=v=>s.salesTotal>0?(v/s.salesTotal*100).toFixed(1)+'%':'-';
+  const line=(lab,val,o)=>{o=o||{};const p=(o.pct!==undefined)?o.pct:'';return `<div style="display:flex;align-items:baseline;${o.top?'border-top:1px solid #2a2a38;':''}${o.bg?'background:'+o.bg+';border-radius:6px;':''}padding:${o.pad||'8px'};">
+    <span style="flex:1;min-width:0;font-size:${o.lf||16}px;color:${o.lc||'#e8e8f0'};font-weight:${o.lw||700};${o.indent?'padding-left:14px;':''}">${lab}</span>
+    <span style="width:132px;text-align:right;font-size:${o.vf||16}px;font-family:'JetBrains Mono',monospace;font-weight:${o.vw||700};color:${o.vc||'#e8e8f0'};">${val}</span>
+    <span style="width:52px;text-align:right;font-size:${o.pf||13}px;font-family:'JetBrains Mono',monospace;color:${o.pc||'#606078'};">${p}</span></div>`;};
+  const sub=(lab,val)=>line(lab,won(val),{lf:13,vf:13,lw:400,vw:400,lc:'#9898b0',vc:'#9898b0',indent:true,pad:'4px 8px',pct:pct(val)});
   const _dot=d=>String(d||'').replace(/-/g,'.');
   const _period=(s.periodFrom&&s.periodTo)?`${_dot(s.periodFrom)}~${_dot(s.periodTo)}`:'';
   let h=`<div style="text-align:center;margin-bottom:16px;">
@@ -3209,16 +3211,16 @@ function _buildProfitShareEl(s){
     <div style="font-size:11px;color:#606078;margin-top:2px;">${s.baseDisp} 현재</div></div>`;
   h+=`<div style="display:flex;gap:8px;margin-bottom:8px;">${tile('매출',won(s.salesTotal),'#a99ef8')}${tile('지출',won(s.expTot),'#f87171')}</div>`;
   h+=`<div style="display:flex;gap:8px;margin-bottom:16px;">${tile(s.profit>=0?'순이익':'순손실',won(Math.abs(s.profit)),pcol)}${tile('마진율',margin,pcol)}</div>`;
-  h+=line('매출',won(s.salesTotal),{vc:'#a99ef8'});
+  h+=line('매출',won(s.salesTotal),{vc:'#a99ef8',pct:pct(s.salesTotal),pc:'#9898b0'});
   if(s.card>0)h+=sub('카드',s.card); if(s.upi>0)h+=sub('UPI',s.upi); if(s.cash>0)h+=sub('현금',s.cash);
-  h+=line('고정비',won(s.fixedTot),{top:true});
+  h+=line('고정비',won(s.fixedTot),{top:true,pct:pct(s.fixedTot)});
   if(s.labor>0)h+=sub('급여·인센티브',s.labor); if(s.rent>0)h+=sub('임대료',s.rent); if(s.mgmt>0)h+=sub('관리비',s.mgmt);
-  h+=line('비용',won(s.varTot),{top:true});
+  h+=line('비용',won(s.varTot),{top:true,pct:pct(s.varTot)});
   (s.varItems||[]).forEach(it=>{ if(it[1]>0)h+=sub(it[0],it[1]); });
-  if(s.tax>0)h+=line('TAX',won(s.tax),{top:true});
-  if(s.lic>0)h+=line('라이선스',won(s.lic),{top:true});
-  h+=line('비용 합계',won(s.expTot),{top:true,vc:'#f87171',lc:'#f87171',bg:'rgba(248,113,113,0.1)'});
-  h+=line((s.profit>=0?'순이익':'순손실')+' ('+margin+')',won(Math.abs(s.profit)),{top:true,lf:17,vf:18,vc:pcol,lc:pcol,bg:(s.profit>=0?'rgba(52,211,153,0.12)':'rgba(248,113,113,0.14)')});
+  if(s.tax>0)h+=line('TAX',won(s.tax),{top:true,pct:pct(s.tax)});
+  if(s.lic>0)h+=line('라이선스',won(s.lic),{top:true,pct:pct(s.lic)});
+  h+=line('비용 합계',won(s.expTot),{top:true,vc:'#f87171',lc:'#f87171',bg:'rgba(248,113,113,0.1)',pct:pct(s.expTot),pc:'#f87171'});
+  h+=line(s.profit>=0?'순이익':'순손실',won(Math.abs(s.profit)),{top:true,lf:17,vf:18,vc:pcol,lc:pcol,bg:(s.profit>=0?'rgba(52,211,153,0.12)':'rgba(248,113,113,0.14)'),pct:margin,pc:pcol,pf:14});
   el.innerHTML=h;
   return el;
 }
