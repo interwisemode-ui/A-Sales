@@ -913,8 +913,6 @@ tr:hover td{background:rgba(255,255,255,.018);}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, onValue, get, remove, update }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, signInAnonymously, onAuthStateChanged }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 
 const firebaseConfig = {
@@ -928,7 +926,6 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db  = getDatabase(app);
-const auth = getAuth(app);
 
 const DEFAULT_STAFF=['WALKIN','ABUN','AKA','ALO','AJUNG','ANABO','ANNIE','ATI','BIBI','CATHERINE','CINDY','DAUDAU','DINDIN','ELLI','ELO','ELYSIA','EVIE','FIONA','GRACE','HENNA','JENJEN','JENNY','JESSICA','KAKA','KAKA2','KANI','KEMCHI','KIMKIM','KUKU','LINA','LUCY','MIMI','MARIA','MOII','NINI','NINGNING','NUNU','RUDDY','SEDE','SEMSEM','SEYA','SHILA','SISI','TUSHILA','VINA','WANGWANG','WIWI','ZAIZAI','ZOEY','ADI','AIEN','ALICE','BERNI','KIPI','KIPWA','SUNIN CA','ALI','ALEM','RAFIC','RAZ','PARBIN','SUSIL','SAGAL','ROHIT'];
 const DEFAULT_MGR=['ADI','AIEN','ALICE','BERNI','KIPI','KIPWA'];
@@ -991,16 +988,6 @@ function init(){
     if(tEl)tEl.addEventListener('change',fn);
   });
 
-  bootAuth();
-}
-
-// ── 실시간 DB 리스너 ─────────────────────────────────────────────
-// 익명 로그인이 끝난 뒤에 1회만 시작한다. 콘솔에서 익명 로그인을 켜기
-// 전이거나 인증이 실패해도 기존처럼 바로 시작해 앱이 멈추지 않는다.
-let _realtimeStarted = false;
-function startRealtime(){
-  if(_realtimeStarted) return;   // 중복 초기화 방지
-  _realtimeStarted = true;
   onValue(ref(db,'records'),snap=>{
     records=[];
     if(snap.exists()){
@@ -1074,27 +1061,6 @@ function startRealtime(){
     const ti=document.getElementById('tab-items');
     if(ti&&ti.classList.contains('active'))renderItems();
   });
-}
-
-// ── 익명 인증 부트스트랩 ─────────────────────────────────────────
-// 순서: 익명 로그인(또는 저장된 세션 복원) → 실시간 리스너 시작.
-// 아직 콘솔에서 익명 로그인을 켜지 않아 auth/operation-not-allowed 가
-// 나도 경고만 남기고 예전처럼 DB 를 바로 불러온다.
-function bootAuth(){
-  onAuthStateChanged(auth, user=>{
-    if(user) startRealtime();      // 저장된 세션 복원 / 로그인 완료
-  });
-  signInAnonymously(auth).catch(err=>{
-    console.warn('[auth] 익명 로그인 실패 — 기존 규칙으로 계속 진행:', (err&&err.code)||err);
-    startRealtime();
-  });
-  // 안전장치: 인증 응답이 오래 걸려도 앱이 멈추지 않게
-  setTimeout(()=>{
-    if(!_realtimeStarted){
-      console.warn('[auth] 인증 지연 — DB 로드를 먼저 시작합니다.');
-      startRealtime();
-    }
-  }, 8000);
 }
 
 // ROOM
@@ -4542,17 +4508,11 @@ const _POSMON={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Au
 function _posDateISO(d){const p=String(d).split('/');return p[2]+'-'+(_POSMON[p[1]]||'01')+'-'+String(p[0]).padStart(2,'0');}
 function _posMonthKey(d){const p=String(d).split('/');return String(p[2]).slice(2)+(_POSMON[p[1]]||'01');}
 function _posGroupOf(pg,name){
-  const g=String(pg||'').toUpperCase().trim();
-  const n=String(name||'').toUpperCase();
-  // ① POS 부서/그룹 헤더 기준 (Group Name : / Department Name :)
-  if(/ROOM/.test(g))return 'ROOMS';
-  if(/BEVERAGE|DRINK/.test(g))return 'BEVERAGE';
-  if(/WINE|LIQUOR|LIQOUR|BAR|WHISKY|WHISKEY|MALT|BLEND|BEER|VODKA|\bGIN\b|\bRUM\b|SAKE|SOJU|TEQUILA|COGNAC|BRANDY|CHAMPAGNE|SCOTCH|ALCOHOL/.test(g))return 'LIQUOR';
-  // ② 부서 정보가 없거나 위 목록에 없는 경우 품목명으로 보정
-  if(/ROOM/.test(n))return 'ROOMS';
-  if(/WHISKY|WHISKEY|VODKA|SCOTCH|COGNAC|BRANDY|TEQUILA|CHAMPAGNE|LIQUOR|SAKE|SOJU|WINE|BEER|\bGIN\b|\bRUM\b|CHIVAS|GLENFIDDICH|GLENLIVET|BALLANTINE|J\.?WALKER|JACK\s*DANIEL|OAK\s*SMITH|SUNTORY|ABSOLUT|JAMESON/.test(n))return 'LIQUOR';
-  if(/COKE|COCA|PEPSI|SODA|JUICE|RED\s*BULL|TONIC|\bWATER\b|SPRITE|FANTA|BEVERAGE|DRINK/.test(n))return 'BEVERAGE';
-  // ③ 안주·음식 부서(SNACK / FRUITS 등)와 기본값
+  const g=String(pg||'').toUpperCase();
+  if(g.includes('WINE')||g.includes('LIQUOR')||g.includes('BAR'))return 'LIQUOR';
+  if(g.includes('ROOM'))return 'ROOMS';
+  if(g.includes('BEVERAGE'))return 'BEVERAGE';
+  if(/COKE|SODA|JUICE|RED\s*BULL|TONIC|WATER|BEVERAGE/i.test(String(name)))return 'BEVERAGE';
   return 'FOOD';
 }
 async function _posPdfPages(file){
@@ -4574,9 +4534,9 @@ function _posParsePage(lines){
   let loc='',grp='';const rows=[];
   for(const s of lines){
     if(/^Location\s*:/.test(s)){loc=(s.replace(/^Location\s*:/,'').split(':')[0]||'').trim();continue;}
-    const gm=s.match(/^(?:Group|Department)\s+Name\s*:\s*(.+)$/);
+    const gm=s.match(/^Group Name\s*:\s*(.+)$/);
     if(gm){grp=gm[1].trim();continue;}
-    if(/^(Group Total|Department Total|Location Total|Grand Total|Sales Date)/.test(s))continue;
+    if(/^(Group Total|Location Total|Grand Total|Sales Date)/.test(s))continue;
     const m=s.match(/^(\d{2}\/[A-Za-z]{3}\/\d{4})\s+(\d+)\s+(.*)$/);
     if(!m)continue;
     const toks=m[3].split(' ');
@@ -4594,7 +4554,7 @@ function _posParseRawRows(rows){ // 엑셀 원본 'YYMM' 시트(일자별 POS �
     const a=String((row&&row[0])||'').trim();
     if(!a)continue;
     if(/Location\s*:/.test(a)){loc=(a.replace(/^.*Location\s*:/,'').split(':')[0]||'').trim();continue;}
-    const gm=a.match(/(?:Group|Department)\s+Name\s*:\s*(.+)$/);
+    const gm=a.match(/Group Name\s*:\s*(.+)$/);
     if(gm){grp=gm[1].trim();continue;}
     if(/Total/.test(a)||a==='Sales Date')continue;
     if(!/^\d{2}\/[A-Za-z]{3}\/\d{4}$/.test(a))continue;
@@ -6625,12 +6585,19 @@ function parseAttendance(raw){
   const monthKey=`${year}-${String(month).padStart(2,'0')}`;
   document.getElementById('attMonthBadge').textContent=`${year}년 ${month}월`;
 
-  // 스태프 행: row3=Name행, row4~=스태프 (A열=이름)
+  // 스태프 행: row3=Name행, row4~=스태프 (A열=이름). 2F/3F 행은 층 구분·소계로 처리
   const staffData=[];
+  const floorSub={}; // 층별 날짜별 소계 {'2층':[...], '3층':[...]}
+  let curFloor='';
   for(let r=4;r<raw.length;r++){
     const row=raw[r]||[];
     const name=String(row[0]||'').trim();
     if(!name||name==='-')continue;
+    // 층 구분/소계 행(2F·3F·2층·3층): 소계로 저장하고, 이후 직원을 그 층으로 태깅
+    const fm=name.match(/^([23])\s*(층|[fF])$/);
+    if(fm){ curFloor=fm[1]+'층'; floorSub[curFloor]=dates.map(({col})=>{const n=parseInt(row[col]);return isNaN(n)?'':n;}); continue; }
+    // 기타 소계/합계/TOTAL 행은 직원이 아니므로 건너뛰기
+    if(/^(소계|합계|total|sub-?total)$/i.test(name))continue;
 
     const entries=[];
     let totalMins=0,presentCnt=0,lateCnt=0,absentCnt=0;
@@ -6665,7 +6632,7 @@ function parseAttendance(raw){
     });
 
     const avgTime=presentCnt>0?fmtMins(Math.round(totalMins/presentCnt)):'-';
-    staffData.push({name,entries,presentCnt,lateCnt,absentCnt,avgTime});
+    staffData.push({name,floor:curFloor,entries,presentCnt,lateCnt,absentCnt,avgTime});
   }
 
   // 4행(index 3): 날짜별 출근인원
@@ -6684,12 +6651,14 @@ function parseAttendance(raw){
     monthKey,year,month,
     updatedAt:new Date().toISOString(),
     dailyHeadCount,
+    floorSub,
     dates:dates.map(({date})=>({
       dateStr:`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`,
       dow:date.getDay()
     })),
     staff:staffData.map(s=>({
       name:s.name,
+      floor:s.floor||'',
       presentCnt:s.presentCnt,
       lateCnt:s.lateCnt,
       absentCnt:s.absentCnt,
@@ -6700,7 +6669,7 @@ function parseAttendance(raw){
   set(ref(db,'attendance/'+monthKey), attPayload)
     .then(()=>showToast('✓ 출근부 저장됨 (모든 기기에서 공유)'))
     .catch(e=>showToast('⚠ 저장 오류: '+e.message));
-  renderAttTable(staffData,dates,dailyHeadCount);
+  renderAttTable(staffData,dates,dailyHeadCount,floorSub);
 }
 
 function parseTimeStr(s){
@@ -6760,6 +6729,7 @@ function renderAttFromFirebase(data){
     const presentCnt=entries.filter(e=>e.type==='present'||e.type==='late'||(e.time&&e.time!=='-'&&e.time!=='0'&&e.time!=='')).length;
     return {
     name:s.name,
+    floor:s.floor||'',
     presentCnt,
     lateCnt:s.lateCnt,
     absentCnt:s.absentCnt,
@@ -6770,7 +6740,7 @@ function renderAttFromFirebase(data){
   if(attView==='card'){
     renderAttCards(staffData);
   } else {
-    renderAttTable(staffData,dates,data.dailyHeadCount||{});
+    renderAttTable(staffData,dates,data.dailyHeadCount||{},data.floorSub||{});
   }
 }
 
@@ -6799,7 +6769,7 @@ function renderAttCards(staffData){
     </div>`).join('')+'</div>';
 }
 
-function renderAttTable(staffData,dates,dailyHeadCount={}){
+function renderAttTable(staffData,dates,dailyHeadCount={},floorSub={}){
   if(!staffData.length){document.getElementById('attContent').innerHTML='<div style="color:var(--text3);padding:20px">데이터 없음</div>';return;}
   // 카드 뷰면 별도 렌더
   if(attView==='card'){ renderAttCards(staffData); return; }
@@ -6814,7 +6784,7 @@ function renderAttTable(staffData,dates,dailyHeadCount={}){
     return `<th style="${color}">${date.getDate()}<br><span style="font-size:9px">${dow}</span>${hc?`<br><span style="font-size:9px;color:var(--green);font-weight:700">${hc}명</span>`:'&nbsp;'}</th>`;
   }).join('');
 
-  const rows=staffData.map(s=>{
+  const staffRow=(s)=>{
     const cells=s.entries.map(e=>{
       let cls='att-absent',txt='-';
       if(e.type==='present'){cls='att-present';txt=e.time;}
@@ -6831,7 +6801,29 @@ function renderAttTable(staffData,dates,dailyHeadCount={}){
       <td class="stat-avg">${s.avgTime}</td>
       ${cells}
     </tr>`;
-  }).join('');
+  };
+  // 층별(2층/3층) 색상 소계 행 — 섹션 구분용
+  const subColors={'2층':{bg:'rgba(96,165,250,0.18)',fg:'#60a5fa'},'3층':{bg:'rgba(240,136,62,0.18)',fg:'#f0883e'}};
+  const subRow=(floor)=>{
+    const c=subColors[floor]||{bg:'rgba(148,163,184,0.18)',fg:'var(--text2)'};
+    const sub=floorSub[floor]||[];
+    const dcells=dates.map((d,i)=>`<td style="background:${c.bg};color:${c.fg};font-weight:700;text-align:center;">${(sub[i]===0||sub[i])?sub[i]:''}</td>`).join('');
+    return `<tr style="background:${c.bg};">
+      <td class="att-name" style="color:${c.fg};font-weight:700;">${floor} 소계</td>
+      <td style="background:${c.bg}"></td><td style="background:${c.bg}"></td><td style="background:${c.bg}"></td><td style="background:${c.bg}"></td>
+      ${dcells}</tr>`;
+  };
+  // 층 순서(2층→3층→기타)로 묶고, 각 층 앞에 색상 소계 행 삽입
+  const floorsOrder=[];
+  staffData.forEach(s=>{const f=s.floor||'';if(!floorsOrder.includes(f))floorsOrder.push(f);});
+  floorsOrder.sort((a,b)=>((parseInt(a)||99)-(parseInt(b)||99)));
+  let rows='';
+  floorsOrder.forEach(floor=>{
+    const group=staffData.filter(s=>(s.floor||'')===floor);
+    if(!group.length)return;
+    if(floor)rows+=subRow(floor);
+    rows+=group.map(staffRow).join('');
+  });
 
   // 금토 / 평일 평균 출근 인원 계산
   const weekdayHC=[], friSatHC=[];
