@@ -6831,25 +6831,27 @@ function renderAttTable(staffData,dates,dailyHeadCount={},floorSub={}){
     </tr>`;
   };
   // 층별(2층/3층) 색상 소계 행 — 섹션 구분용
-  const subColors={'2층':{bg:'rgba(96,165,250,0.18)',fg:'#60a5fa'},'3층':{bg:'rgba(240,136,62,0.18)',fg:'#f0883e'}};
+  const subColors={'2층':{bg:'rgba(96,165,250,0.18)',fg:'#60a5fa'},'3층':{bg:'rgba(240,136,62,0.18)',fg:'#f0883e'},'매니저':{bg:'rgba(251,191,36,0.16)',fg:'#fbbf24'}};
   const subRow=(floor)=>{
     const c=subColors[floor]||{bg:'rgba(148,163,184,0.18)',fg:'var(--text2)'};
     const sub=floorSub[floor]||[];
     const dcells=dates.map((d,i)=>`<td style="background:${c.bg};color:${c.fg};font-weight:700;text-align:center;">${(sub[i]===0||sub[i])?sub[i]:''}</td>`).join('');
     return `<tr style="background:${c.bg};">
-      <td class="att-name" style="color:${c.fg};font-weight:700;">${floor} 소계</td>
+      <td class="att-name" style="color:${c.fg};font-weight:700;">${floor==='매니저'?'🌟 매니저':floor+' 소계'}</td>
       <td style="background:${c.bg}"></td><td style="background:${c.bg}"></td><td style="background:${c.bg}"></td><td style="background:${c.bg}"></td>
       ${dcells}</tr>`;
   };
-  // 층 순서(2층→3층→기타)로 묶고, 각 층 앞에 색상 소계 행 삽입
-  const floorsOrder=[];
-  staffData.forEach(s=>{const f=s.floor||'';if(!floorsOrder.includes(f))floorsOrder.push(f);});
-  floorsOrder.sort((a,b)=>((parseInt(a)||99)-(parseInt(b)||99)));
+  // 그룹: 매니저(☀️ 명단)는 층과 무관하게 '매니저' 섹션으로, 나머지는 2층→3층. 각 섹션 앞에 색상 행
+  const gkOf=(s)=> (typeof managerList!=='undefined' && managerList.includes(s.name)) ? '매니저' : (s.floor||'');
+  const rank=(k)=> k==='매니저'?50 : (k===''?99 : (parseInt(k)||98));
+  const groupsOrder=[];
+  staffData.forEach(s=>{const k=gkOf(s);if(!groupsOrder.includes(k))groupsOrder.push(k);});
+  groupsOrder.sort((a,b)=>rank(a)-rank(b));
   let rows='';
-  floorsOrder.forEach(floor=>{
-    const group=staffData.filter(s=>(s.floor||'')===floor);
+  groupsOrder.forEach(k=>{
+    const group=staffData.filter(s=>gkOf(s)===k);
     if(!group.length)return;
-    if(floor)rows+=subRow(floor);
+    if(k)rows+=subRow(k);
     rows+=group.map(staffRow).join('');
   });
 
