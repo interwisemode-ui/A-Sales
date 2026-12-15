@@ -1115,7 +1115,7 @@ function showApprovalBanner(){
   console.warn('[auth] 이 기기의 접근이 보안 규칙에서 차단되었습니다. UID:',uid);
 }
 function fbError(err){
-  try{window.__diag.push('+((Date.now()-window.__t0)/1000)+'s fbError:'+String(err&&err.code)+'/'+String((err&&err.message)||err));}catch(e){}
+  try{window.__diag.push(((Date.now()-window.__t0)/1000)+'s fbError:'+String(err&&err.code)+'/'+String((err&&err.message)||err));}catch(e){}
   if(isPermissionDenied(err)) showApprovalBanner();
   else console.warn('[db] 리스너 오류:',(err&&err.code)||err);
 }
@@ -1148,7 +1148,7 @@ function checkDbAccess(){
 // ── 익명 인증 부트스트랩 ──
 function bootAuth(){
   onAuthStateChanged(auth, user=>{
-    try{window.__diag.push('+((Date.now()-window.__t0)/1000)+'s authState:'+(user?user.uid:'null'));}catch(e){}
+    try{window.__diag.push(((Date.now()-window.__t0)/1000)+'s authState:'+(user?user.uid:'null'));}catch(e){}
     if(user){ _authUid=user.uid; startRealtime(); checkDbAccess(); }
   });
   signInAnonymously(auth).then(cred=>{ if(cred&&cred.user) _authUid=cred.user.uid; }).catch(err=>{
