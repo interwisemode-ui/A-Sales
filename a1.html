@@ -168,6 +168,14 @@ tr:hover td{background:rgba(255,255,255,.018);}
 .modal-title{font-size:15px;font-weight:700;margin-bottom:8px;}
 .modal-body{color:var(--text2);font-size:13px;margin-bottom:16px;line-height:1.6;}
 .modal-actions{display:flex;gap:7px;justify-content:flex-end;}
+/* approval banner (unapproved device) */
+.approval-banner{display:none;background:#3b0d0d;border-bottom:1px solid #b91c1c;color:#fecaca;padding:10px 16px;font-size:13px;line-height:1.5;}
+.approval-banner.show{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;}
+.approval-banner .ab-text{flex:1 1 260px;min-width:0;}
+.approval-banner .ab-title{font-weight:700;color:#fff;font-size:13px;}
+.approval-banner .ab-code{font-family:'JetBrains Mono',monospace;font-size:12px;background:#1a0505;border:1px solid #7f1d1d;border-radius:5px;padding:2px 7px;color:#fca5a5;user-select:all;word-break:break-all;}
+.approval-banner .ab-copy{background:#b91c1c;border:1px solid #ef4444;color:#fff;font-size:12px;font-weight:600;padding:6px 12px;border-radius:5px;cursor:pointer;font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+.approval-banner .ab-copy:hover{background:#dc2626;}
 /* toast */
 .toast{position:fixed;bottom:22px;right:22px;background:var(--bg3);border:1px solid var(--accent);border-radius:8px;padding:10px 17px;color:var(--text);font-size:13px;z-index:9999;animation:slideIn .2s ease;pointer-events:none;}
 @keyframes slideIn{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -300,6 +308,14 @@ tr:hover td{background:rgba(255,255,255,.018);}
 <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
 </head>
 <body>
+<!-- 승인 대기 안내 (보안 규칙에서 차단된 비승인 기기에서만 표시) -->
+<div class="approval-banner" id="approvalBanner">
+  <div class="ab-text">
+    <span class="ab-title">Approval required. Please contact the administrator.</span>
+    <span>(Code: <span class="ab-code" id="approvalUid">—</span>)</span>
+  </div>
+  <button class="ab-copy" id="approvalCopyBtn" onclick="window.copyApprovalCode()">[Copy Code]</button>
+</div>
 <!-- 로그인 화면 -->
 <div id="mainApp">
 <div class="header">
@@ -1010,7 +1026,7 @@ function startRealtime(){
     }
     setStatus(true);
     renderTable();renderTable2();refreshRoomCounts();
-  });
+  },fbError);
   onValue(ref(db,'config/staffList'),snap=>{
     if(snap.exists()){
       const v=snap.val();
@@ -1077,12 +1093,62 @@ function startRealtime(){
   });
 }
 
+// ── 미승인 기기 안내 (보안 규칙 UID 화이트리스트에서 차단된 경우) ──
+let _authUid='', _approvalShown=false;
+function isPermissionDenied(err){
+  if(!err) return false;
+  const code=String(err.code||''), msg=String(err.message||err||'');
+  return code==='PERMISSION_DENIED' || /permission[_\s-]?denied/i.test(code+' '+msg);
+}
+function showApprovalBanner(){
+  const uid=(auth.currentUser&&auth.currentUser.uid)||_authUid;
+  if(!uid||_approvalShown) return;
+  const banner=document.getElementById('approvalBanner');
+  const codeEl=document.getElementById('approvalUid');
+  if(!banner||!codeEl) return;
+  _approvalShown=true;
+  codeEl.textContent=uid;
+  banner.classList.add('show');
+  const st=document.getElementById('syncStatus');
+  if(st){st.textContent='🔴 미승인 기기';st.style.color='var(--red)';}
+  console.warn('[auth] 이 기기의 접근이 보안 규칙에서 차단되었습니다. UID:',uid);
+}
+function fbError(err){
+  if(isPermissionDenied(err)) showApprovalBanner();
+  else console.warn('[db] 리스너 오류:',(err&&err.code)||err);
+}
+function fallbackCopy(text,done){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0;';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+    if(ok) done(); else window.prompt('Copy this code:',text);
+  }catch(e){ window.prompt('Copy this code:',text); }
+}
+window.copyApprovalCode=function(){
+  const uid=(auth.currentUser&&auth.currentUser.uid)||_authUid;
+  if(!uid) return;
+  const btn=document.getElementById('approvalCopyBtn');
+  const done=()=>{ if(!btn) return; btn.textContent='✔ Copied'; setTimeout(()=>{btn.textContent='[Copy Code]';},1600); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(uid).then(done).catch(()=>fallbackCopy(uid,done));
+  } else fallbackCopy(uid,done);
+};
+function checkDbAccess(){
+  // 승인된 기기: 읽기 성공 → 배너 없음 / 미승인 기기: PERMISSION_DENIED → 배너 표시
+  if(!auth.currentUser) return;
+  get(ref(db,'config/staffList')).catch(fbError);
+}
+
 // ── 익명 인증 부트스트랩 ──
 function bootAuth(){
   onAuthStateChanged(auth, user=>{
-    if(user) startRealtime();
+    if(user){ _authUid=user.uid; startRealtime(); checkDbAccess(); }
   });
-  signInAnonymously(auth).catch(err=>{
+  signInAnonymously(auth).then(cred=>{ if(cred&&cred.user) _authUid=cred.user.uid; }).catch(err=>{
     console.warn('[auth] 익명 로그인 실패 — 기존 규칙으로 계속 진행:', (err&&err.code)||err);
     startRealtime();
   });
