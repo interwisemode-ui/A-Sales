@@ -943,10 +943,10 @@ const firebaseConfig = {
   messagingSenderId: "171577762626",
   appId: "1:171577762626:web:341b648653283ae18f5edb"
 };
-const app = initializeApp(firebaseConfig,'approvalTest');
+const app = initializeApp(firebaseConfig,'approvalTest2');
 const db  = getDatabase(app);
 const auth = getAuth(app);
-window.__diag=[];window.__uid=()=>((auth.currentUser&&auth.currentUser.uid)||(typeof _authUid!=='undefined'&&_authUid)||null);
+window.__t0=Date.now();window.__diag=[];window.__uid=()=>((auth.currentUser&&auth.currentUser.uid)||(typeof _authUid!=='undefined'&&_authUid)||null);
 
 const DEFAULT_STAFF=['WALKIN','ABUN','AKA','ALO','AJUNG','ANABO','ANNIE','ATI','BIBI','CATHERINE','CINDY','DAUDAU','DINDIN','ELLI','ELO','ELYSIA','EVIE','FIONA','GRACE','HENNA','JENJEN','JENNY','JESSICA','KAKA','KAKA2','KANI','KEMCHI','KIMKIM','KUKU','LINA','LUCY','MIMI','MARIA','MOII','NINI','NINGNING','NUNU','RUDDY','SEDE','SEMSEM','SEYA','SHILA','SISI','TUSHILA','VINA','WANGWANG','WIWI','ZAIZAI','ZOEY','ADI','AIEN','ALICE','BERNI','KIPI','KIPWA','SUNIN CA','ALI','ALEM','RAFIC','RAZ','PARBIN','SUSIL','SAGAL','ROHIT'];
 const DEFAULT_MGR=['ADI','AIEN','ALICE','BERNI','KIPI','KIPWA'];
@@ -1115,7 +1115,7 @@ function showApprovalBanner(){
   console.warn('[auth] 이 기기의 접근이 보안 규칙에서 차단되었습니다. UID:',uid);
 }
 function fbError(err){
-  try{window.__diag.push('fbError:'+String(err&&err.code)+'/'+String((err&&err.message)||err));}catch(e){}
+  try{window.__diag.push('+((Date.now()-window.__t0)/1000)+'s fbError:'+String(err&&err.code)+'/'+String((err&&err.message)||err));}catch(e){}
   if(isPermissionDenied(err)) showApprovalBanner();
   else console.warn('[db] 리스너 오류:',(err&&err.code)||err);
 }
@@ -1142,13 +1142,13 @@ window.copyApprovalCode=function(){
 function checkDbAccess(){
   // 승인된 기기: 읽기 성공 → 배너 없음 / 미승인 기기: PERMISSION_DENIED → 배너 표시
   if(!auth.currentUser) return;
-  get(ref(db,'config/staffList')).then(()=>window.__diag.push('probe:ok')).catch(e=>{window.__diag.push('probe:error');fbError(e);});
+  get(ref(db,'config/staffList')).then(()=>window.__diag.push(((Date.now()-window.__t0)/1000)+'s probe:ok')).catch(e=>{window.__diag.push(((Date.now()-window.__t0)/1000)+'s probe:error');fbError(e);});
 }
 
 // ── 익명 인증 부트스트랩 ──
 function bootAuth(){
   onAuthStateChanged(auth, user=>{
-    try{window.__diag.push('authState:'+(user?user.uid:'null'));}catch(e){}
+    try{window.__diag.push('+((Date.now()-window.__t0)/1000)+'s authState:'+(user?user.uid:'null'));}catch(e){}
     if(user){ _authUid=user.uid; startRealtime(); checkDbAccess(); }
   });
   signInAnonymously(auth).then(cred=>{ if(cred&&cred.user) _authUid=cred.user.uid; }).catch(err=>{
