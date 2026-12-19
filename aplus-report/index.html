@@ -1,0 +1,2843 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>A+ Daily Report</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F2F3F6;
+  --text: #111214;
+  --quiet: #666B73;
+  --faint: #969CA6;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --ok: #12805C;
+  --ok-bg: #E7F5EF;
+  --warn: #B45309;
+  --warn-bg: #FEF3E2;
+  --new: #DC2626;
+  --new-bg: #FEE2E2;
+  --radius-card: 20px;
+  --radius-item: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0F1013;
+    --card: #1A1C21;
+    --fill: rgba(255, 255, 255, 0.08);
+    --text: #F4F5F7;
+    --quiet: #B0B5C0;
+    --faint: #787E8B;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --ok: #34D399;
+    --ok-bg: rgba(52, 211, 153, 0.14);
+    --warn: #FBBF24;
+    --warn-bg: rgba(251, 191, 36, 0.14);
+    --new: #F87171;
+    --new-bg: rgba(248, 113, 113, 0.18);
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font-family: inherit; }
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px calc(30px + env(safe-area-inset-bottom));
+}
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.who-pill {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 999px;
+  min-height: 34px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 48vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.date-arrow {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.date-arrow:active { transform: scale(0.96); }
+.date-pill {
+  flex: 1;
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.date-pill:active { transform: scale(0.985); }
+.date-hidden {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--fill);
+  padding: 4px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out;
+}
+.seg button:active { transform: scale(0.97); }
+.seg button.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.new-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #FFFFFF;
+  background: var(--new);
+  padding: 2px 6px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.new-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--new);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.summary-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.summary-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.big-stat {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.big-stat span {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--quiet);
+  margin-left: 3px;
+}
+.status-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.tag-ok { color: var(--ok); background: var(--ok-bg); }
+.tag-warn { color: var(--warn); background: var(--warn-bg); }
+.tag-new { color: var(--new); background: var(--new-bg); }
+
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--key);
+  transition: width 200ms ease-out;
+}
+.floor-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.floor-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.floor-btn:active { transform: scale(0.97); }
+.floor-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.floor-btn .fl-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.floor-btn .fl-cnt { font-size: 13px; opacity: 0.8; }
+
+.section-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 8px;
+  margin-bottom: 14px;
+}
+.slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.slot {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  padding: 12px;
+  min-height: 68px;
+  border-radius: var(--radius-item);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 120ms ease-out, transform 120ms ease-out;
+}
+.slot:hover { background: var(--fill); }
+.slot:active { transform: scale(0.985); }
+.slot-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.slot-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.slot.done .slot-num {
+  background: var(--ok);
+  color: #FFFFFF;
+}
+.slot-text { min-width: 0; }
+.slot-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.slot-name {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.slot-sub {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+.slot-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.slot-right {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  background: var(--fill);
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.slot.done .slot-right {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+.slot.partial .slot-right {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+/* Dual attendance buttons inside card */
+.dual-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 12px 12px 52px;
+}
+.dual-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+}
+.dual-btn.done {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.dual-btn:active { transform: scale(0.97); }
+
+/* Owner view */
+.owner-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 580px) {
+  .owner-cols { grid-template-columns: 1fr 1fr; }
+}
+.owner-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+.owner-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.owner-floor { font-size: 17px; font-weight: 700; }
+.owner-count { font-size: 14px; font-weight: 600; color: var(--quiet); }
+.owner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.owner-row {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  background: transparent;
+  color: var(--text);
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.owner-row:hover { background: var(--fill); }
+.owner-row-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.owner-row-name { font-size: 13.5px; font-weight: 500; }
+.owner-row-meta { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.meta-ok { color: var(--ok); }
+.meta-warn { color: var(--warn); }
+
+/* Chat view */
+.chat-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 400px;
+}
+.chat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chat-me-tag {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.chat-floor-tag {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.chat-feed {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 260px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+.chat-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chat-ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chat-ctrl-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--quiet);
+  width: 22px;
+  flex-shrink: 0;
+}
+.chip-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.chip {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  min-height: 34px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.chip:active { transform: scale(0.96); }
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.reply-banner {
+  background: var(--fill);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reply-banner span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.reply-cancel {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 8px;
+  min-height: 32px;
+}
+.msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.msg:active { transform: scale(0.985); }
+.msg.mine {
+  align-self: flex-end;
+  background: var(--key);
+  color: var(--on-key);
+  border-bottom-right-radius: 4px;
+}
+.msg.them {
+  align-self: flex-start;
+  background: var(--fill);
+  color: var(--text);
+  border-bottom-left-radius: 4px;
+}
+.msg-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.82;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+}
+.msg-to {
+  font-weight: 600;
+  opacity: 0.78;
+}
+.msg-quote {
+  font-size: 11.5px;
+  opacity: 0.75;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.2);
+  margin-bottom: 5px;
+}
+.msg-meta {
+  font-size: 11px;
+  opacity: 0.65;
+  margin-top: 4px;
+  text-align: right;
+}
+.chat-compose {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.chat-input {
+  flex: 1;
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  outline: none;
+  min-width: 0;
+}
+.chat-input:focus { box-shadow: 0 0 0 2px var(--key); }
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.btn {
+  appearance: none;
+  border: 0;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 120ms ease-out;
+  text-align: center;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; }
+.btn-primary {
+  background: var(--key);
+  color: var(--on-key);
+  flex: 1 1 160px;
+}
+.btn-ghost {
+  background: var(--fill);
+  color: var(--text);
+  flex: 1 1 130px;
+}
+.btn-send {
+  background: var(--key);
+  color: var(--on-key);
+  padding: 0 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  flex: 0 0 auto;
+}
+.btn-danger {
+  background: var(--new-bg);
+  color: var(--new);
+}
+
+.foot-note {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-align: center;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(12px);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+  z-index: 120;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Modal Sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+.backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
+}
+@media (min-width: 600px) {
+  .backdrop { align-items: center; padding: 20px; }
+  .sheet { border-radius: 24px; }
+}
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.sheet-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.close-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.preview-box {
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0 6px;
+  color: var(--quiet);
+}
+.note-input {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  outline: none;
+}
+.note-input:focus { box-shadow: 0 0 0 2px var(--key); }
+select.note-input { appearance: auto; }
+.file-input { display: none; }
+.note-compose {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.note-item {
+  background: var(--fill);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.note-item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+.note-item-time {
+  font-size: 11px;
+  color: var(--quiet);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.note-item-by {
+  font-size: 11px;
+  color: var(--quiet);
+  margin-top: 3px;
+}
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sheet-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* Slot modal sub-tabs / gallery */
+.subtab {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--fill);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.subtab button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 40px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.subtab button.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.gfile {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.gthumb {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  cursor: pointer;
+  display: block;
+}
+.gthumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
+.gthumb .pdf-tile {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px;
+  overflow: hidden;
+  text-align: center;
+  word-break: break-all;
+}
+.gthumb .pdf-tile b { font-size: 20px; }
+.gwhen {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 999px;
+  max-width: calc(100% - 8px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gcap {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.gcap-text {
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.35;
+  min-height: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.gcap-text.none { color: var(--faint); font-style: italic; }
+.gcap-btn {
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  min-height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.gcap-edit {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+.gcap-edit input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  outline: none;
+  min-height: 36px;
+}
+.gcap-edit input:focus { box-shadow: 0 0 0 2px var(--key); }
+.gcap-meta {
+  font-size: 10px;
+  color: var(--faint);
+  margin-top: -2px;
+}
+.empty-note {
+  font-size: 13px;
+  color: var(--faint);
+  text-align: center;
+  padding: 12px 0 2px;
+}
+.upload-progress {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 8px;
+}
+.hint-note {
+  font-size: 11px;
+  color: var(--faint);
+  line-height: 1.45;
+  margin: 8px 0 0;
+}
+
+/* Settings */
+.set-user {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.set-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.set-row .note-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  min-height: 42px;
+}
+.set-row .btn { flex: 0 0 auto; min-height: 42px; font-size: 13px; padding: 0 14px; }
+.set-msg { font-size: 11px; color: var(--quiet); }
+
+/* Full screen viewer */
+.viewer {
+  position: fixed;
+  inset: 0;
+  background: #0b0c0f;
+  color: #fff;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+}
+.viewer-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  flex: 0 0 auto;
+}
+.viewer-close {
+  appearance: none;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 22px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.viewer-meta { min-width: 0; font-size: 12px; line-height: 1.35; opacity: 0.85; }
+.viewer-meta b {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viewer-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px;
+  text-align: center;
+}
+.viewer-stage img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 250px);
+  object-fit: contain;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+.viewer-stage img.zoomed {
+  max-width: none;
+  max-height: none;
+  width: 230%;
+  border-radius: 0;
+  cursor: zoom-out;
+}
+.viewer-loading {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.viewer-pdf {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+}
+.viewer-pdf .btn { flex: 0 0 auto; min-width: 180px; }
+.viewer-pdf .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.viewer-hint {
+  font-size: 10.5px;
+  opacity: 0.5;
+  text-align: center;
+  margin-top: 6px;
+}
+.viewer-caption {
+  background: #17191e;
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex: 0 0 auto;
+}
+.vc-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vc-text { font-size: 15px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+.vc-text.none { color: rgba(255, 255, 255, 0.5); font-style: italic; }
+.vc-btn {
+  appearance: none;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  min-height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.vc-editrow { display: flex; gap: 6px; }
+.vc-editrow input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  background: #262a32;
+  color: #fff;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  outline: none;
+  min-height: 44px;
+}
+.vc-meta { font-size: 11px; opacity: 0.6; margin-top: 6px; }
+.vc-del {
+  appearance: none;
+  border: 0;
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  min-height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* Login / approval overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--ground);
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+}
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 22px 18px;
+  margin: auto;
+}
+.login-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--key);
+  color: var(--on-key);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+.login-card h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+.login-sub { margin: 6px 0 18px; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+.user-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.user-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  text-align: left;
+  padding: 12px;
+  min-height: 64px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.user-btn:active { transform: scale(0.97); }
+.user-btn b { display: block; font-size: 15px; }
+.user-btn span { font-size: 12px; color: var(--quiet); }
+.pin-dots { display: flex; gap: 12px; justify-content: center; margin: 14px 0 6px; }
+.pin-dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fill);
+  display: block;
+}
+.pin-dots i.on { background: var(--key); }
+.pin-dots.err { animation: shake 260ms; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.pin-msg { min-height: 20px; text-align: center; font-size: 13px; font-weight: 600; color: var(--new); margin-bottom: 4px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keypad button {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 600;
+  min-height: 56px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.keypad button:active { transform: scale(0.96); }
+.keypad button.blank { background: transparent; cursor: default; }
+.login-picked {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  gap: 8px;
+}
+.link-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.code-box {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 12px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 14px;
+  word-break: break-all;
+  margin: 10px 0 14px;
+  user-select: all;
+}
+.login-card .btn { width: 100%; flex: none; }
+.login-status { font-size: 13px; color: var(--quiet); text-align: center; padding: 30px 0; }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="top-header">
+    <h1 class="title">A+ Daily Report</h1>
+    <button class="who-pill" id="who-pill" type="button">—</button>
+  </div>
+  <div class="date-nav">
+    <button class="date-arrow" id="date-prev" type="button" aria-label="Previous day">‹</button>
+    <button class="date-pill" id="date-pill" type="button">—</button>
+    <button class="date-arrow" id="date-next" type="button" aria-label="Next day">›</button>
+  </div>
+  <input class="date-hidden" id="date-input" type="date" tabindex="-1" aria-hidden="true">
+
+  <div class="seg" role="tablist" aria-label="View switch">
+    <button id="tab-staff" class="active" type="button">Upload</button>
+    <button id="tab-owner" type="button">Owner <span class="new-pill" id="owner-tab-new" style="display:none">NEW</span></button>
+    <button id="tab-chat" type="button">Chat <span class="new-pill" id="chat-tab-new" style="display:none">NEW</span></button>
+  </div>
+
+  <!-- STAFF UPLOAD VIEW -->
+  <section id="view-staff">
+    <div class="summary-card">
+      <div class="summary-top">
+        <div class="big-stat" id="staff-big">0<span>/ 7</span></div>
+        <div class="status-tag tag-warn" id="staff-badge">Pending</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="staff-bar" style="width:0%"></div></div>
+      <div class="floor-row">
+        <button class="floor-btn active" id="fl-2f" type="button">
+          <span class="fl-left">2F <span class="new-dot" id="fl-2f-dot" style="display:none"></span></span>
+          <span class="fl-cnt" id="fl-2f-cnt">0/7</span>
+        </button>
+        <button class="floor-btn" id="fl-3f" type="button">
+          <span class="fl-left">3F <span class="new-dot" id="fl-3f-dot" style="display:none"></span></span>
+          <span class="fl-cnt" id="fl-3f-cnt">0/7</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="slot-list" id="slot-list"></div>
+    </div>
+  </section>
+
+  <!-- OWNER VIEW -->
+  <section id="view-owner" style="display:none">
+    <div class="summary-card">
+      <div class="summary-top">
+        <div class="big-stat" id="owner-big">0<span>/ 14</span></div>
+        <div class="status-tag tag-warn" id="owner-badge">Missing items</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="owner-bar" style="width:0%"></div></div>
+      <div class="action-row" style="margin-top:0">
+        <button class="btn btn-primary" id="btn-nudge" type="button">Missing summary</button>
+        <button class="btn btn-ghost" id="btn-settings" type="button" style="display:none">Settings</button>
+      </div>
+    </div>
+
+    <div class="owner-cols" id="owner-cols"></div>
+  </section>
+
+  <!-- CHAT VIEW -->
+  <section id="view-chat" style="display:none">
+    <div class="chat-card">
+      <div class="chat-top">
+        <span class="chat-me-tag" id="chat-me"></span>
+        <span class="chat-floor-tag" id="chat-date-tag"></span>
+      </div>
+      <div class="chat-controls">
+        <div class="chat-ctrl-row">
+          <span class="chat-ctrl-lbl">To</span>
+          <div class="chip-row" id="chat-to-row"></div>
+        </div>
+      </div>
+      <div class="chat-feed" id="chat-feed"></div>
+      <div class="reply-banner" id="reply-banner" style="display:none">
+        <span id="reply-text"></span>
+        <button class="reply-cancel" id="reply-cancel" type="button" aria-label="Cancel reply">×</button>
+      </div>
+      <form class="chat-compose" id="chat-form">
+        <input class="chat-input" id="chat-input" type="text" placeholder="Write a message" autocomplete="off">
+        <button class="btn btn-send" type="submit">Send</button>
+      </form>
+    </div>
+    <p class="foot-note">Messages sync to every device in real time. Tap a message to reply to it.</p>
+  </section>
+
+  <p class="foot-note">Photos are compressed to max 1600px and saved with the report date. PDFs up to 2.5 MB.</p>
+</div>
+
+<!-- LOGIN / APPROVAL OVERLAY -->
+<div class="overlay" id="login-screen">
+  <div class="login-card" id="login-card">
+    <div class="login-logo">A+</div>
+    <h1 id="login-h1">A+ Daily Report</h1>
+    <p class="login-sub" id="login-sub">A-Plus Karaoke · 2F / 3F · Gurugram</p>
+
+    <div id="login-step-boot" class="login-status">Connecting…</div>
+
+    <div id="login-step-choose" style="display:none">
+      <div class="field-label" style="margin-top:0">Who are you?</div>
+      <div class="user-grid" id="login-users"></div>
+    </div>
+
+    <div id="login-step-pin" style="display:none">
+      <div class="login-picked">
+        <span id="login-picked-name"></span>
+        <button class="link-btn" id="login-back" type="button">Change</button>
+      </div>
+      <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+      <div class="pin-msg" id="pin-msg"></div>
+      <div class="keypad" id="keypad"></div>
+    </div>
+
+    <div id="login-step-setup" style="display:none">
+      <div class="field-label" style="margin-top:0">First-time setup — create the first Owner</div>
+      <input class="note-input" id="setup-name" type="text" placeholder="Your name (e.g. Owner Kim)" autocomplete="off">
+      <div class="field-label">Choose a 4-digit PIN</div>
+      <input class="note-input" id="setup-pin" type="text" inputmode="numeric" maxlength="4" placeholder="4 digits" autocomplete="off">
+      <div class="pin-msg" id="setup-msg" style="text-align:left;margin-top:6px"></div>
+      <button class="btn btn-primary" id="setup-create" type="button" style="margin-top:6px">Create Owner</button>
+    </div>
+
+    <div id="login-step-approval" style="display:none">
+      <p class="login-sub" style="margin-bottom:8px">This device is not approved yet. Please send this code to the administrator, then reload the page.</p>
+      <div class="code-box" id="approval-code"></div>
+      <button class="btn btn-primary" id="approval-copy" type="button">Copy Code</button>
+    </div>
+
+    <div id="login-step-fatal" style="display:none">
+      <p class="login-sub" id="fatal-text" style="margin-bottom:10px"></p>
+      <button class="btn btn-ghost" type="button" onclick="location.reload()">Reload</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SHEET -->
+<div class="backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 class="sheet-title" id="m-title">Item</h2>
+        <p class="sheet-sub" id="m-sub"></p>
+      </div>
+      <button class="close-btn" id="m-close" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div id="m-slot">
+      <div class="subtab" id="m-subtabs" style="display:none">
+        <button id="m-tab-8pm" type="button">8PM</button>
+        <button id="m-tab-cls" type="button">Closing</button>
+      </div>
+      <div class="gallery" id="m-gallery"></div>
+      <div class="empty-note" id="m-empty" style="display:none">No photo or memo yet.</div>
+
+      <label class="field-label" for="m-cap">Caption / memo for the next photo or PDF (optional)</label>
+      <input class="note-input" id="m-cap" type="text" placeholder="e.g. Rm 209 bill · BUD 5 boxes Direct In" autocomplete="off" maxlength="200">
+
+      <input class="file-input" id="m-camera" type="file" accept="image/*" capture="environment">
+      <input class="file-input" id="m-file" type="file" accept="image/*,application/pdf" multiple>
+      <div class="upload-progress" id="m-progress" style="display:none"></div>
+      <div class="sheet-actions">
+        <div class="sheet-row">
+          <button class="btn btn-primary" id="m-take" type="button">Take Photo</button>
+          <button class="btn btn-ghost" id="m-pick" type="button">Upload File</button>
+        </div>
+      </div>
+
+      <label class="field-label" for="m-note">Memo log (newest on top)</label>
+      <div class="note-compose">
+        <input class="note-input" id="m-note" type="text" placeholder="e.g. BUD 5 boxes Direct In to 2F" autocomplete="off" maxlength="300">
+        <button class="btn btn-send" id="m-save-note" type="button">Save</button>
+      </div>
+      <div class="note-list" id="m-note-list"></div>
+    </div>
+
+    <div id="m-plain" style="display:none"></div>
+  </div>
+</div>
+
+<!-- FULL SCREEN VIEWER -->
+<div class="viewer" id="viewer" style="display:none" role="dialog" aria-modal="true">
+  <div class="viewer-top">
+    <button class="viewer-close" id="v-close" type="button" aria-label="Close">×</button>
+    <div class="viewer-meta">
+      <b id="v-title"></b>
+      <span id="v-sub"></span>
+    </div>
+  </div>
+  <div class="viewer-stage" id="v-stage"></div>
+  <div class="viewer-caption">
+    <div class="vc-row" id="v-cap-view">
+      <div class="vc-text" id="v-cap-text"></div>
+      <button class="vc-btn" id="v-cap-edit" type="button">Edit</button>
+    </div>
+    <div class="vc-editrow" id="v-cap-row" style="display:none">
+      <input id="v-cap-input" type="text" placeholder="Write a memo for this photo" maxlength="200" autocomplete="off">
+      <button class="vc-btn" id="v-cap-save" type="button">Save</button>
+      <button class="vc-btn" id="v-cap-cancel" type="button">×</button>
+    </div>
+    <div class="vc-meta" id="v-cap-meta"></div>
+    <button class="vc-del" id="v-delete" type="button" style="display:none">Delete photo</button>
+    <div class="viewer-hint" id="v-hint">Tap the photo to zoom in / out</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, get, onValue, push, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC0MehTEqcHuBIHEBjYGbwoirJhYP7Mo6o",
+  authDomain: "aplus-sales-ledger.firebaseapp.com",
+  databaseURL: "https://aplus-sales-ledger-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "aplus-sales-ledger",
+  storageBucket: "aplus-sales-ledger.firebasestorage.app",
+  messagingSenderId: "171577762626",
+  appId: "1:171577762626:web:341b648653283ae18f5edb"
+};
+const ROOT = 'aplusReport';
+const CHUNK = 300000;           // chars per RTDB chunk (~300 KB base64)
+const PDF_MAX = 2.5 * 1024 * 1024;
+const SESSION_KEY = 'aplusR_session_v1';
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const SLOTS = [
+  { num: 1, id: 'liquor',   name: 'Liquor In / Out',      desc: 'Photo upload + text note' },
+  { num: 2, id: 'att',      name: 'Attendance',           desc: 'Staff & Manager together · 8PM & Closing', dual: true },
+  { num: 3, id: 'cashbook', name: 'Purchase / Cash Book', desc: 'Receipts & Cash Book upload' },
+  { num: 4, id: 'board',    name: 'Sales Board',          desc: 'Real-time upload · triggers NEW alert', live: true },
+  { num: 5, id: 'pos',      name: 'POS Sales Data',       desc: 'Sale Reports PDF or photo' },
+  { num: 6, id: 'receipt',  name: 'Sales Receipts',       desc: 'Card & room bills (multiple)' },
+  { num: 7, id: 'keep',     name: 'Keep Whiskey List',    desc: 'Keep bottles & stock list' }
+];
+const SLOT_TITLES = {
+  liquor: 'Liquor In / Out', att_8pm: 'Attendance · 8PM', att_cls: 'Attendance · Closing',
+  cashbook: 'Purchase / Cash Book', board: 'Sales Board', pos: 'POS Sales Data',
+  receipt: 'Sales Receipts', keep: 'Keep Whiskey List'
+};
+
+let authUid = null;
+let allUsers = {};
+let me = null;
+let currentDate = istDateStr();
+let currentFloor = '2f';
+let currentView = 'staff';
+let dayReports = {};
+let chatList = [];
+let chatReadTs = 0;
+let chatReadBoundFor = null;
+let currentTo = 'all';
+let replyTarget = null;
+let activeTarget = null;   // { floor, slotId }
+let viewerState = null;
+let viewerBlobUrl = null;
+let settingsOpen = false;
+let unsubReports = null;
+let unsubChatRead = null;
+let loginPicked = null;
+let pinBuf = '';
+let delArm = false;
+let lastReadWrite = 0;
+let readTimer = null;
+
+const $ = id => document.getElementById(id);
+
+/* ---------- utils ---------- */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function istDateStr(d = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+function shiftDate(str, delta) {
+  const d = new Date(Date.parse(str + 'T12:00:00+05:30') + delta * 86400000);
+  return istDateStr(d);
+}
+function fmtTime(ts) {
+  if (!ts) return '';
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts));
+}
+function toArr(v) {
+  if (!v) return [];
+  if (Array.isArray(v)) return v.filter(Boolean);
+  if (typeof v === 'object') return Object.values(v).filter(Boolean);
+  return [];
+}
+function roleLabel(r) { return r === 'owner' ? 'Owner' : r === 'manager' ? 'Operator' : ''; }
+function byRoleName(a, b) {
+  if (a.role !== b.role) return a.role === 'owner' ? -1 : 1;
+  return String(a.name || '').localeCompare(String(b.name || ''));
+}
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function randomSalt() {
+  const a = new Uint8Array(8);
+  crypto.getRandomValues(a);
+  return [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ---------- report helpers ---------- */
+function slotRec(floor, slotId) {
+  return (dayReports && dayReports[floor] && dayReports[floor][slotId]) || null;
+}
+function recFiles(rec) { return toArr(rec && rec.files); }
+function recNotes(rec) { return toArr(rec && rec.notes); }
+function isRecDone(rec) { return !!(rec && (recFiles(rec).length || recNotes(rec).length)); }
+function slotDone(floor, s) {
+  if (s.dual) return isRecDone(slotRec(floor, 'att_8pm')) && isRecDone(slotRec(floor, 'att_cls'));
+  return isRecDone(slotRec(floor, s.id));
+}
+function slotPartial(floor, s) {
+  if (!s.dual) return false;
+  const a = isRecDone(slotRec(floor, 'att_8pm'));
+  const b = isRecDone(slotRec(floor, 'att_cls'));
+  return (a || b) && !(a && b);
+}
+function countFloor(floor) {
+  return SLOTS.reduce((n, s) => n + (slotDone(floor, s) ? 1 : 0), 0);
+}
+function hasNewBoard(floor) {
+  if (!me || me.role !== 'owner') return false;
+  const r = slotRec(floor, 'board');
+  if (!r || !r.isNew) return false;
+  return !(r.seenBy && r.seenBy[me.id]);
+}
+
+/* ---------- boot / auth ---------- */
+window.__aplusErrs = [];
+window.addEventListener('error', e => { window.__aplusErrs.push(String(e.message || e)); });
+window.addEventListener('unhandledrejection', e => { window.__aplusErrs.push('rej:' + String((e.reason && e.reason.message) || e.reason)); });
+
+function isDenied(err) {
+  const s = String((err && (err.code || '')) + ' ' + (err && (err.message || '')) + ' ' + err);
+  return s.includes('PERMISSION_DENIED') || s.toLowerCase().includes('permission');
+}
+
+function showLoginStep(name) {
+  ['login-step-boot', 'login-step-choose', 'login-step-pin', 'login-step-setup', 'login-step-approval', 'login-step-fatal']
+    .forEach(id => { $(id).style.display = (id === name) ? '' : 'none'; });
+  $('login-screen').style.display = '';
+  $('app').style.display = 'none';
+}
+function showApproval(uid) {
+  $('login-h1').textContent = 'Approval required';
+  $('login-sub').textContent = 'This device is not approved yet. Please send this code to the administrator, then reload the page.';
+  $('approval-code').textContent = uid || 'unknown';
+  showLoginStep('login-step-approval');
+}
+function showFatal(text) {
+  $('login-h1').textContent = 'A+ Daily Report';
+  $('fatal-text').textContent = text;
+  showLoginStep('login-step-fatal');
+}
+function handleListenError(err) {
+  if (isDenied(err)) showApproval(authUid);
+  else console.warn('listen error', err);
+}
+
+function signInAnon() {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; reject(new Error('auth timeout')); } }, 15000);
+    const unsub = onAuthStateChanged(auth, u => {
+      if (u && !done) { done = true; clearTimeout(timer); unsub(); resolve(u); }
+    });
+    signInAnonymously(auth).catch(err => { if (!done) { done = true; clearTimeout(timer); unsub(); reject(err); } });
+  });
+}
+
+async function boot() {
+  showLoginStep('login-step-boot');
+  buildKeypad();
+  let u;
+  try { u = await signInAnon(); }
+  catch (e) { console.error(e); showFatal('Could not connect to the server. Check your internet connection and reload.'); return; }
+  authUid = u.uid;
+  let denied = false, otherErr = null;
+  try { await get(ref(db, `${ROOT}/meta`)); }
+  catch (e) { if (isDenied(e)) denied = true; else otherErr = e; }
+  if (denied) { showApproval(authUid); return; }
+  if (otherErr) { console.error(otherErr); showFatal('Connection error. Please check the internet and reload.'); return; }
+
+  onValue(ref(db, `${ROOT}/users`), snap => {
+    allUsers = snap.val() || {};
+    onUsersSnapshot();
+  }, handleListenError);
+  onValue(ref(db, `${ROOT}/chat`), snap => {
+    chatList = chatFromVal(snap.val());
+    onChatSnapshot();
+  }, handleListenError);
+  bindReports();
+}
+
+function onUsersSnapshot() {
+  const ids = Object.keys(allUsers).filter(k => allUsers[k] && allUsers[k].id);
+  if (!ids.length) {
+    if (!me) { showLoginStep('login-step-setup'); }
+    return;
+  }
+  if (!me) {
+    let saved = null;
+    try { saved = localStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (saved && allUsers[saved]) { setMe(saved); return; }
+    showLoginChoose();
+    return;
+  }
+  if (!allUsers[me.id]) { logoutLocal(); return; }
+  me = allUsers[me.id];
+  updateWhoPill();
+  if (settingsOpen) renderSettings();
+  render();
+}
+function updateWhoPill() {
+  if (!me) return;
+  $('who-pill').textContent = me.name + ' · ' + (me.role === 'owner' ? 'Owner' : 'Operator');
+}
+
+/* ---------- login ---------- */
+function showLoginChoose() {
+  $('login-h1').textContent = 'A+ Daily Report';
+  $('login-sub').textContent = 'A-Plus Karaoke · 2F / 3F · Gurugram';
+  showLoginStep('login-step-choose');
+  const grid = $('login-users');
+  grid.innerHTML = '';
+  Object.values(allUsers).filter(u => u && u.id).sort(byRoleName).forEach(u => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'user-btn';
+    b.innerHTML = `<b>${esc(u.name)}</b><span>${u.role === 'owner' ? 'Owner' : 'Operator'}${u.floor ? ' · ' + u.floor.toUpperCase() : ''}</span>`;
+    b.addEventListener('click', () => pickUserForPin(u.id));
+    grid.appendChild(b);
+  });
+}
+function pickUserForPin(id) {
+  loginPicked = allUsers[id];
+  pinBuf = '';
+  showLoginStep('login-step-pin');
+  $('login-picked-name').textContent = loginPicked.name + ' · ' + (loginPicked.role === 'owner' ? 'Owner' : 'Operator');
+  $('pin-msg').textContent = '';
+  renderPinDots();
+}
+function renderPinDots() {
+  document.querySelectorAll('#pin-dots i').forEach((el, i) => el.classList.toggle('on', i < pinBuf.length));
+}
+function buildKeypad() {
+  const pad = $('keypad');
+  pad.innerHTML = '';
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'blank', '0', 'back'].forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (k === 'blank') { b.className = 'blank'; b.disabled = true; }
+    else if (k === 'back') { b.textContent = '⌫'; b.setAttribute('aria-label', 'Delete'); b.addEventListener('click', () => pinPress('back')); }
+    else { b.textContent = k; b.addEventListener('click', () => pinPress(k)); }
+    pad.appendChild(b);
+  });
+}
+async function pinPress(d) {
+  if (d === 'back') { pinBuf = pinBuf.slice(0, -1); renderPinDots(); return; }
+  if (!loginPicked || pinBuf.length >= 4) return;
+  pinBuf += d;
+  renderPinDots();
+  if (pinBuf.length === 4) {
+    const picked = loginPicked;
+    try {
+      const h = await sha256Hex(picked.salt + ':' + pinBuf);
+      if (h === picked.pinHash) {
+        loginPicked = null; pinBuf = '';
+        setMe(picked.id);
+        showToast('Welcome, ' + me.name);
+      } else {
+        $('pin-msg').textContent = 'Wrong PIN. Please try again.';
+        const dots = $('pin-dots');
+        dots.classList.add('err');
+        setTimeout(() => dots.classList.remove('err'), 300);
+        pinBuf = '';
+        setTimeout(renderPinDots, 180);
+      }
+    } catch (e) {
+      $('pin-msg').textContent = 'Could not verify PIN. Reload and try again.';
+    }
+  }
+}
+async function createFirstOwner() {
+  const name = $('setup-name').value.trim() || 'Owner';
+  const pin = $('setup-pin').value.trim();
+  const msg = $('setup-msg');
+  if (!/^\d{4}$/.test(pin)) { msg.textContent = 'PIN must be 4 digits.'; return; }
+  msg.textContent = 'Creating…';
+  try {
+    const salt = randomSalt();
+    const id = 'owner1';
+    await set(ref(db, `${ROOT}/users/${id}`), {
+      id, name, role: 'owner', floor: '', salt,
+      pinHash: await sha256Hex(salt + ':' + pin), createdAt: Date.now()
+    });
+    await set(ref(db, `${ROOT}/meta`), { version: 1, createdAt: Date.now(), app: 'A+ Daily Report' });
+    msg.textContent = '';
+    try { localStorage.setItem(SESSION_KEY, id); } catch (e) {}
+    if (allUsers[id]) setMe(id);
+  } catch (e) { console.error(e); msg.textContent = 'Could not create account. Try again.'; }
+}
+
+function setMe(id) {
+  me = allUsers[id];
+  if (!me) return;
+  try { localStorage.setItem(SESSION_KEY, id); } catch (e) {}
+  if (me.floor) currentFloor = me.floor;
+  $('login-screen').style.display = 'none';
+  $('app').style.display = '';
+  updateWhoPill();
+  if (chatReadBoundFor !== id) {
+    chatReadBoundFor = id;
+    if (unsubChatRead) { try { unsubChatRead(); } catch (e) {} }
+    unsubChatRead = onValue(ref(db, `${ROOT}/chatRead/${id}`), snap => {
+      if (!snap.exists()) {
+        const now = Date.now();
+        chatReadTs = now;
+        set(ref(db, `${ROOT}/chatRead/${id}`), now).catch(() => {});
+      } else {
+        chatReadTs = snap.val() || 0;
+      }
+      updateChatBadge();
+    }, handleListenError);
+  }
+  $('btn-settings').style.display = me.role === 'owner' ? '' : 'none';
+  render();
+}
+function logoutLocal() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  me = null;
+  chatReadBoundFor = null;
+  if (unsubChatRead) { try { unsubChatRead(); } catch (e) {} unsubChatRead = null; }
+  currentView = 'staff';
+  chatReadTs = 0;
+  showLoginChoose();
+}
+
+/* ---------- listeners ---------- */
+function bindReports() {
+  if (unsubReports) { try { unsubReports(); } catch (e) {} }
+  unsubReports = onValue(ref(db, `${ROOT}/reports/${currentDate}`), snap => {
+    dayReports = snap.val() || {};
+    render();
+    refreshModalIfOpen();
+    if (viewerState) refreshViewerFromData();
+  }, handleListenError);
+}
+
+function chatFromVal(val) {
+  if (!val) return [];
+  const out = [];
+  for (const k of Object.keys(val)) {
+    const m = val[k];
+    if (m) out.push(Object.assign({ _k: k }, m));
+  }
+  out.sort((a, b) => (a.at || 0) - (b.at || 0));
+  return out;
+}
+function hasUnreadChat() {
+  if (!me) return false;
+  return chatList.some(m => m.fromId !== me.id && (m.at || 0) > (chatReadTs || 0) && (m.toId === 'all' || m.toId === me.id));
+}
+function updateChatBadge() {
+  if (!me) return;
+  $('chat-tab-new').style.display = (currentView !== 'chat' && hasUnreadChat()) ? '' : 'none';
+}
+function onChatSnapshot() {
+  if (me && currentView === 'chat') markChatRead(false);
+  if (me) render();
+}
+function markChatRead(force) {
+  if (!me) return;
+  const now = Date.now();
+  if (!force && readTimer) return;
+  if (!force && now - lastReadWrite < 1200) {
+    readTimer = setTimeout(() => {
+      readTimer = null;
+      if (currentView === 'chat') markChatRead(false);
+    }, 1250);
+    return;
+  }
+  lastReadWrite = now;
+  if (now > chatReadTs + 300) {
+    chatReadTs = now;
+    set(ref(db, `${ROOT}/chatRead/${me.id}`), now).catch(() => {});
+    updateChatBadge();
+  }
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!me) return;
+  const today = istDateStr();
+  $('date-pill').textContent = currentDate + (currentDate === today ? ' · Today' : '');
+  $('date-input').value = currentDate;
+  $('chat-date-tag').textContent = currentDate;
+
+  const isStaff = currentView === 'staff', isOwner = currentView === 'owner', isChat = currentView === 'chat';
+  $('tab-staff').classList.toggle('active', isStaff);
+  $('tab-owner').classList.toggle('active', isOwner);
+  $('tab-chat').classList.toggle('active', isChat);
+  $('view-staff').style.display = isStaff ? '' : 'none';
+  $('view-owner').style.display = isOwner ? '' : 'none';
+  $('view-chat').style.display = isChat ? '' : 'none';
+
+  const new2 = hasNewBoard('2f'), new3 = hasNewBoard('3f');
+  $('owner-tab-new').style.display = (new2 || new3) ? '' : 'none';
+  updateChatBadge();
+
+  renderStaff();
+  renderOwner();
+  if (isChat) renderChat();
+}
+
+function slotSubText(floor, s) {
+  if (s.dual) {
+    const a = slotRec(floor, 'att_8pm'), b = slotRec(floor, 'att_cls');
+    const parts = [];
+    if (isRecDone(a)) parts.push('8PM ' + fmtTime(a.updatedAt));
+    if (isRecDone(b)) parts.push('Closing ' + fmtTime(b.updatedAt));
+    return parts.length ? parts.join(' · ') : s.desc;
+  }
+  const rec = slotRec(floor, s.id);
+  if (!rec) return s.desc;
+  const nf = recFiles(rec).length, nn = recNotes(rec).length;
+  const bits = [];
+  if (nf) bits.push(nf + (nf === 1 ? ' file' : ' files'));
+  if (nn) bits.push(nn + (nn === 1 ? ' memo' : ' memos'));
+  return [fmtTime(rec.updatedAt), bits.join(' · '), rec.updatedByName || ''].filter(Boolean).join(' · ');
+}
+
+function renderStaff() {
+  const c2 = countFloor('2f'), c3 = countFloor('3f');
+  const total = SLOTS.length;
+  $('fl-2f').classList.toggle('active', currentFloor === '2f');
+  $('fl-3f').classList.toggle('active', currentFloor === '3f');
+  $('fl-2f-cnt').textContent = `${c2}/${total}`;
+  $('fl-3f-cnt').textContent = `${c3}/${total}`;
+  $('fl-2f-dot').style.display = hasNewBoard('2f') ? '' : 'none';
+  $('fl-3f-dot').style.display = hasNewBoard('3f') ? '' : 'none';
+
+  const curCnt = currentFloor === '2f' ? c2 : c3;
+  $('staff-big').innerHTML = `${curCnt}<span>/ ${total}</span>`;
+  $('staff-bar').style.width = `${Math.round((curCnt / total) * 100)}%`;
+  const sBadge = $('staff-badge');
+  if (curCnt === total) { sBadge.textContent = 'All submitted'; sBadge.className = 'status-tag tag-ok'; }
+  else { sBadge.textContent = `${total - curCnt} pending`; sBadge.className = 'status-tag tag-warn'; }
+
+  const listEl = $('slot-list');
+  listEl.innerHTML = '';
+  SLOTS.forEach(s => {
+    const done = slotDone(currentFloor, s);
+    const partial = slotPartial(currentFloor, s);
+    const showNew = s.live && hasNewBoard(currentFloor);
+
+    const wrap = document.createElement('div');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'slot' + (done ? ' done' : partial ? ' partial' : '');
+    const rightText = done ? 'Done' : partial ? '1/2' : 'Upload';
+    btn.innerHTML = `
+      <div class="slot-left">
+        <div class="slot-num">${done ? '✓' : s.num}</div>
+        <div class="slot-text">
+          <div class="slot-title-row">
+            <span class="slot-name">${esc(s.name)}</span>
+            ${showNew ? '<span class="new-pill">NEW</span>' : ''}
+          </div>
+          <div class="slot-sub">${esc(slotSubText(currentFloor, s))}</div>
+        </div>
+      </div>
+      <div class="slot-badges"><span class="slot-right">${rightText}</span></div>`;
+    btn.addEventListener('click', () => {
+      if (s.dual) openSlotModal(currentFloor, !isRecDone(slotRec(currentFloor, 'att_8pm')) ? 'att_8pm' : 'att_cls');
+      else openSlotModal(currentFloor, s.id);
+    });
+    wrap.appendChild(btn);
+
+    if (s.dual) {
+      const r8 = slotRec(currentFloor, 'att_8pm');
+      const rc = slotRec(currentFloor, 'att_cls');
+      const dual = document.createElement('div');
+      dual.className = 'dual-row';
+      const b8 = document.createElement('button');
+      b8.type = 'button';
+      b8.className = 'dual-btn' + (isRecDone(r8) ? ' done' : '');
+      b8.innerHTML = `<span>8PM</span><span>${isRecDone(r8) ? esc(fmtTime(r8.updatedAt)) : 'Upload'}</span>`;
+      b8.addEventListener('click', () => openSlotModal(currentFloor, 'att_8pm'));
+      const bc = document.createElement('button');
+      bc.type = 'button';
+      bc.className = 'dual-btn' + (isRecDone(rc) ? ' done' : '');
+      bc.innerHTML = `<span>Closing</span><span>${isRecDone(rc) ? esc(fmtTime(rc.updatedAt)) : 'Upload'}</span>`;
+      bc.addEventListener('click', () => openSlotModal(currentFloor, 'att_cls'));
+      dual.appendChild(b8); dual.appendChild(bc);
+      wrap.appendChild(dual);
+    }
+    listEl.appendChild(wrap);
+  });
+}
+
+function renderOwner() {
+  const c2 = countFloor('2f'), c3 = countFloor('3f');
+  const total = SLOTS.length, allDone = c2 + c3, allTotal = total * 2;
+  const new2 = hasNewBoard('2f'), new3 = hasNewBoard('3f');
+  $('owner-big').innerHTML = `${allDone}<span>/ ${allTotal}</span>`;
+  $('owner-bar').style.width = `${Math.round((allDone / allTotal) * 100)}%`;
+  const oBadge = $('owner-badge');
+  if (new2 || new3) { oBadge.textContent = 'NEW Sales Board'; oBadge.className = 'status-tag tag-new'; }
+  else if (allDone === allTotal) { oBadge.textContent = 'Complete'; oBadge.className = 'status-tag tag-ok'; }
+  else { oBadge.textContent = `${allTotal - allDone} missing`; oBadge.className = 'status-tag tag-warn'; }
+  $('btn-settings').style.display = me.role === 'owner' ? '' : 'none';
+
+  const cols = $('owner-cols');
+  cols.innerHTML = '';
+  ['2f', '3f'].forEach(fl => {
+    const cnt = fl === '2f' ? c2 : c3;
+    const card = document.createElement('div');
+    card.className = 'owner-card';
+    card.innerHTML = `
+      <div class="owner-head">
+        <span class="owner-floor">${fl.toUpperCase()}</span>
+        <span class="owner-count">${cnt} / ${total}</span>
+      </div>
+      <div class="owner-list"></div>`;
+    const list = card.querySelector('.owner-list');
+    SLOTS.forEach(s => {
+      const done = slotDone(fl, s);
+      const isNew = s.live && hasNewBoard(fl);
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'owner-row';
+      let meta = 'Missing';
+      if (s.dual) {
+        const a = isRecDone(slotRec(fl, 'att_8pm'));
+        const b = isRecDone(slotRec(fl, 'att_cls'));
+        meta = (a ? '8PM ✓' : '8PM -') + ' / ' + (b ? 'Cls ✓' : 'Cls -');
+      } else if (done) {
+        const r = slotRec(fl, s.id);
+        meta = fmtTime(r.updatedAt) || 'Done';
+      }
+      row.innerHTML = `
+        <span class="owner-row-left">
+          <span class="owner-row-name">${s.num}. ${esc(s.name)}</span>
+          ${isNew ? '<span class="new-pill">NEW</span>' : ''}
+        </span>
+        <span class="owner-row-meta ${done ? 'meta-ok' : 'meta-warn'}">${esc(meta)}</span>`;
+      row.addEventListener('click', () => openSlotModal(fl, s.dual ? 'att' : s.id));
+      list.appendChild(row);
+    });
+    cols.appendChild(card);
+  });
+}
+
+/* ---------- modal helpers ---------- */
+function openModalBase() {
+  $('modal-backdrop').classList.add('open');
+  try { $('sheet').scrollTop = 0; } catch (e) {}
+}
+function closeModal() {
+  $('modal-backdrop').classList.remove('open');
+  activeTarget = null;
+  settingsOpen = false;
+}
+function refreshModalIfOpen() {
+  if (activeTarget) refreshModal();
+}
+function openPlain(title, sub) {
+  activeTarget = null;
+  settingsOpen = false;
+  $('m-slot').style.display = 'none';
+  $('m-plain').style.display = '';
+  $('m-plain').innerHTML = '';
+  $('m-title').textContent = title;
+  $('m-sub').textContent = sub || '';
+  openModalBase();
+  return $('m-plain');
+}
+
+function openSlotModal(floor, slotId) {
+  if (slotId === 'att') slotId = !isRecDone(slotRec(floor, 'att_8pm')) ? 'att_8pm' : 'att_cls';
+  activeTarget = { floor, slotId };
+  settingsOpen = false;
+  $('m-slot').style.display = '';
+  $('m-plain').style.display = 'none';
+  $('m-plain').innerHTML = '';
+  $('m-cap').value = '';
+  $('m-note').value = '';
+  $('m-progress').style.display = 'none';
+  $('m-progress').textContent = '';
+  openModalBase();
+  if (slotId === 'board' && me.role === 'owner') markBoardSeen(floor);
+  refreshModal();
+}
+
+function modalSubText(slotId) {
+  if (slotId === 'board') return 'Real-time Sales Board upload — sets NEW alert for Owner';
+  if (slotId === 'att_8pm' || slotId === 'att_cls') return 'Staff & Manager together — upload the attendance photo or memo';
+  return 'Upload photo / PDF, add a memo on any photo, or stack text memos';
+}
+
+function refreshModal() {
+  if (!activeTarget) return;
+  const { floor, slotId } = activeTarget;
+  const rec = slotRec(floor, slotId);
+  $('m-title').textContent = `${floor.toUpperCase()} · ${SLOT_TITLES[slotId] || slotId}`;
+  $('m-sub').textContent = modalSubText(slotId);
+  const isAtt = slotId === 'att_8pm' || slotId === 'att_cls';
+  $('m-subtabs').style.display = isAtt ? '' : 'none';
+  if (isAtt) {
+    $('m-tab-8pm').classList.toggle('active', slotId === 'att_8pm');
+    $('m-tab-cls').classList.toggle('active', slotId === 'att_cls');
+  }
+  renderGallery(rec);
+  renderNoteList(rec);
+}
+
+function renderGallery(rec) {
+  const g = $('m-gallery');
+  const files = recFiles(rec).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  g.innerHTML = '';
+  g.style.display = files.length ? '' : 'none';
+  $('m-empty').style.display = files.length ? 'none' : '';
+  files.forEach(f => g.appendChild(buildFileCard(f)));
+}
+
+function buildFileCard(f) {
+  const card = document.createElement('div');
+  card.className = 'gfile';
+
+  const thumb = document.createElement('button');
+  thumb.type = 'button';
+  thumb.className = 'gthumb';
+  if (f.kind === 'image' && f.thumb) {
+    const img = document.createElement('img');
+    img.src = f.thumb;
+    img.alt = f.caption || f.name || 'Photo';
+    img.loading = 'lazy';
+    thumb.appendChild(img);
+  } else if (f.kind === 'image') {
+    thumb.innerHTML = `<span class="pdf-tile"><b>IMG</b><span>${esc(f.name || 'photo')}</span></span>`;
+  } else {
+    thumb.innerHTML = `<span class="pdf-tile"><b>PDF</b><span>${esc(f.name || 'document.pdf')}</span></span>`;
+  }
+  const when = document.createElement('span');
+  when.className = 'gwhen';
+  when.textContent = fmtTime(f.at) + (f.byName ? ' · ' + f.byName : '');
+  thumb.appendChild(when);
+  thumb.addEventListener('click', () => openViewer(f.id));
+  card.appendChild(thumb);
+
+  const capRow = document.createElement('div');
+  capRow.className = 'gcap';
+  const capText = document.createElement('div');
+  capText.className = 'gcap-text' + (f.caption ? '' : ' none');
+  capText.textContent = f.caption || 'No memo yet';
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'gcap-btn';
+  editBtn.textContent = f.caption ? 'Edit' : 'Add memo';
+  capRow.appendChild(capText);
+  capRow.appendChild(editBtn);
+
+  const meta = document.createElement('div');
+  meta.className = 'gcap-meta';
+  if (f.captionBy) meta.textContent = `Memo by ${f.captionByName || '—'}${f.captionByRole ? ' (' + roleLabel(f.captionByRole) + ')' : ''} · ${fmtTime(f.captionAt)}`;
+
+  card.appendChild(capRow);
+  card.appendChild(meta);
+
+  const enterEdit = () => {
+    if (card.querySelector('.gcap-edit')) return;
+    capRow.style.display = 'none';
+    meta.style.display = 'none';
+    const row = document.createElement('div');
+    row.className = 'gcap-edit';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = f.caption || '';
+    inp.placeholder = 'Memo for this photo';
+    inp.maxLength = 200;
+    inp.autocomplete = 'off';
+    const save = document.createElement('button');
+    save.type = 'button'; save.className = 'gcap-btn'; save.textContent = 'Save';
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'gcap-btn'; cancel.textContent = '×'; cancel.setAttribute('aria-label', 'Cancel');
+    row.appendChild(inp); row.appendChild(save); row.appendChild(cancel);
+    card.insertBefore(row, meta);
+    inp.focus();
+    const exit = () => { row.remove(); capRow.style.display = ''; meta.style.display = ''; };
+    cancel.addEventListener('click', exit);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } if (e.key === 'Escape') exit(); });
+    save.addEventListener('click', async () => {
+      const text = inp.value.trim();
+      if ((f.caption || '') === text) { exit(); return; }
+      save.disabled = true; save.textContent = '…';
+      try {
+        await editCaption(activeTarget.floor, activeTarget.slotId, f.id, text);
+        exit();
+        showToast(text ? 'Memo saved' : 'Memo removed');
+      } catch (e) {
+        console.error(e);
+        save.disabled = false; save.textContent = 'Save';
+        showToast('Save failed — try again');
+      }
+    });
+  };
+  editBtn.addEventListener('click', enterEdit);
+  capText.addEventListener('click', enterEdit);
+
+  return card;
+}
+
+function renderNoteList(rec) {
+  const box = $('m-note-list');
+  const notes = recNotes(rec).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  box.innerHTML = '';
+  if (!notes.length) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  notes.forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'note-item';
+    div.innerHTML = `
+      <div class="note-item-top">
+        <span>${esc(n.text)}</span>
+        <span class="note-item-time">${esc(fmtTime(n.at))}</span>
+      </div>
+      ${n.byName ? `<div class="note-item-by">${esc(n.byName)}${n.byRole ? ' · ' + esc(roleLabel(n.byRole)) : ''}</div>` : ''}`;
+    box.appendChild(div);
+  });
+}
+
+/* ---------- data writes ---------- */
+function reportRef(floor, slotId) {
+  return ref(db, `${ROOT}/reports/${currentDate}/${floor}/${slotId}`);
+}
+function markBoardSeen(floor) {
+  if (!me || me.role !== 'owner') return;
+  const rec = slotRec(floor, 'board');
+  if (!rec || !rec.isNew) return;
+  if (rec.seenBy && rec.seenBy[me.id]) return;
+  update(ref(db, `${ROOT}/reports/${currentDate}/${floor}/board/seenBy`), { [me.id]: Date.now() }).catch(() => {});
+}
+async function addNote(floor, slotId, text) {
+  const now = Date.now();
+  await runTransaction(reportRef(floor, slotId), rec => {
+    rec = rec || {};
+    const notes = toArr(rec.notes);
+    notes.unshift({ id: 'n' + now.toString(36) + Math.random().toString(36).slice(2, 5), text, at: now, by: me.id, byName: me.name, byRole: me.role });
+    rec.notes = notes;
+    rec.updatedAt = now; rec.updatedBy = me.id; rec.updatedByName = me.name;
+    return rec;
+  });
+}
+async function editCaption(floor, slotId, fileId, text) {
+  const res = await runTransaction(reportRef(floor, slotId), rec => {
+    if (!rec) return rec;
+    const files = toArr(rec.files);
+    const f = files.find(x => x.id === fileId);
+    if (!f) return rec;
+    if (text) {
+      f.caption = text;
+      f.captionBy = me.id;
+      f.captionByName = me.name;
+      f.captionByRole = me.role;
+      f.captionAt = Date.now();
+    } else {
+      delete f.caption; delete f.captionBy; delete f.captionByName; delete f.captionByRole; delete f.captionAt;
+    }
+    rec.files = files;
+    rec.updatedAt = Date.now(); rec.updatedBy = me.id; rec.updatedByName = me.name;
+    return rec;
+  });
+  if (res && res.committed === false) throw new Error('Caption save aborted');
+}
+async function deleteFileFromSlot(floor, slotId, fileId) {
+  await runTransaction(reportRef(floor, slotId), rec => {
+    if (!rec) return rec;
+    const files = toArr(rec.files).filter(x => x.id !== fileId);
+    if (files.length) rec.files = files; else delete rec.files;
+    rec.updatedAt = Date.now(); rec.updatedBy = me.id; rec.updatedByName = me.name;
+    return rec;
+  });
+  try { await remove(ref(db, `${ROOT}/files/${fileId}`)); } catch (e) {}
+}
+
+/* ---------- uploads ---------- */
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read this image')); };
+    img.src = url;
+  });
+}
+async function compressImage(file) {
+  const img = await loadImg(file);
+  const MAX = 1600;
+  const scale = Math.min(1, MAX / Math.max(img.width || 1, img.height || 1));
+  let w = Math.max(1, Math.round((img.width || 1) * scale));
+  let h = Math.max(1, Math.round((img.height || 1) * scale));
+  const draw = (ww, hh, q) => {
+    const c = document.createElement('canvas');
+    c.width = ww; c.height = hh;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, ww, hh);
+    ctx.drawImage(img, 0, 0, ww, hh);
+    return c.toDataURL('image/jpeg', q);
+  };
+  let q = 0.72;
+  let dataUrl = draw(w, h, q);
+  while (dataUrl.length > 850000 && q > 0.42) { q -= 0.08; dataUrl = draw(w, h, q); }
+  if (dataUrl.length > 850000) {
+    w = Math.max(1, Math.round(w * 0.78)); h = Math.max(1, Math.round(h * 0.78));
+    dataUrl = draw(w, h, 0.55);
+  }
+  if (dataUrl.length > 1200000) throw new Error('Photo is too large even after compression. Try again.');
+  const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  const ts = Math.min(1, 300 / Math.max(w, h));
+  const thumb = draw(Math.max(1, Math.round(w * ts)), Math.max(1, Math.round(h * ts)), 0.55);
+  return { b64, size: Math.round(b64.length * 0.75), thumb };
+}
+function readFileBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const s = String(r.result || ''); res(s.slice(s.indexOf(',') + 1)); };
+    r.onerror = () => rej(new Error('Could not read this file'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function uploadFileEntry(floor, slotId, f, caption, prog) {
+  const now = Date.now();
+  const fileId = 'f' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+  const chunks = [];
+  for (let i = 0; i < f.b64.length; i += CHUNK) chunks.push(f.b64.slice(i, i + CHUNK));
+  await set(ref(db, `${ROOT}/files/${fileId}/meta`), {
+    name: f.name, kind: f.kind, mime: f.mime, size: f.size || 0, chunkCount: chunks.length, at: now, by: me.id, byName: me.name
+  });
+  try {
+    for (let i = 0; i < chunks.length; i++) {
+      if (prog) prog.textContent = `Saving ${f.kind === 'pdf' ? 'PDF' : 'photo'}… ${i + 1}/${chunks.length}`;
+      await set(ref(db, `${ROOT}/files/${fileId}/c/${i}`), chunks[i]);
+    }
+    const entry = { id: fileId, name: f.name, kind: f.kind, size: f.size || 0, at: now, by: me.id, byName: me.name, byRole: me.role };
+    if (caption) { entry.caption = caption; entry.captionBy = me.id; entry.captionByName = me.name; entry.captionByRole = me.role; entry.captionAt = now; }
+    if (f.thumb) entry.thumb = f.thumb;
+    await runTransaction(reportRef(floor, slotId), rec => {
+      rec = rec || {};
+      const files = toArr(rec.files);
+      files.unshift(entry);
+      rec.files = files;
+      rec.updatedAt = now; rec.updatedBy = me.id; rec.updatedByName = me.name;
+      if (slotId === 'board') { rec.isNew = true; rec.newAt = now; rec.newBy = me.id; rec.newByName = me.name; rec.seenBy = null; }
+      return rec;
+    });
+  } catch (err) {
+    try { await remove(ref(db, `${ROOT}/files/${fileId}`)); } catch (e) {}
+    throw err;
+  }
+}
+
+async function handleFiles(fileList) {
+  if (!activeTarget) return;
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const floor = activeTarget.floor, slotId = activeTarget.slotId;
+  const capInput = $('m-cap');
+  const caption = capInput.value.trim();
+  const prog = $('m-progress');
+  prog.style.display = '';
+  $('m-take').disabled = true; $('m-pick').disabled = true;
+  let okCount = 0;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      prog.textContent = `Preparing ${i + 1} / ${files.length} · ${file.name || 'photo'}…`;
+      try {
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (isPdf) {
+          if (file.size > PDF_MAX) throw new Error('PDF is too large (max 2.5 MB). Upload a smaller PDF or a photo.');
+          const b64 = await readFileBase64(file);
+          await uploadFileEntry(floor, slotId, { name: file.name || 'document.pdf', kind: 'pdf', mime: 'application/pdf', b64, size: file.size }, caption, prog);
+        } else if ((file.type || '').startsWith('image/')) {
+          const img = await compressImage(file);
+          await uploadFileEntry(floor, slotId, { name: file.name || 'photo.jpg', kind: 'image', mime: 'image/jpeg', b64: img.b64, size: img.size, thumb: img.thumb }, caption, prog);
+        } else {
+          throw new Error('Unsupported file type — use photos or PDF');
+        }
+        okCount++;
+      } catch (err) {
+        console.error(err);
+        showToast((err && err.message) || 'Upload failed');
+        await new Promise(r => setTimeout(r, 900));
+        break;
+      }
+    }
+    if (okCount) {
+      capInput.value = '';
+      showToast(slotId === 'board' ? `${floor.toUpperCase()} Sales Board uploaded — NEW alert ON` : (okCount === 1 ? 'Upload saved' : `${okCount} files saved`));
+    }
+  } finally {
+    prog.style.display = 'none'; prog.textContent = '';
+    $('m-take').disabled = false; $('m-pick').disabled = false;
+  }
+}
+
+/* ---------- viewer ---------- */
+function resetDeleteArm() {
+  delArm = false;
+  $('v-delete').textContent = 'Delete photo';
+}
+function renderViewerHeader() {
+  if (!viewerState) return;
+  const f = viewerState.file;
+  $('v-title').textContent = `${viewerState.floor.toUpperCase()} · ${SLOT_TITLES[viewerState.slotId] || viewerState.slotId}`;
+  $('v-sub').textContent = `${fmtTime(f.at)} · ${f.byName || ''}${f.byRole ? ' (' + roleLabel(f.byRole) + ')' : ''} · ${f.name || ''}`;
+}
+function renderViewerCaption() {
+  if (!viewerState) return;
+  const f = viewerState.file;
+  const isPdf = f.kind === 'pdf';
+  $('v-cap-text').textContent = f.caption || (isPdf ? 'No memo on this PDF yet' : 'No memo on this photo yet');
+  $('v-cap-text').className = 'vc-text' + (f.caption ? '' : ' none');
+  $('v-cap-edit').textContent = f.caption ? 'Edit' : 'Add memo';
+  $('v-cap-meta').textContent = f.captionBy ? `Memo by ${f.captionByName || '—'}${f.captionByRole ? ' (' + roleLabel(f.captionByRole) + ')' : ''} · ${fmtTime(f.captionAt)}` : '';
+  $('v-cap-view').style.display = 'flex';
+  $('v-cap-row').style.display = 'none';
+  $('v-hint').textContent = isPdf ? 'PDFs open in a new tab' : 'Tap the photo to zoom in / out';
+  $('v-delete').style.display = me && me.role === 'owner' ? '' : 'none';
+  resetDeleteArm();
+}
+function closeViewer() {
+  $('viewer').style.display = 'none';
+  $('v-stage').innerHTML = '';
+  if (viewerBlobUrl) { try { URL.revokeObjectURL(viewerBlobUrl); } catch (e) {} viewerBlobUrl = null; }
+  viewerState = null;
+  resetDeleteArm();
+}
+async function openViewer(fileId) {
+  if (!activeTarget) return;
+  const floor = activeTarget.floor, slotId = activeTarget.slotId;
+  const rec = slotRec(floor, slotId);
+  const f = recFiles(rec).find(x => x.id === fileId);
+  if (!f) return;
+  viewerState = { floor, slotId, file: f };
+  $('viewer').style.display = 'flex';
+  renderViewerHeader();
+  renderViewerCaption();
+  $('v-stage').innerHTML = '<div class="viewer-loading">Loading…</div>';
+  try {
+    const snap = await get(ref(db, `${ROOT}/files/${fileId}`));
+    if (!viewerState || viewerState.file.id !== fileId) return;
+    const v = snap.val();
+    if (!v || !v.meta) throw new Error('File not found');
+    const c = v.c || {};
+    let b64 = '';
+    for (let i = 0; i < (v.meta.chunkCount || 0); i++) b64 += (c[i] || '');
+    const kind = (viewerState.file.kind === 'pdf' || v.meta.kind === 'pdf') ? 'pdf' : 'image';
+    if (kind === 'pdf') {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (viewerBlobUrl) { try { URL.revokeObjectURL(viewerBlobUrl); } catch (e) {} }
+      viewerBlobUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const stage = $('v-stage');
+      stage.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'viewer-pdf';
+      box.innerHTML = `<div style="font-size:44px">📄</div><div style="font-size:14px;opacity:.85;word-break:break-all">${esc(viewerState.file.name || 'PDF document')}</div>`;
+      const a = document.createElement('a');
+      a.className = 'btn btn-primary'; a.href = viewerBlobUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open PDF';
+      const d = document.createElement('a');
+      d.className = 'btn btn-ghost'; d.href = viewerBlobUrl; d.download = viewerState.file.name || 'document.pdf'; d.textContent = 'Download';
+      box.appendChild(a); box.appendChild(d);
+      stage.appendChild(box);
+    } else {
+      const stage = $('v-stage');
+      stage.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = 'data:' + (v.meta.mime || 'image/jpeg') + ';base64,' + b64;
+      img.alt = viewerState.file.caption || 'Photo';
+      img.addEventListener('click', () => img.classList.toggle('zoomed'));
+      stage.appendChild(img);
+      stage.scrollTop = 0; stage.scrollLeft = 0;
+    }
+  } catch (e) {
+    console.error(e);
+    $('v-stage').innerHTML = '<div class="viewer-loading">Could not load this file.</div>';
+  }
+}
+function refreshViewerFromData() {
+  if (!viewerState) return;
+  const rec = slotRec(viewerState.floor, viewerState.slotId);
+  const f = recFiles(rec).find(x => x.id === viewerState.file.id);
+  if (!f) { closeViewer(); return; }
+  viewerState.file = f;
+  renderViewerHeader();
+  renderViewerCaption();
+}
+
+/* ---------- chat render ---------- */
+function targetsLabel(id) {
+  if (id === 'all') return '@All';
+  const u = allUsers[id];
+  return '@' + (u ? u.name : id);
+}
+function renderChat() {
+  if (!me) return;
+  $('chat-me').textContent = 'Signed in as ' + me.name + ' · ' + (me.role === 'owner' ? 'Owner' : 'Operator');
+  const row = $('chat-to-row');
+  row.innerHTML = '';
+  const targets = [{ id: 'all', label: '@All' }].concat(Object.values(allUsers).filter(u => u && u.id).sort(byRoleName).map(u => ({ id: u.id, label: '@' + u.name })));
+  if (!targets.some(t => t.id === currentTo)) currentTo = 'all';
+  targets.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (currentTo === t.id ? ' active' : '');
+    b.textContent = t.label;
+    b.addEventListener('click', () => { currentTo = t.id; renderChat(); });
+    row.appendChild(b);
+  });
+  const rb = $('reply-banner');
+  if (replyTarget) {
+    rb.style.display = 'flex';
+    const preview = replyTarget.text.length > 36 ? replyTarget.text.slice(0, 36) + '…' : replyTarget.text;
+    $('reply-text').textContent = `Replying to ${replyTarget.who}: ${preview}`;
+  } else rb.style.display = 'none';
+
+  const feed = $('chat-feed');
+  feed.innerHTML = '';
+  if (!chatList.length) feed.innerHTML = '<div class="empty-note">No messages yet. Say hi to the team.</div>';
+  chatList.forEach(m => {
+    const mine = m.fromId === me.id;
+    const div = document.createElement('div');
+    div.className = 'msg ' + (mine ? 'mine' : 'them');
+    const quote = m.replyTo ? `<div class="msg-quote">↩ ${esc(m.replyTo.who || '')}: ${esc(m.replyTo.text || '')}</div>` : '';
+    div.innerHTML = `
+      <div class="msg-head"><span>${esc(m.fromName || '—')}${m.fromRole ? ' · ' + esc(roleLabel(m.fromRole)) : ''}${mine ? ' (Me)' : ''}</span><span class="msg-to">→ ${esc(targetsLabel(m.toId))}</span></div>
+      ${quote}
+      <div>${esc(m.text || '')}</div>
+      <div class="msg-meta">${esc(fmtTime(m.at))} · tap to reply</div>`;
+    div.addEventListener('click', () => {
+      replyTarget = { id: m._k, who: m.fromName || '', text: m.text || '' };
+      if (!mine) currentTo = m.fromId;
+      renderChat();
+      $('chat-input').focus();
+    });
+    feed.appendChild(div);
+  });
+  feed.scrollTop = feed.scrollHeight;
+  markChatRead(false);
+}
+
+/* ---------- nudge / settings / account ---------- */
+function openNudge() {
+  const box = openPlain('Missing Report Summary', `${currentDate} · ready to share in chat`);
+  const miss = fl => SLOTS.filter(s => !slotDone(fl, s)).map(s => {
+    if (s.dual) {
+      const m = [];
+      if (!isRecDone(slotRec(fl, 'att_8pm'))) m.push('8PM');
+      if (!isRecDone(slotRec(fl, 'att_cls'))) m.push('Closing');
+      return `${s.name} (${m.join(' / ')})`;
+    }
+    return s.name;
+  });
+  const m2 = miss('2f'), m3 = miss('3f');
+  let text;
+  if (!m2.length && !m3.length) {
+    text = `[A+ Daily Report · ${currentDate}]\nAll 2F & 3F reports (14/14) are uploaded!`;
+  } else {
+    const lines = [`[A+ Daily Report · ${currentDate} · Missing items]`];
+    lines.push(m2.length ? '• 2F: ' + m2.join(', ') : '• 2F: all uploaded ✓');
+    lines.push(m3.length ? '• 3F: ' + m3.join(', ') : '• 3F: all uploaded ✓');
+    text = lines.join('\n');
+  }
+  const pre = document.createElement('div');
+  pre.className = 'preview-box';
+  pre.style.cssText = 'text-align:left;white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin-bottom:10px';
+  pre.textContent = text;
+  const copy = document.createElement('button');
+  copy.type = 'button'; copy.className = 'btn btn-primary'; copy.style.width = '100%'; copy.textContent = 'Copy list';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = '✔ Copied'; }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); copy.textContent = '✔ Copied'; } catch (_) { copy.textContent = 'Select & copy above'; }
+      ta.remove();
+    }
+    setTimeout(() => { copy.textContent = 'Copy list'; }, 1800);
+  });
+  box.appendChild(pre); box.appendChild(copy);
+}
+
+function openAccount() {
+  if (!me) return;
+  const box = openPlain(me.name, (me.role === 'owner' ? 'Owner' : 'Operator') + (me.floor ? ' · ' + me.floor.toUpperCase() : '') + ' · this device remembers you');
+  const info = document.createElement('p');
+  info.className = 'hint-note';
+  info.style.marginTop = '0';
+  info.textContent = 'Every photo, memo and chat message you add is stamped with your name and the time. Log out only when handing this phone to someone else.';
+  const out = document.createElement('button');
+  out.type = 'button'; out.className = 'btn btn-danger'; out.style.width = '100%'; out.textContent = 'Log out / Switch user';
+  out.addEventListener('click', () => { closeModal(); logoutLocal(); });
+  box.appendChild(info); box.appendChild(out);
+}
+
+function openSettings() {
+  if (!me || me.role !== 'owner') return;
+  openPlain('Settings', 'Users & PINs · changes apply to all devices immediately');
+  settingsOpen = true;
+  renderSettings();
+}
+
+function renderSettings() {
+  if (!settingsOpen) return;
+  const box = $('m-plain');
+  box.innerHTML = '';
+  const users = Object.values(allUsers).filter(u => u && u.id).sort(byRoleName);
+  users.forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'set-user';
+    card.innerHTML = `
+      <div class="set-row">
+        <input class="note-input" data-f="name" type="text" value="${esc(u.name)}" placeholder="Name" autocomplete="off">
+        <select class="note-input" data-f="role">
+          <option value="owner"${u.role === 'owner' ? ' selected' : ''}>Owner</option>
+          <option value="manager"${u.role !== 'owner' ? ' selected' : ''}>Operator</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <select class="note-input" data-f="floor">
+          <option value=""${!u.floor ? ' selected' : ''}>No default floor</option>
+          <option value="2f"${u.floor === '2f' ? ' selected' : ''}>Default: 2F</option>
+          <option value="3f"${u.floor === '3f' ? ' selected' : ''}>Default: 3F</option>
+        </select>
+        <input class="note-input" data-f="pin" type="text" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" autocomplete="off">
+      </div>
+      <div class="set-row">
+        <button class="btn btn-ghost" type="button" data-act="save">Save</button>
+        <span class="set-msg"></span>
+      </div>`;
+    card.querySelector('[data-act="save"]').addEventListener('click', async () => {
+      const name = card.querySelector('[data-f="name"]').value.trim();
+      const role = card.querySelector('[data-f="role"]').value;
+      const floor = card.querySelector('[data-f="floor"]').value;
+      const pin = card.querySelector('[data-f="pin"]').value.trim();
+      const msg = card.querySelector('.set-msg');
+      if (!name) { msg.textContent = 'Name required'; return; }
+      if (pin && !/^\d{4}$/.test(pin)) { msg.textContent = 'PIN must be 4 digits'; return; }
+      if (u.role === 'owner' && role !== 'owner') {
+        const owners = users.filter(x => x.role === 'owner');
+        if (owners.length <= 1) { msg.textContent = 'Need at least one Owner'; return; }
+      }
+      const patch = { name, role, floor };
+      if (pin) { const salt = randomSalt(); patch.salt = salt; patch.pinHash = await sha256Hex(salt + ':' + pin); }
+      try {
+        await update(ref(db, `${ROOT}/users/${u.id}`), patch);
+        msg.textContent = 'Saved';
+        showToast(name + ' saved');
+      } catch (e) { console.error(e); msg.textContent = 'Save failed'; }
+    });
+    box.appendChild(card);
+  });
+
+  const add = document.createElement('div');
+  add.className = 'set-user';
+  add.innerHTML = `
+    <div class="set-row">
+      <input class="note-input" data-f="name" type="text" placeholder="New user name (e.g. Op 3F · Sushil)" autocomplete="off">
+      <select class="note-input" data-f="role"><option value="manager">Operator</option><option value="owner">Owner</option></select>
+    </div>
+    <div class="set-row">
+      <select class="note-input" data-f="floor"><option value="">No default floor</option><option value="2f" selected>Default: 2F</option><option value="3f">Default: 3F</option></select>
+      <input class="note-input" data-f="pin" type="text" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off">
+    </div>
+    <div class="set-row">
+      <button class="btn btn-primary" type="button" data-act="add">Add user</button>
+      <span class="set-msg"></span>
+    </div>`;
+  add.querySelector('[data-act="add"]').addEventListener('click', async () => {
+    const name = add.querySelector('[data-f="name"]').value.trim();
+    const role = add.querySelector('[data-f="role"]').value;
+    const floor = add.querySelector('[data-f="floor"]').value;
+    const pin = add.querySelector('[data-f="pin"]').value.trim();
+    const msg = add.querySelector('.set-msg');
+    if (!name) { msg.textContent = 'Name required'; return; }
+    if (!/^\d{4}$/.test(pin)) { msg.textContent = 'PIN must be 4 digits'; return; }
+    const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    try {
+      const salt = randomSalt();
+      await set(ref(db, `${ROOT}/users/${id}`), { id, name, role, floor, salt, pinHash: await sha256Hex(salt + ':' + pin), createdAt: Date.now() });
+      msg.textContent = 'Added';
+      add.querySelector('[data-f="name"]').value = '';
+      add.querySelector('[data-f="pin"]').value = '';
+      showToast(name + ' added');
+    } catch (e) { console.error(e); msg.textContent = 'Add failed'; }
+  });
+  box.appendChild(add);
+
+  const note = document.createElement('p');
+  note.className = 'hint-note';
+  note.textContent = 'Saved PINs are hidden. Leave the PIN field blank to keep the current PIN. A new person signs in on their own phone by picking their name and entering the PIN.';
+  box.appendChild(note);
+}
+
+/* ---------- events ---------- */
+$('tab-staff').addEventListener('click', () => {
+  currentView = 'staff';
+  if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+  render();
+});
+$('tab-owner').addEventListener('click', () => {
+  currentView = 'owner';
+  if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+  render();
+});
+$('tab-chat').addEventListener('click', () => {
+  currentView = 'chat';
+  render();
+  markChatRead(true);
+});
+$('fl-2f').addEventListener('click', () => { currentFloor = '2f'; render(); });
+$('fl-3f').addEventListener('click', () => { currentFloor = '3f'; render(); });
+$('who-pill').addEventListener('click', openAccount);
+$('btn-nudge').addEventListener('click', openNudge);
+$('btn-settings').addEventListener('click', openSettings);
+
+$('date-prev').addEventListener('click', () => setDate(shiftDate(currentDate, -1)));
+$('date-next').addEventListener('click', () => setDate(shiftDate(currentDate, 1)));
+$('date-pill').addEventListener('click', () => {
+  const di = $('date-input');
+  di.value = currentDate;
+  if (typeof di.showPicker === 'function') { try { di.showPicker(); return; } catch (e) {} }
+  di.click();
+});
+$('date-input').addEventListener('change', () => {
+  const v = $('date-input').value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) setDate(v);
+});
+function setDate(d) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+  currentDate = d;
+  $('date-input').value = d;
+  bindReports();
+  render();
+}
+
+$('m-close').addEventListener('click', closeModal);
+$('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+
+$('m-tab-8pm').addEventListener('click', () => {
+  if (!activeTarget) return;
+  activeTarget.slotId = 'att_8pm';
+  refreshModal();
+});
+$('m-tab-cls').addEventListener('click', () => {
+  if (!activeTarget) return;
+  activeTarget.slotId = 'att_cls';
+  refreshModal();
+});
+
+$('m-take').addEventListener('click', () => { if (activeTarget) $('m-camera').click(); });
+$('m-pick').addEventListener('click', () => { if (activeTarget) $('m-file').click(); });
+$('m-camera').addEventListener('change', e => { const fs = e.target.files; handleFiles(fs); e.target.value = ''; });
+$('m-file').addEventListener('change', e => { const fs = Array.from(e.target.files || []); e.target.value = ''; handleFiles(fs); });
+$('m-save-note').addEventListener('click', async () => {
+  if (!activeTarget) return;
+  const inp = $('m-note');
+  const text = inp.value.trim();
+  if (!text) { inp.focus(); return; }
+  const btn = $('m-save-note');
+  btn.disabled = true;
+  try {
+    await addNote(activeTarget.floor, activeTarget.slotId, text);
+    inp.value = '';
+    showToast('Memo saved (newest on top)');
+  } catch (e) { console.error(e); showToast('Save failed — try again'); }
+  btn.disabled = false;
+});
+$('m-note').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('m-save-note').click(); } });
+
+$('v-close').addEventListener('click', closeViewer);
+$('v-cap-edit').addEventListener('click', () => {
+  if (!viewerState) return;
+  $('v-cap-input').value = viewerState.file.caption || '';
+  $('v-cap-view').style.display = 'none';
+  $('v-cap-row').style.display = 'flex';
+  $('v-cap-input').focus();
+});
+$('v-cap-cancel').addEventListener('click', () => { renderViewerCaption(); });
+$('v-cap-save').addEventListener('click', async () => {
+  if (!viewerState) return;
+  const text = $('v-cap-input').value.trim();
+  try {
+    await editCaption(viewerState.floor, viewerState.slotId, viewerState.file.id, text);
+    showToast(text ? 'Memo saved' : 'Memo removed');
+  } catch (e) { console.error(e); showToast('Save failed — try again'); }
+});
+$('v-cap-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('v-cap-save').click(); } });
+$('v-delete').addEventListener('click', async () => {
+  if (!viewerState) return;
+  if (!delArm) {
+    delArm = true;
+    $('v-delete').textContent = 'Tap again to delete';
+    clearTimeout(resetDeleteArm._t);
+    resetDeleteArm._t = setTimeout(resetDeleteArm, 2500);
+    return;
+  }
+  resetDeleteArm();
+  clearTimeout(resetDeleteArm._t);
+  const { floor, slotId, file } = viewerState;
+  try {
+    await deleteFileFromSlot(floor, slotId, file.id);
+    showToast('Photo deleted');
+    closeViewer();
+  } catch (e) { console.error(e); showToast('Delete failed'); }
+});
+
+$('reply-cancel').addEventListener('click', () => { replyTarget = null; renderChat(); });
+$('chat-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!me) return;
+  const inp = $('chat-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  const r = push(ref(db, `${ROOT}/chat`));
+  const payload = { text, fromId: me.id, fromName: me.name, fromRole: me.role, toId: currentTo, at: Date.now() };
+  if (replyTarget) payload.replyTo = { id: replyTarget.id, who: replyTarget.who, text: replyTarget.text.slice(0, 90) };
+  replyTarget = null;
+  try { await set(r, payload); }
+  catch (err) { console.error(err); inp.value = text; showToast('Send failed — check connection'); }
+  renderChat();
+});
+
+$('approval-copy').addEventListener('click', async () => {
+  const code = $('approval-code').textContent || '';
+  try { await navigator.clipboard.writeText(code); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+  $('approval-copy').textContent = '✔ Copied';
+  setTimeout(() => { $('approval-copy').textContent = 'Copy Code'; }, 1600);
+});
+$('login-back').addEventListener('click', () => { loginPicked = null; pinBuf = ''; showLoginChoose(); });
+$('setup-create').addEventListener('click', createFirstOwner);
+
+/* ---------- go ---------- */
+boot();
+</script>
+</body>
+</html>

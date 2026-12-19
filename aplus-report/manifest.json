@@ -1,0 +1,14 @@
+{
+  "name": "A+ Daily Report",
+  "short_name": "A+ Report",
+  "description": "A-Plus Karaoke daily report upload (2F / 3F) — Gurugram",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#111214",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

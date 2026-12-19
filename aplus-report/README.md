@@ -1,0 +1,60 @@
+# A+ Daily Report
+
+Mobile web app for A-Plus Karaoke (Gurugram, 2F & 3F) daily report uploads.
+
+Live: https://interwisemode-ui.github.io/A-Sales/aplus-report/
+
+Served from the `aplus-report/` subfolder of the `interwisemode-ui/A-Sales` GitHub Pages site
+(the GitHub connection cannot create new repositories, so the app lives beside `a1.html`;
+existing A-Sales files are untouched). Same `interwisemode-ui.github.io` origin as A-Sales, so devices
+already approved for A-Sales are recognised automatically.
+
+## What it does
+
+- **7 report items per floor, per date**:
+  1. Liquor In / Out
+  2. Attendance — uploaded twice: 8PM & Closing
+  3. Purchase / Cash Book
+  4. Sales Board — triggers a red **NEW** alert for Owners until viewed
+  5. POS Sales Data
+  6. Sales Receipts
+  7. Keep Whiskey List
+- **Floor switch (2F / 3F) + date navigation** (defaults to today in Asia/Kolkata)
+- **Slot sheet**: Take Photo (rear camera), Upload File (multiple photos/PDFs), a caption / memo for each uploaded photo, per-photo memo editing, a full-screen zoom viewer, and a stacked slot-level memo log (newest on top)
+- **Owner tab**: 2F & 3F completion counts, per-item status, NEW Sales Board badge, copyable Missing summary, and a Settings sheet to rename users / change PINs / add users
+- **Chat tab**: Operator ↔ Owner messages with `@All` / `@name` chips, tap-to-reply quotes, and an unread NEW badge
+- **Users**: 4-digit PIN login (remembered on the device). Every photo, memo, caption edit and message is stamped with the sender's name, role and time.
+
+## Backend
+
+Uses the existing Firebase project `aplus-sales-ledger` (Realtime Database, region asia-southeast1)
+and only writes inside its own isolated namespace:
+
+```
+/aplusReport
+  meta
+  users/{userId}        name, role (owner|manager), floor, salt, pinHash (SHA-256)
+  reports/{YYYY-MM-DD}/{2f|3f}/{slotId}
+                        files[] (id, name, kind, size, at, by, byName, caption, captionBy…, thumb)
+                        notes[] (id, text, at, by, byName)
+                        isNew / seenBy (Sales Board NEW alert)
+  files/{fileId}        meta + base64 chunks (~300 KB each) — photos compressed client-side
+  chat/{msgId}          text, fromId, fromName, toId, replyTo, at
+  chatRead/{userId}     last read timestamp
+```
+
+No existing collections or nodes of `A-Sales` or `liquor-inventory` are touched.
+No passwords, PINs or personal secrets are stored in this repository.
+
+## Access
+
+The database rules are a whitelist of approved device UIDs (shared with the A-Sales app on
+the same origin, so already-approved devices are recognised automatically). A new device must
+be approved in the Firebase Console → Realtime Database → Rules by adding its UID (shown on the
+app's "Approval required" screen).
+
+## Storage limits (v1)
+
+- Photos are resized to max 1600 px and JPEG-compressed (quality ~0.72) before saving.
+- PDFs up to 2.5 MB are saved as base64 chunks in the Realtime Database.
+- Firebase Storage is not enabled on the project, so files live in RTDB (free tier: 1 GB stored).
