@@ -58,7 +58,7 @@ html, body {
   overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
-button, input, select { font-family: inherit; }
+button, input, select, textarea { font-family: inherit; }
 .wrap {
   max-width: 720px;
   margin: 0 auto;
@@ -701,45 +701,65 @@ button, input, select { font-family: inherit; }
 }
 
 /* Modal Sheet */
+body.modal-open { overflow: hidden; }
 .backdrop {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   background: rgba(0, 0, 0, 0.42);
   display: none;
   align-items: flex-end;
   justify-content: center;
   z-index: 50;
+  overscroll-behavior: contain;
 }
 .backdrop.open { display: flex; }
 .sheet {
   width: 100%;
   max-width: 560px;
   max-height: 88vh;
-  overflow-y: auto;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--card);
   border-radius: 24px 24px 0 0;
-  padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
 }
 @media (min-width: 600px) {
   .backdrop { align-items: center; padding: 20px; }
-  .sheet { border-radius: 24px; }
+  .sheet { border-radius: 24px; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
 }
 .sheet-head {
+  flex: 0 0 auto;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  padding: 18px 18px 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--fill);
+}
+.sheet-head > div:first-child { min-width: 0; }
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 18px calc(22px + env(safe-area-inset-bottom));
 }
 .sheet-title {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
+  line-height: 1.3;
 }
 .sheet-sub {
   margin: 4px 0 0;
   font-size: 13px;
+  line-height: 1.4;
   color: var(--quiet);
 }
 .close-btn {
@@ -747,12 +767,15 @@ button, input, select { font-family: inherit; }
   border: 0;
   background: var(--fill);
   color: var(--text);
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  font-size: 18px;
+  font-size: 20px;
+  line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
 }
 .preview-box {
   background: var(--fill);
@@ -858,16 +881,19 @@ select.note-input { appearance: auto; }
 }
 .gallery {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 600px) {
+  .gallery { grid-template-columns: repeat(2, 1fr); }
 }
 .gfile {
   background: var(--fill);
-  border-radius: 14px;
-  padding: 6px;
+  border-radius: 16px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .gthumb {
@@ -875,7 +901,7 @@ select.note-input { appearance: auto; }
   border: 0;
   padding: 0;
   background: transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   position: relative;
   aspect-ratio: 4 / 3;
@@ -924,56 +950,82 @@ select.note-input { appearance: auto; }
   white-space: nowrap;
 }
 .gcap {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
+  display: block;
+  padding: 0 2px;
 }
 .gcap-text {
-  flex: 1;
-  font-size: 12.5px;
-  line-height: 1.35;
-  min-height: 18px;
-  min-width: 0;
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 20px;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
   cursor: pointer;
 }
 .gcap-text.none { color: var(--faint); font-style: italic; }
+.gcap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 2px;
+}
+.gcap-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--quiet);
+}
 .gcap-btn {
   appearance: none;
   border: 0;
   background: var(--card);
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 5px 8px;
-  min-height: 28px;
-  border-radius: 8px;
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 9px;
   cursor: pointer;
   flex: 0 0 auto;
 }
+.gcap-btn.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
 .gcap-edit {
   display: flex;
-  gap: 4px;
+  flex-direction: column;
+  gap: 8px;
   width: 100%;
+  padding: 0 2px;
 }
-.gcap-edit input {
-  flex: 1;
-  min-width: 0;
+.gcap-edit textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
   appearance: none;
   border: 0;
   background: var(--card);
   color: var(--text);
-  font-size: 13px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 10px;
   outline: none;
-  min-height: 36px;
 }
-.gcap-edit input:focus { box-shadow: 0 0 0 2px var(--key); }
-.gcap-meta {
-  font-size: 10px;
-  color: var(--faint);
-  margin-top: -2px;
+.gcap-edit textarea:focus { box-shadow: 0 0 0 2px var(--key); }
+.gcap-edit-actions {
+  display: flex;
+  gap: 8px;
+}
+.gcap-edit-actions .gcap-btn {
+  flex: 1 1 0;
+  min-height: 42px;
+  font-size: 13px;
 }
 .empty-note {
   font-size: 13px;
@@ -1115,7 +1167,7 @@ select.note-input { appearance: auto; }
   justify-content: space-between;
   gap: 10px;
 }
-.vc-text { font-size: 15px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+.vc-text { font-size: 15px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .vc-text.none { color: rgba(255, 255, 255, 0.5); font-style: italic; }
 .vc-btn {
   appearance: none;
@@ -1130,20 +1182,25 @@ select.note-input { appearance: auto; }
   cursor: pointer;
   flex: 0 0 auto;
 }
-.vc-editrow { display: flex; gap: 6px; }
-.vc-editrow input {
-  flex: 1;
-  min-width: 0;
+.vc-editrow { display: flex; flex-direction: column; gap: 8px; }
+.vc-editrow textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
   appearance: none;
   border: 0;
   background: #262a32;
   color: #fff;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.45;
   padding: 10px 12px;
   border-radius: 10px;
   outline: none;
-  min-height: 44px;
 }
+.vc-editrow textarea:focus { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.vc-edit-actions { display: flex; gap: 8px; }
+.vc-edit-actions .vc-btn { flex: 1 1 0; min-height: 42px; font-size: 13px; }
+.vc-btn.primary { background: #fff; color: #111214; }
 .vc-meta { font-size: 11px; opacity: 0.6; margin-top: 6px; }
 .vc-del {
   appearance: none;
@@ -1420,36 +1477,35 @@ select.note-input { appearance: auto; }
       <button class="close-btn" id="m-close" type="button" aria-label="Close">×</button>
     </div>
 
-    <div id="m-slot">
-      <div class="subtab" id="m-subtabs" style="display:none">
-        <button id="m-tab-8pm" type="button">8PM</button>
-        <button id="m-tab-cls" type="button">Closing</button>
-      </div>
-      <div class="gallery" id="m-gallery"></div>
-      <div class="empty-note" id="m-empty" style="display:none">No photo or memo yet.</div>
-
-      <label class="field-label" for="m-cap">Caption / memo for the next photo or PDF (optional)</label>
-      <input class="note-input" id="m-cap" type="text" placeholder="e.g. Rm 209 bill · BUD 5 boxes Direct In" autocomplete="off" maxlength="200">
-
-      <input class="file-input" id="m-camera" type="file" accept="image/*" capture="environment">
-      <input class="file-input" id="m-file" type="file" accept="image/*,application/pdf" multiple>
-      <div class="upload-progress" id="m-progress" style="display:none"></div>
-      <div class="sheet-actions">
-        <div class="sheet-row">
-          <button class="btn btn-primary" id="m-take" type="button">Take Photo</button>
-          <button class="btn btn-ghost" id="m-pick" type="button">Upload File</button>
+    <div class="sheet-body" id="sheet-body">
+      <div id="m-slot">
+        <div class="subtab" id="m-subtabs" style="display:none">
+          <button id="m-tab-8pm" type="button">8PM</button>
+          <button id="m-tab-cls" type="button">Closing</button>
         </div>
+        <div class="gallery" id="m-gallery"></div>
+        <div class="empty-note" id="m-empty" style="display:none">No photo or memo yet.</div>
+
+        <input class="file-input" id="m-camera" type="file" accept="image/*" capture="environment">
+        <input class="file-input" id="m-file" type="file" accept="image/*,application/pdf" multiple>
+        <div class="upload-progress" id="m-progress" style="display:none"></div>
+        <div class="sheet-actions">
+          <div class="sheet-row">
+            <button class="btn btn-primary" id="m-take" type="button">Take Photo</button>
+            <button class="btn btn-ghost" id="m-pick" type="button">Upload File</button>
+          </div>
+        </div>
+
+        <label class="field-label" for="m-note">Item memo log (text only, newest on top)</label>
+        <div class="note-compose">
+          <input class="note-input" id="m-note" type="text" placeholder="e.g. BUD 5 boxes Direct In to 2F" autocomplete="off" maxlength="300">
+          <button class="btn btn-send" id="m-save-note" type="button">Save</button>
+        </div>
+        <div class="note-list" id="m-note-list"></div>
       </div>
 
-      <label class="field-label" for="m-note">Memo log (newest on top)</label>
-      <div class="note-compose">
-        <input class="note-input" id="m-note" type="text" placeholder="e.g. BUD 5 boxes Direct In to 2F" autocomplete="off" maxlength="300">
-        <button class="btn btn-send" id="m-save-note" type="button">Save</button>
-      </div>
-      <div class="note-list" id="m-note-list"></div>
+      <div id="m-plain" style="display:none"></div>
     </div>
-
-    <div id="m-plain" style="display:none"></div>
   </div>
 </div>
 
@@ -1469,9 +1525,11 @@ select.note-input { appearance: auto; }
       <button class="vc-btn" id="v-cap-edit" type="button">Edit</button>
     </div>
     <div class="vc-editrow" id="v-cap-row" style="display:none">
-      <input id="v-cap-input" type="text" placeholder="Write a memo for this photo" maxlength="200" autocomplete="off">
-      <button class="vc-btn" id="v-cap-save" type="button">Save</button>
-      <button class="vc-btn" id="v-cap-cancel" type="button">×</button>
+      <textarea id="v-cap-input" rows="3" placeholder="Write a memo for this photo" maxlength="200" autocomplete="off"></textarea>
+      <div class="vc-edit-actions">
+        <button class="vc-btn" id="v-cap-cancel" type="button">Cancel</button>
+        <button class="vc-btn primary" id="v-cap-save" type="button">Save</button>
+      </div>
     </div>
     <div class="vc-meta" id="v-cap-meta"></div>
     <button class="vc-del" id="v-delete" type="button" style="display:none">Delete photo</button>
@@ -2044,10 +2102,12 @@ function renderOwner() {
 /* ---------- modal helpers ---------- */
 function openModalBase() {
   $('modal-backdrop').classList.add('open');
-  try { $('sheet').scrollTop = 0; } catch (e) {}
+  document.body.classList.add('modal-open');
+  try { $('sheet-body').scrollTop = 0; } catch (e) {}
 }
 function closeModal() {
   $('modal-backdrop').classList.remove('open');
+  document.body.classList.remove('modal-open');
   activeTarget = null;
   settingsOpen = false;
 }
@@ -2073,7 +2133,6 @@ function openSlotModal(floor, slotId) {
   $('m-slot').style.display = '';
   $('m-plain').style.display = 'none';
   $('m-plain').innerHTML = '';
-  $('m-cap').value = '';
   $('m-note').value = '';
   $('m-progress').style.display = 'none';
   $('m-progress').textContent = '';
@@ -2143,53 +2202,63 @@ function buildFileCard(f) {
   const capText = document.createElement('div');
   capText.className = 'gcap-text' + (f.caption ? '' : ' none');
   capText.textContent = f.caption || 'No memo yet';
+  capRow.appendChild(capText);
+
+  const foot = document.createElement('div');
+  foot.className = 'gcap-foot';
+  const meta = document.createElement('div');
+  meta.className = 'gcap-meta';
+  if (f.captionBy) meta.textContent = `Memo by ${f.captionByName || '—'}${f.captionByRole ? ' (' + roleLabel(f.captionByRole) + ')' : ''} · ${fmtTime(f.captionAt)}`;
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
   editBtn.className = 'gcap-btn';
   editBtn.textContent = f.caption ? 'Edit' : 'Add memo';
-  capRow.appendChild(capText);
-  capRow.appendChild(editBtn);
-
-  const meta = document.createElement('div');
-  meta.className = 'gcap-meta';
-  if (f.captionBy) meta.textContent = `Memo by ${f.captionByName || '—'}${f.captionByRole ? ' (' + roleLabel(f.captionByRole) + ')' : ''} · ${fmtTime(f.captionAt)}`;
+  foot.appendChild(meta);
+  foot.appendChild(editBtn);
 
   card.appendChild(capRow);
-  card.appendChild(meta);
+  card.appendChild(foot);
 
   const enterEdit = () => {
     if (card.querySelector('.gcap-edit')) return;
     capRow.style.display = 'none';
-    meta.style.display = 'none';
-    const row = document.createElement('div');
-    row.className = 'gcap-edit';
-    const inp = document.createElement('input');
-    inp.type = 'text';
-    inp.value = f.caption || '';
-    inp.placeholder = 'Memo for this photo';
-    inp.maxLength = 200;
-    inp.autocomplete = 'off';
-    const save = document.createElement('button');
-    save.type = 'button'; save.className = 'gcap-btn'; save.textContent = 'Save';
+    foot.style.display = 'none';
+    const editor = document.createElement('div');
+    editor.className = 'gcap-edit';
+    const ta = document.createElement('textarea');
+    ta.rows = 3;
+    ta.value = f.caption || '';
+    ta.placeholder = 'Write a memo for this photo';
+    ta.maxLength = 200;
+    ta.autocomplete = 'off';
+    const actions = document.createElement('div');
+    actions.className = 'gcap-edit-actions';
     const cancel = document.createElement('button');
-    cancel.type = 'button'; cancel.className = 'gcap-btn'; cancel.textContent = '×'; cancel.setAttribute('aria-label', 'Cancel');
-    row.appendChild(inp); row.appendChild(save); row.appendChild(cancel);
-    card.insertBefore(row, meta);
-    inp.focus();
-    const exit = () => { row.remove(); capRow.style.display = ''; meta.style.display = ''; };
+    cancel.type = 'button'; cancel.className = 'gcap-btn'; cancel.textContent = 'Cancel';
+    const save = document.createElement('button');
+    save.type = 'button'; save.className = 'gcap-btn primary'; save.textContent = 'Save';
+    actions.appendChild(cancel); actions.appendChild(save);
+    editor.appendChild(ta); editor.appendChild(actions);
+    card.appendChild(editor);
+    ta.focus();
+    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    const exit = () => { editor.remove(); capRow.style.display = ''; foot.style.display = ''; };
     cancel.addEventListener('click', exit);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } if (e.key === 'Escape') exit(); });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Escape') exit();
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save.click(); }
+    });
     save.addEventListener('click', async () => {
-      const text = inp.value.trim();
+      const text = ta.value.trim();
       if ((f.caption || '') === text) { exit(); return; }
-      save.disabled = true; save.textContent = '…';
+      save.disabled = true; cancel.disabled = true; save.textContent = '…';
       try {
         await editCaption(activeTarget.floor, activeTarget.slotId, f.id, text);
         exit();
         showToast(text ? 'Memo saved' : 'Memo removed');
       } catch (e) {
         console.error(e);
-        save.disabled = false; save.textContent = 'Save';
+        save.disabled = false; cancel.disabled = false; save.textContent = 'Save';
         showToast('Save failed — try again');
       }
     });
@@ -2320,7 +2389,7 @@ function readFileBase64(file) {
   });
 }
 
-async function uploadFileEntry(floor, slotId, f, caption, prog) {
+async function uploadFileEntry(floor, slotId, f, prog) {
   const now = Date.now();
   const fileId = 'f' + now.toString(36) + Math.random().toString(36).slice(2, 7);
   const chunks = [];
@@ -2334,7 +2403,6 @@ async function uploadFileEntry(floor, slotId, f, caption, prog) {
       await set(ref(db, `${ROOT}/files/${fileId}/c/${i}`), chunks[i]);
     }
     const entry = { id: fileId, name: f.name, kind: f.kind, size: f.size || 0, at: now, by: me.id, byName: me.name, byRole: me.role };
-    if (caption) { entry.caption = caption; entry.captionBy = me.id; entry.captionByName = me.name; entry.captionByRole = me.role; entry.captionAt = now; }
     if (f.thumb) entry.thumb = f.thumb;
     await runTransaction(reportRef(floor, slotId), rec => {
       rec = rec || {};
@@ -2356,8 +2424,6 @@ async function handleFiles(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
   const floor = activeTarget.floor, slotId = activeTarget.slotId;
-  const capInput = $('m-cap');
-  const caption = capInput.value.trim();
   const prog = $('m-progress');
   prog.style.display = '';
   $('m-take').disabled = true; $('m-pick').disabled = true;
@@ -2371,10 +2437,10 @@ async function handleFiles(fileList) {
         if (isPdf) {
           if (file.size > PDF_MAX) throw new Error('PDF is too large (max 2.5 MB). Upload a smaller PDF or a photo.');
           const b64 = await readFileBase64(file);
-          await uploadFileEntry(floor, slotId, { name: file.name || 'document.pdf', kind: 'pdf', mime: 'application/pdf', b64, size: file.size }, caption, prog);
+          await uploadFileEntry(floor, slotId, { name: file.name || 'document.pdf', kind: 'pdf', mime: 'application/pdf', b64, size: file.size }, prog);
         } else if ((file.type || '').startsWith('image/')) {
           const img = await compressImage(file);
-          await uploadFileEntry(floor, slotId, { name: file.name || 'photo.jpg', kind: 'image', mime: 'image/jpeg', b64: img.b64, size: img.size, thumb: img.thumb }, caption, prog);
+          await uploadFileEntry(floor, slotId, { name: file.name || 'photo.jpg', kind: 'image', mime: 'image/jpeg', b64: img.b64, size: img.size, thumb: img.thumb }, prog);
         } else {
           throw new Error('Unsupported file type — use photos or PDF');
         }
@@ -2387,7 +2453,6 @@ async function handleFiles(fileList) {
       }
     }
     if (okCount) {
-      capInput.value = '';
       showToast(slotId === 'board' ? `${floor.toUpperCase()} Sales Board uploaded — NEW alert ON` : (okCount === 1 ? 'Upload saved' : `${okCount} files saved`));
     }
   } finally {
@@ -2775,21 +2840,30 @@ $('m-note').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
 $('v-close').addEventListener('click', closeViewer);
 $('v-cap-edit').addEventListener('click', () => {
   if (!viewerState) return;
-  $('v-cap-input').value = viewerState.file.caption || '';
+  const ta = $('v-cap-input');
+  ta.value = viewerState.file.caption || '';
   $('v-cap-view').style.display = 'none';
   $('v-cap-row').style.display = 'flex';
-  $('v-cap-input').focus();
+  ta.focus();
+  try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
 });
 $('v-cap-cancel').addEventListener('click', () => { renderViewerCaption(); });
 $('v-cap-save').addEventListener('click', async () => {
   if (!viewerState) return;
-  const text = $('v-cap-input').value.trim();
+  const ta = $('v-cap-input');
+  const text = ta.value.trim();
+  const btn = $('v-cap-save');
+  btn.disabled = true; btn.textContent = '…';
   try {
     await editCaption(viewerState.floor, viewerState.slotId, viewerState.file.id, text);
     showToast(text ? 'Memo saved' : 'Memo removed');
   } catch (e) { console.error(e); showToast('Save failed — try again'); }
+  btn.disabled = false; btn.textContent = 'Save';
 });
-$('v-cap-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('v-cap-save').click(); } });
+$('v-cap-input').addEventListener('keydown', e => {
+  if (e.key === 'Escape') renderViewerCaption();
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('v-cap-save').click(); }
+});
 $('v-delete').addEventListener('click', async () => {
   if (!viewerState) return;
   if (!delArm) {

@@ -20,7 +20,7 @@ already approved for A-Sales are recognised automatically.
   6. Sales Receipts
   7. Keep Whiskey List
 - **Floor switch (2F / 3F) + date navigation** (defaults to today in Asia/Kolkata)
-- **Slot sheet**: Take Photo (rear camera), Upload File (multiple photos/PDFs), a caption / memo for each uploaded photo, per-photo memo editing, a full-screen zoom viewer, and a stacked slot-level memo log (newest on top)
+- **Slot sheet**: full-width photo/PDF cards, per-photo memo via the card's Add memo / Edit button (multi-line, on the card itself or in the full-screen zoom viewer), Take Photo (rear camera), Upload File (multiple photos/PDFs), and a stacked item memo log (text only, newest on top)
 - **Owner tab**: 2F & 3F completion counts, per-item status, NEW Sales Board badge, copyable Missing summary, and a Settings sheet to rename users / change PINs / add users
 - **Chat tab**: Operator ↔ Owner messages with `@All` / `@name` chips, tap-to-reply quotes, and an unread NEW badge
 - **Users**: 4-digit PIN login (remembered on the device). Every photo, memo, caption edit and message is stamped with the sender's name, role and time.
