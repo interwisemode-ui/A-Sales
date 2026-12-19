@@ -773,23 +773,45 @@ select.note-input { appearance: auto; }
 .file-input { display: none; }
 .note-compose {
   display: flex;
+  flex-direction: column;
   gap: 8px;
-  align-items: center;
+  align-items: stretch;
+}
+.note-compose textarea.note-input {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  max-height: 240px;
+  line-height: 1.45;
+  resize: vertical;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.note-compose .btn-send {
+  align-self: flex-end;
+  min-width: 108px;
+  min-height: 44px;
 }
 .note-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-top: 10px;
-  max-height: 190px;
-  overflow-y: auto;
 }
 .note-item {
   background: var(--fill);
   border-radius: 10px;
   padding: 8px 11px;
   font-size: 13px;
-  line-height: 1.35;
+  line-height: 1.45;
+}
+.note-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 .note-item-top {
   display: flex;
@@ -1436,7 +1458,7 @@ select.note-input { appearance: auto; }
 
         <label class="field-label" for="m-note">Item memo log (text only, newest on top)</label>
         <div class="note-compose">
-          <input class="note-input" id="m-note" type="text" placeholder="e.g. BUD 5 boxes Direct In to 2F" autocomplete="off" maxlength="300">
+          <textarea class="note-input" id="m-note" rows="2" placeholder="e.g. BUD 5 boxes Direct In to 2F (one item per line)" autocomplete="off" maxlength="4000"></textarea>
           <button class="btn btn-send" id="m-save-note" type="button">Save</button>
         </div>
         <div class="note-list" id="m-note-list"></div>
@@ -2056,6 +2078,7 @@ function openSlotModal(floor, slotId) {
   $('m-plain').style.display = 'none';
   $('m-plain').innerHTML = '';
   $('m-note').value = '';
+  fitNoteInput();
   $('m-progress').style.display = 'none';
   $('m-progress').textContent = '';
   openModalBase();
@@ -2196,7 +2219,7 @@ function renderNoteList(rec) {
     div.className = 'note-item';
     div.innerHTML = `
       <div class="note-item-top">
-        <span>${esc(n.text)}</span>
+        <span class="note-item-text">${esc(n.text)}</span>
         <span class="note-item-time">${esc(fmtTime(n.at))}</span>
       </div>
       ${n.byName ? `<div class="note-item-by">${esc(n.byName)}${n.byRole ? ' · ' + esc(roleLabel(n.byRole)) : ''}</div>` : ''}`;
@@ -2720,21 +2743,31 @@ $('m-take').addEventListener('click', () => { if (activeTarget) $('m-camera').cl
 $('m-pick').addEventListener('click', () => { if (activeTarget) $('m-file').click(); });
 $('m-camera').addEventListener('change', e => { const fs = e.target.files; handleFiles(fs); e.target.value = ''; });
 $('m-file').addEventListener('change', e => { const fs = Array.from(e.target.files || []); e.target.value = ''; handleFiles(fs); });
+function fitNoteInput() {
+  const ta = $('m-note');
+  if (!ta) return;
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+$('m-note').addEventListener('input', fitNoteInput);
 $('m-save-note').addEventListener('click', async () => {
   if (!activeTarget) return;
   const inp = $('m-note');
-  const text = inp.value.trim();
+  const text = inp.value.replace(/\r\n?/g, '\n').trim();
   if (!text) { inp.focus(); return; }
   const btn = $('m-save-note');
   btn.disabled = true;
   try {
     await addNote(activeTarget.floor, activeTarget.slotId, text);
     inp.value = '';
+    fitNoteInput();
     showToast('Memo saved (newest on top)');
   } catch (e) { console.error(e); showToast('Save failed — try again'); }
   btn.disabled = false;
 });
-$('m-note').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('m-save-note').click(); } });
+$('m-note').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('m-save-note').click(); }
+});
 
 $('v-close').addEventListener('click', closeViewer);
 $('v-cap-edit').addEventListener('click', () => {
