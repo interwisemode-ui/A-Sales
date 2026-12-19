@@ -13,7 +13,7 @@ already approved for A-Sales are recognised automatically.
 
 - **7 report items per floor, per date**:
   1. Liquor In / Out
-  2. Attendance — uploaded twice: 8PM & Closing
+  2. Attendance — single slot: staff & manager attendance, multiple photos / memos at any time
   3. Purchase / Cash Book
   4. Sales Board — triggers a red **NEW** alert for Owners until viewed
   5. POS Sales Data
@@ -38,6 +38,11 @@ and only writes inside its own isolated namespace:
                         files[] (id, name, kind, size, at, by, byName, caption, captionBy…, thumb)
                         notes[] (id, text, at, by, byName)
                         isNew / seenBy (Sales Board NEW alert)
+                        (slotIds: liquor, att, cashbook, board, pos, receipt, keep)
+  reports/{YYYY-MM-DD}/{2f|3f}/{att_8pm|att_cls}
+                        legacy attendance slots from before the single-slot merge — kept as is,
+                        never moved or deleted; the app reads them together with 'att' in the
+                        Attendance gallery / memo log and edits or deletes them in place
   files/{fileId}        meta + base64 chunks (~300 KB each) — photos compressed client-side
   chat/{msgId}          text, fromId, fromName, toId, replyTo, at
   chatRead/{userId}     last read timestamp

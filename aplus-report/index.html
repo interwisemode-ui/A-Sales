@@ -363,39 +363,6 @@ button, input, select, textarea { font-family: inherit; }
   color: var(--ok);
   background: var(--ok-bg);
 }
-.slot.partial .slot-right {
-  color: var(--warn);
-  background: var(--warn-bg);
-}
-
-/* Dual attendance buttons inside card */
-.dual-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 0 12px 12px 52px;
-}
-.dual-btn {
-  appearance: none;
-  border: 0;
-  background: var(--fill);
-  color: var(--text);
-  min-height: 44px;
-  border-radius: 12px;
-  padding: 8px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  cursor: pointer;
-}
-.dual-btn.done {
-  background: var(--ok-bg);
-  color: var(--ok);
-}
-.dual-btn:active { transform: scale(0.97); }
 
 /* Owner view */
 .owner-cols {
@@ -853,32 +820,7 @@ select.note-input { appearance: auto; }
   gap: 8px;
 }
 
-/* Slot modal sub-tabs / gallery */
-.subtab {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background: var(--fill);
-  padding: 4px;
-  border-radius: 12px;
-  margin-bottom: 10px;
-}
-.subtab button {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--quiet);
-  font-size: 13px;
-  font-weight: 700;
-  min-height: 40px;
-  border-radius: 9px;
-  cursor: pointer;
-}
-.subtab button.active {
-  background: var(--card);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
+/* Slot modal gallery */
 .gallery {
   display: grid;
   grid-template-columns: 1fr;
@@ -1479,10 +1421,6 @@ select.note-input { appearance: auto; }
 
     <div class="sheet-body" id="sheet-body">
       <div id="m-slot">
-        <div class="subtab" id="m-subtabs" style="display:none">
-          <button id="m-tab-8pm" type="button">8PM</button>
-          <button id="m-tab-cls" type="button">Closing</button>
-        </div>
         <div class="gallery" id="m-gallery"></div>
         <div class="empty-note" id="m-empty" style="display:none">No photo or memo yet.</div>
 
@@ -1563,7 +1501,7 @@ const db = getDatabase(app);
 
 const SLOTS = [
   { num: 1, id: 'liquor',   name: 'Liquor In / Out',      desc: 'Photo upload + text note' },
-  { num: 2, id: 'att',      name: 'Attendance',           desc: 'Staff & Manager together · 8PM & Closing', dual: true },
+  { num: 2, id: 'att',      name: 'Attendance',           desc: 'Staff & manager attendance (multiple)' },
   { num: 3, id: 'cashbook', name: 'Purchase / Cash Book', desc: 'Receipts & Cash Book upload' },
   { num: 4, id: 'board',    name: 'Sales Board',          desc: 'Real-time upload · triggers NEW alert', live: true },
   { num: 5, id: 'pos',      name: 'POS Sales Data',       desc: 'Sale Reports PDF or photo' },
@@ -1571,10 +1509,14 @@ const SLOTS = [
   { num: 7, id: 'keep',     name: 'Keep Whiskey List',    desc: 'Keep bottles & stock list' }
 ];
 const SLOT_TITLES = {
-  liquor: 'Liquor In / Out', att_8pm: 'Attendance · 8PM', att_cls: 'Attendance · Closing',
+  liquor: 'Liquor In / Out', att: 'Attendance',
+  att_8pm: 'Attendance', att_cls: 'Attendance',   // legacy attendance slots, shown merged into Attendance
   cashbook: 'Purchase / Cash Book', board: 'Sales Board', pos: 'POS Sales Data',
   receipt: 'Sales Receipts', keep: 'Keep Whiskey List'
 };
+// Attendance is one slot ('att'). Files uploaded before the merge live under the legacy
+// keys att_8pm / att_cls and are read together with 'att' — never moved or deleted.
+const ATT_SLOT_IDS = ['att', 'att_8pm', 'att_cls'];
 
 let authUid = null;
 let allUsers = {};
@@ -1652,15 +1594,31 @@ function slotRec(floor, slotId) {
 function recFiles(rec) { return toArr(rec && rec.files); }
 function recNotes(rec) { return toArr(rec && rec.notes); }
 function isRecDone(rec) { return !!(rec && (recFiles(rec).length || recNotes(rec).length)); }
-function slotDone(floor, s) {
-  if (s.dual) return isRecDone(slotRec(floor, 'att_8pm')) && isRecDone(slotRec(floor, 'att_cls'));
-  return isRecDone(slotRec(floor, s.id));
+function attCombinedRec(floor) {
+  const recs = ATT_SLOT_IDS.map(id => slotRec(floor, id)).filter(Boolean);
+  if (!recs.length) return null;
+  if (recs.length === 1) return recs[0];
+  const files = [], notes = [];
+  let updatedAt = 0, updatedByName = '';
+  recs.forEach(r => {
+    files.push(...recFiles(r));
+    notes.push(...recNotes(r));
+    if ((r.updatedAt || 0) >= updatedAt) { updatedAt = r.updatedAt || updatedAt; updatedByName = r.updatedByName || updatedByName; }
+  });
+  return { files, notes, updatedAt, updatedByName };
 }
-function slotPartial(floor, s) {
-  if (!s.dual) return false;
-  const a = isRecDone(slotRec(floor, 'att_8pm'));
-  const b = isRecDone(slotRec(floor, 'att_cls'));
-  return (a || b) && !(a && b);
+function slotDisplayRec(floor, slotId) {
+  return slotId === 'att' ? attCombinedRec(floor) : slotRec(floor, slotId);
+}
+function resolveFileSlot(floor, slotId, fileId) {
+  const ids = slotId === 'att' ? ATT_SLOT_IDS : [slotId];
+  for (const id of ids) {
+    if (recFiles(slotRec(floor, id)).some(f => f.id === fileId)) return id;
+  }
+  return slotId;
+}
+function slotDone(floor, s) {
+  return isRecDone(slotDisplayRec(floor, s.id));
 }
 function countFloor(floor) {
   return SLOTS.reduce((n, s) => n + (slotDone(floor, s) ? 1 : 0), 0);
@@ -1961,15 +1919,8 @@ function render() {
 }
 
 function slotSubText(floor, s) {
-  if (s.dual) {
-    const a = slotRec(floor, 'att_8pm'), b = slotRec(floor, 'att_cls');
-    const parts = [];
-    if (isRecDone(a)) parts.push('8PM ' + fmtTime(a.updatedAt));
-    if (isRecDone(b)) parts.push('Closing ' + fmtTime(b.updatedAt));
-    return parts.length ? parts.join(' · ') : s.desc;
-  }
-  const rec = slotRec(floor, s.id);
-  if (!rec) return s.desc;
+  const rec = slotDisplayRec(floor, s.id);
+  if (!rec || !isRecDone(rec)) return s.desc;
   const nf = recFiles(rec).length, nn = recNotes(rec).length;
   const bits = [];
   if (nf) bits.push(nf + (nf === 1 ? ' file' : ' files'));
@@ -1998,14 +1949,12 @@ function renderStaff() {
   listEl.innerHTML = '';
   SLOTS.forEach(s => {
     const done = slotDone(currentFloor, s);
-    const partial = slotPartial(currentFloor, s);
     const showNew = s.live && hasNewBoard(currentFloor);
 
-    const wrap = document.createElement('div');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'slot' + (done ? ' done' : partial ? ' partial' : '');
-    const rightText = done ? 'Done' : partial ? '1/2' : 'Upload';
+    btn.className = 'slot' + (done ? ' done' : '');
+    const rightText = done ? 'Done' : 'Upload';
     btn.innerHTML = `
       <div class="slot-left">
         <div class="slot-num">${done ? '✓' : s.num}</div>
@@ -2018,31 +1967,8 @@ function renderStaff() {
         </div>
       </div>
       <div class="slot-badges"><span class="slot-right">${rightText}</span></div>`;
-    btn.addEventListener('click', () => {
-      if (s.dual) openSlotModal(currentFloor, !isRecDone(slotRec(currentFloor, 'att_8pm')) ? 'att_8pm' : 'att_cls');
-      else openSlotModal(currentFloor, s.id);
-    });
-    wrap.appendChild(btn);
-
-    if (s.dual) {
-      const r8 = slotRec(currentFloor, 'att_8pm');
-      const rc = slotRec(currentFloor, 'att_cls');
-      const dual = document.createElement('div');
-      dual.className = 'dual-row';
-      const b8 = document.createElement('button');
-      b8.type = 'button';
-      b8.className = 'dual-btn' + (isRecDone(r8) ? ' done' : '');
-      b8.innerHTML = `<span>8PM</span><span>${isRecDone(r8) ? esc(fmtTime(r8.updatedAt)) : 'Upload'}</span>`;
-      b8.addEventListener('click', () => openSlotModal(currentFloor, 'att_8pm'));
-      const bc = document.createElement('button');
-      bc.type = 'button';
-      bc.className = 'dual-btn' + (isRecDone(rc) ? ' done' : '');
-      bc.innerHTML = `<span>Closing</span><span>${isRecDone(rc) ? esc(fmtTime(rc.updatedAt)) : 'Upload'}</span>`;
-      bc.addEventListener('click', () => openSlotModal(currentFloor, 'att_cls'));
-      dual.appendChild(b8); dual.appendChild(bc);
-      wrap.appendChild(dual);
-    }
-    listEl.appendChild(wrap);
+    btn.addEventListener('click', () => openSlotModal(currentFloor, s.id));
+    listEl.appendChild(btn);
   });
 }
 
@@ -2078,13 +2004,9 @@ function renderOwner() {
       row.type = 'button';
       row.className = 'owner-row';
       let meta = 'Missing';
-      if (s.dual) {
-        const a = isRecDone(slotRec(fl, 'att_8pm'));
-        const b = isRecDone(slotRec(fl, 'att_cls'));
-        meta = (a ? '8PM ✓' : '8PM -') + ' / ' + (b ? 'Cls ✓' : 'Cls -');
-      } else if (done) {
-        const r = slotRec(fl, s.id);
-        meta = fmtTime(r.updatedAt) || 'Done';
+      if (done) {
+        const r = slotDisplayRec(fl, s.id);
+        meta = fmtTime(r && r.updatedAt) || 'Done';
       }
       row.innerHTML = `
         <span class="owner-row-left">
@@ -2092,7 +2014,7 @@ function renderOwner() {
           ${isNew ? '<span class="new-pill">NEW</span>' : ''}
         </span>
         <span class="owner-row-meta ${done ? 'meta-ok' : 'meta-warn'}">${esc(meta)}</span>`;
-      row.addEventListener('click', () => openSlotModal(fl, s.dual ? 'att' : s.id));
+      row.addEventListener('click', () => openSlotModal(fl, s.id));
       list.appendChild(row);
     });
     cols.appendChild(card);
@@ -2127,7 +2049,7 @@ function openPlain(title, sub) {
 }
 
 function openSlotModal(floor, slotId) {
-  if (slotId === 'att') slotId = !isRecDone(slotRec(floor, 'att_8pm')) ? 'att_8pm' : 'att_cls';
+  if (slotId === 'att_8pm' || slotId === 'att_cls') slotId = 'att';   // legacy ids open the single Attendance slot
   activeTarget = { floor, slotId };
   settingsOpen = false;
   $('m-slot').style.display = '';
@@ -2143,22 +2065,16 @@ function openSlotModal(floor, slotId) {
 
 function modalSubText(slotId) {
   if (slotId === 'board') return 'Real-time Sales Board upload — sets NEW alert for Owner';
-  if (slotId === 'att_8pm' || slotId === 'att_cls') return 'Staff & Manager together — upload the attendance photo or memo';
+  if (slotId === 'att') return 'Staff & manager attendance (multiple) — upload photos or a memo';
   return 'Upload photo / PDF, add a memo on any photo, or stack text memos';
 }
 
 function refreshModal() {
   if (!activeTarget) return;
   const { floor, slotId } = activeTarget;
-  const rec = slotRec(floor, slotId);
+  const rec = slotDisplayRec(floor, slotId);
   $('m-title').textContent = `${floor.toUpperCase()} · ${SLOT_TITLES[slotId] || slotId}`;
   $('m-sub').textContent = modalSubText(slotId);
-  const isAtt = slotId === 'att_8pm' || slotId === 'att_cls';
-  $('m-subtabs').style.display = isAtt ? '' : 'none';
-  if (isAtt) {
-    $('m-tab-8pm').classList.toggle('active', slotId === 'att_8pm');
-    $('m-tab-cls').classList.toggle('active', slotId === 'att_cls');
-  }
   renderGallery(rec);
   renderNoteList(rec);
 }
@@ -2311,7 +2227,8 @@ async function addNote(floor, slotId, text) {
   });
 }
 async function editCaption(floor, slotId, fileId, text) {
-  const res = await runTransaction(reportRef(floor, slotId), rec => {
+  const realSlot = resolveFileSlot(floor, slotId, fileId);
+  const res = await runTransaction(reportRef(floor, realSlot), rec => {
     if (!rec) return rec;
     const files = toArr(rec.files);
     const f = files.find(x => x.id === fileId);
@@ -2332,7 +2249,8 @@ async function editCaption(floor, slotId, fileId, text) {
   if (res && res.committed === false) throw new Error('Caption save aborted');
 }
 async function deleteFileFromSlot(floor, slotId, fileId) {
-  await runTransaction(reportRef(floor, slotId), rec => {
+  const realSlot = resolveFileSlot(floor, slotId, fileId);
+  await runTransaction(reportRef(floor, realSlot), rec => {
     if (!rec) return rec;
     const files = toArr(rec.files).filter(x => x.id !== fileId);
     if (files.length) rec.files = files; else delete rec.files;
@@ -2496,10 +2414,10 @@ function closeViewer() {
 async function openViewer(fileId) {
   if (!activeTarget) return;
   const floor = activeTarget.floor, slotId = activeTarget.slotId;
-  const rec = slotRec(floor, slotId);
+  const rec = slotDisplayRec(floor, slotId);
   const f = recFiles(rec).find(x => x.id === fileId);
   if (!f) return;
-  viewerState = { floor, slotId, file: f };
+  viewerState = { floor, slotId: resolveFileSlot(floor, slotId, fileId), file: f };
   $('viewer').style.display = 'flex';
   renderViewerHeader();
   renderViewerCaption();
@@ -2611,15 +2529,7 @@ function renderChat() {
 /* ---------- nudge / settings / account ---------- */
 function openNudge() {
   const box = openPlain('Missing Report Summary', `${currentDate} · ready to share in chat`);
-  const miss = fl => SLOTS.filter(s => !slotDone(fl, s)).map(s => {
-    if (s.dual) {
-      const m = [];
-      if (!isRecDone(slotRec(fl, 'att_8pm'))) m.push('8PM');
-      if (!isRecDone(slotRec(fl, 'att_cls'))) m.push('Closing');
-      return `${s.name} (${m.join(' / ')})`;
-    }
-    return s.name;
-  });
+  const miss = fl => SLOTS.filter(s => !slotDone(fl, s)).map(s => s.name);
   const m2 = miss('2f'), m3 = miss('3f');
   let text;
   if (!m2.length && !m3.length) {
@@ -2805,17 +2715,6 @@ function setDate(d) {
 
 $('m-close').addEventListener('click', closeModal);
 $('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
-
-$('m-tab-8pm').addEventListener('click', () => {
-  if (!activeTarget) return;
-  activeTarget.slotId = 'att_8pm';
-  refreshModal();
-});
-$('m-tab-cls').addEventListener('click', () => {
-  if (!activeTarget) return;
-  activeTarget.slotId = 'att_cls';
-  refreshModal();
-});
 
 $('m-take').addEventListener('click', () => { if (activeTarget) $('m-camera').click(); });
 $('m-pick').addEventListener('click', () => { if (activeTarget) $('m-file').click(); });
