@@ -1291,6 +1291,121 @@ select.note-input { appearance: auto; }
 }
 .login-card .btn { width: 100%; flex: none; }
 .login-status { font-size: 13px; color: var(--quiet); text-align: center; padding: 30px 0; }
+
+/* Notifications settings */
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.bell-btn {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.bell-btn:active { transform: scale(0.96); }
+.bell-btn.on::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ok);
+  border: 2px solid var(--card);
+}
+.nset-card {
+  background: var(--fill);
+  border-radius: var(--radius-item);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.nset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nset-row > div { min-width: 0; }
+.nset-label { font-size: 14px; font-weight: 700; }
+.nset-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+.switch {
+  position: relative;
+  appearance: none;
+  border: 0;
+  width: 52px;
+  height: 32px;
+  min-width: 52px;
+  border-radius: 999px;
+  background: var(--faint);
+  cursor: pointer;
+  transition: background 140ms ease-out;
+  flex: 0 0 auto;
+  padding: 0;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms ease-out;
+}
+.switch[aria-checked="true"] { background: var(--ok); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+.switch:disabled { opacity: 0.55; }
+.nset-seg { display: flex; gap: 6px; margin-top: 10px; }
+.nset-seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 12.5px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+.nset-seg button.active { background: var(--key); color: var(--on-key); }
+.nset-list { margin-top: 8px; display: flex; flex-direction: column; }
+.nset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--card);
+}
+.nset-item:last-child { border-bottom: 0; }
+.nset-item-name { font-size: 14px; font-weight: 600; }
+.nset-status { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+.nset-status.err { color: var(--new); }
+.nset-status.ok { color: var(--ok); }
+.nset-hint { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
 </style>
 </head>
 <body>
@@ -1298,7 +1413,10 @@ select.note-input { appearance: auto; }
 <div class="wrap" id="app" style="display:none">
   <div class="top-header">
     <h1 class="title">A+ Daily Report</h1>
-    <button class="who-pill" id="who-pill" type="button">—</button>
+    <div class="header-actions">
+      <button class="bell-btn" id="btn-notify" type="button" aria-label="Notification settings" title="Notifications">🔔</button>
+      <button class="who-pill" id="who-pill" type="button">—</button>
+    </div>
   </div>
   <div class="date-nav">
     <button class="date-arrow" id="date-prev" type="button" aria-label="Previous day">‹</button>
@@ -1517,6 +1635,24 @@ const ROOT = 'aplusReport';
 const CHUNK = 300000;           // chars per RTDB chunk (~300 KB base64)
 const PDF_MAX = 2.5 * 1024 * 1024;
 const SESSION_KEY = 'aplusR_session_v1';
+const PUSH_VAPID_KEY = 'BJys1Jsq0F4Vh-y_DcHm0VOqmaiZg8RVq9ZKbfsvLFUgaweynrJGdflhb27TnW5vXZR7Lc8laCSGJ-ihepfDa_c';
+const PUSH_SW_URL = './firebase-messaging-sw.js';
+const PUSH_STORE_KEY = 'aplusR_push_v1';
+const PUSH_CAT_LIST = [
+  { id: 'chat',     name: 'Chat messages' },
+  { id: 'liquor',   name: '1. Liquor In / Out' },
+  { id: 'att',      name: '2. Attendance' },
+  { id: 'cashbook', name: '3. Purchase / Cash Book' },
+  { id: 'board',    name: '4. Sales Board' },
+  { id: 'pos',      name: '5. POS Sales Data' },
+  { id: 'receipt',  name: '6. Sales Receipts' },
+  { id: 'keep',     name: '7. Keep Whiskey List' }
+];
+const PUSH_FLOORS = [
+  { id: 'all', name: 'Both (2F & 3F)' },
+  { id: '2f', name: '2F only' },
+  { id: '3f', name: '3F only' }
+];
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
@@ -1563,6 +1699,11 @@ let pinBuf = '';
 let delArm = false;
 let lastReadWrite = 0;
 let readTimer = null;
+let notifyOpen = false;
+let notifyMsg = null;
+let pushCfg = loadPushCfg();
+let pushBusy = false;
+let pushUnsubMsg = null;
 
 const $ = id => document.getElementById(id);
 
@@ -1736,11 +1877,13 @@ function onUsersSnapshot() {
   me = allUsers[me.id];
   updateWhoPill();
   if (settingsOpen) renderSettings();
+  if (notifyOpen) renderNotify();
   render();
 }
 function updateWhoPill() {
   if (!me) return;
   $('who-pill').textContent = me.name + ' · ' + (me.role === 'owner' ? 'Owner' : 'Operator');
+  updateBellState();
 }
 
 /* ---------- login ---------- */
@@ -1851,9 +1994,13 @@ function setMe(id) {
     }, handleListenError);
   }
   $('btn-settings').style.display = me.role === 'owner' ? '' : 'none';
+  updateBellState();
+  syncPushSubForUser();
+  initPushMessaging();
   render();
 }
 function logoutLocal() {
+  if (pushCfg.enabled && pushCfg.token) removePushSub();
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   me = null;
   chatReadBoundFor = null;
@@ -2054,6 +2201,7 @@ function closeModal() {
   document.body.classList.remove('modal-open');
   activeTarget = null;
   settingsOpen = false;
+  notifyOpen = false;
 }
 function refreshModalIfOpen() {
   if (activeTarget) refreshModal();
@@ -2061,6 +2209,7 @@ function refreshModalIfOpen() {
 function openPlain(title, sub) {
   activeTarget = null;
   settingsOpen = false;
+  notifyOpen = false;
   $('m-slot').style.display = 'none';
   $('m-plain').style.display = '';
   $('m-plain').innerHTML = '';
@@ -2694,6 +2843,318 @@ function renderSettings() {
   box.appendChild(note);
 }
 
+/* ---------- push notifications (FCM web) ---------- */
+function defaultPushCfg() {
+  const categories = {};
+  PUSH_CAT_LIST.forEach(c => { categories[c.id] = true; });
+  return { deviceKey: '', token: '', enabled: false, floor: 'all', categories };
+}
+function newPushDeviceKey() {
+  return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function loadPushCfg() {
+  const cfg = defaultPushCfg();
+  try {
+    const raw = localStorage.getItem(PUSH_STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && typeof s === 'object') {
+        if (typeof s.deviceKey === 'string' && s.deviceKey) cfg.deviceKey = s.deviceKey;
+        if (typeof s.token === 'string') cfg.token = s.token;
+        cfg.enabled = !!s.enabled && !!cfg.token;
+        if (s.floor === 'all' || s.floor === '2f' || s.floor === '3f') cfg.floor = s.floor;
+        PUSH_CAT_LIST.forEach(c => {
+          cfg.categories[c.id] = !(s.categories && s.categories[c.id] === false);
+        });
+      }
+    }
+  } catch (e) {}
+  if (!cfg.deviceKey) cfg.deviceKey = newPushDeviceKey();
+  return cfg;
+}
+function savePushCfg() {
+  try { localStorage.setItem(PUSH_STORE_KEY, JSON.stringify(pushCfg)); } catch (e) {}
+}
+function pushPermission() {
+  try { return (typeof Notification !== 'undefined' && Notification.permission) ? Notification.permission : 'unsupported'; }
+  catch (e) { return 'unsupported'; }
+}
+function pushIsOn() {
+  return !!(pushCfg.enabled && pushCfg.token && pushPermission() === 'granted');
+}
+function updateBellState() {
+  const btn = $('btn-notify');
+  if (!btn) return;
+  const on = pushIsOn();
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-label', on ? 'Notification settings (on)' : 'Notification settings (off)');
+}
+function isIosNonStandalone() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) return false;
+  const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  return !standalone;
+}
+function pushSubPayload() {
+  return {
+    token: pushCfg.token,
+    userId: me ? me.id : '',
+    userName: me ? me.name : '',
+    userRole: me ? me.role : '',
+    floor: pushCfg.floor,
+    categories: Object.assign({}, pushCfg.categories),
+    updatedAt: Date.now(),
+    ua: navigator.userAgent || ''
+  };
+}
+async function writePushSub() {
+  if (!me || !pushCfg.token || !pushCfg.enabled) return;
+  await set(ref(db, `${ROOT}/pushSubs/${pushCfg.deviceKey}`), pushSubPayload());
+}
+async function removePushSub() {
+  try { await remove(ref(db, `${ROOT}/pushSubs/${pushCfg.deviceKey}`)); }
+  catch (e) { console.warn('push subscription remove failed', e); }
+}
+async function loadPushMessaging() {
+  const mod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+  let ok = true;
+  if (typeof mod.isSupported === 'function') { try { ok = await mod.isSupported(); } catch (e) { ok = false; } }
+  if (!ok) throw new Error('Push notifications are not supported in this browser.');
+  return { mod, messaging: mod.getMessaging(app) };
+}
+function bindPushForeground(mod, messaging) {
+  if (pushUnsubMsg) { try { pushUnsubMsg(); } catch (e) {} pushUnsubMsg = null; }
+  try {
+    pushUnsubMsg = mod.onMessage(messaging, payload => {
+      const d = (payload && payload.data) || {};
+      const n = (payload && payload.notification) || {};
+      const title = d.title || n.title || 'A+ Daily Report';
+      const body = d.body || n.body || '';
+      showToast('🔔 ' + title + (body ? ' — ' + body : ''));
+    });
+  } catch (e) { console.warn('onMessage bind failed', e); }
+}
+async function enablePush() {
+  if (pushBusy) return { ok: false, message: '' };
+  pushBusy = true;
+  try {
+    if (isIosNonStandalone()) {
+      return { ok: false, message: 'On iPhone / iPad: tap Share → Add to Home Screen, open the app from the Home Screen, then turn this on.' };
+    }
+    if (typeof Notification === 'undefined' || !('serviceWorker' in navigator)) {
+      return { ok: false, message: 'This browser does not support push notifications.' };
+    }
+    let perm = Notification.permission;
+    if (perm !== 'granted') perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      return { ok: false, message: 'Notifications are blocked for this site. Allow notifications in your browser site settings and try again.' };
+    }
+    const reg = await navigator.serviceWorker.register(PUSH_SW_URL);
+    await navigator.serviceWorker.ready;
+    const { mod, messaging } = await loadPushMessaging();
+    const token = await mod.getToken(messaging, { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) return { ok: false, message: 'Could not get a notification token. Please try again.' };
+    pushCfg.token = token;
+    pushCfg.enabled = true;
+    savePushCfg();
+    bindPushForeground(mod, messaging);
+    try { await writePushSub(); }
+    catch (e) { console.warn('push sub write failed', e);
+      showToast('Push enabled on this device — settings will sync on next connection');
+      return { ok: true, message: '' };
+    }
+    showToast('Push notifications enabled');
+    return { ok: true, message: '' };
+  } catch (e) {
+    console.warn('enablePush failed', e);
+    if (e && e.message && e.message.indexOf('not supported') >= 0) {
+      return { ok: false, message: e.message };
+    }
+    return { ok: false, message: 'Could not enable push notifications. Check your connection and try again.' };
+  } finally {
+    pushBusy = false;
+  }
+}
+async function disablePush() {
+  if (pushBusy) return { ok: false, message: '' };
+  pushBusy = true;
+  try {
+    if (pushCfg.token) {
+      try {
+        const { mod, messaging } = await loadPushMessaging();
+        await mod.deleteToken(messaging);
+      } catch (e) { console.warn('deleteToken failed', e); }
+    }
+    if (pushUnsubMsg) { try { pushUnsubMsg(); } catch (e) {} pushUnsubMsg = null; }
+    await removePushSub();
+    pushCfg.token = '';
+    pushCfg.enabled = false;
+    savePushCfg();
+    showToast('Push notifications turned off');
+    return { ok: true, message: '' };
+  } finally {
+    pushBusy = false;
+  }
+}
+async function syncPushSubForUser() {
+  if (!pushIsOn()) return;
+  try { await writePushSub(); } catch (e) { console.warn('push sub sync failed', e); }
+}
+async function initPushMessaging() {
+  if (!pushIsOn()) return;
+  try {
+    const reg = await navigator.serviceWorker.register(PUSH_SW_URL);
+    await navigator.serviceWorker.ready;
+    const { mod, messaging } = await loadPushMessaging();
+    bindPushForeground(mod, messaging);
+    const token = await mod.getToken(messaging, { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg });
+    if (token && token !== pushCfg.token) {
+      pushCfg.token = token;
+      savePushCfg();
+      await writePushSub();
+    }
+  } catch (e) { console.warn('initPushMessaging failed', e); }
+}
+function openNotify() {
+  if (!me) return;
+  openPlain('Notifications', 'Push alerts for this device');
+  notifyOpen = true;
+  notifyMsg = null;
+  renderNotify();
+}
+function renderNotify() {
+  if (!notifyOpen) return;
+  const box = $('m-plain');
+  box.innerHTML = '';
+
+  const perm = pushPermission();
+  const supported = perm !== 'unsupported';
+  const iosNeedInstall = isIosNonStandalone();
+  const on = pushIsOn();
+
+  const hint = document.createElement('p');
+  hint.className = 'nset-hint';
+  hint.textContent = 'On Android Chrome and desktop, turn this on and tap Allow when the browser asks. On iPhone / iPad, add this app to the Home Screen first (iOS 16.4+), then turn it on here.';
+  box.appendChild(hint);
+
+  const card = document.createElement('div');
+  card.className = 'nset-card';
+  card.innerHTML = `
+    <div class="nset-row">
+      <div>
+        <div class="nset-label">Enable Push Notifications</div>
+        <p class="nset-desc">Real-time alerts for chat messages and new report uploads.</p>
+      </div>
+      <button class="switch" id="nset-toggle" type="button" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Enable Push Notifications"></button>
+    </div>
+    <p class="nset-status" id="nset-status"></p>`;
+  box.appendChild(card);
+
+  const toggle = card.querySelector('#nset-toggle');
+  const status = card.querySelector('#nset-status');
+  function setStatus(text, kind) {
+    status.textContent = text || '';
+    status.className = 'nset-status' + (kind ? ' ' + kind : '');
+  }
+  if (notifyMsg) {
+    setStatus(notifyMsg.text, notifyMsg.kind);
+  } else if (iosNeedInstall) {
+    setStatus('iPhone / iPad: add this app to the Home Screen first, then turn this on.');
+  } else if (!supported) {
+    setStatus('This browser does not support push notifications.', 'err');
+  } else if (perm === 'denied') {
+    setStatus('Notifications are blocked for this site. Allow them in your browser site settings, then reload.', 'err');
+  } else if (on) {
+    setStatus('Push notifications are on for this device.', 'ok');
+  } else {
+    setStatus('Push notifications are off for this device.');
+  }
+  toggle.disabled = pushBusy || (!supported && !iosNeedInstall);
+  toggle.addEventListener('click', async () => {
+    if (pushBusy) return;
+    notifyMsg = null;
+    toggle.disabled = true;
+    setStatus('Working…');
+    const res = pushIsOn() ? await disablePush() : await enablePush();
+    updateBellState();
+    if (!res.ok && res.message) notifyMsg = { text: res.message, kind: 'err' };
+    if (notifyOpen) renderNotify();
+  });
+
+  const floorCard = document.createElement('div');
+  floorCard.className = 'nset-card';
+  floorCard.innerHTML = `
+    <div class="nset-label">Floor filter</div>
+    <div class="nset-seg" id="nset-floors"></div>
+    <p class="nset-desc">Applies to report items 1 to 7. Chat messages are not filtered by floor.</p>`;
+  box.appendChild(floorCard);
+  const seg = floorCard.querySelector('#nset-floors');
+  PUSH_FLOORS.forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = f.name;
+    if (pushCfg.floor === f.id) b.className = 'active';
+    b.addEventListener('click', () => {
+      pushCfg.floor = f.id;
+      savePushCfg();
+      seg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    });
+    seg.appendChild(b);
+  });
+
+  const catCard = document.createElement('div');
+  catCard.className = 'nset-card';
+  catCard.innerHTML = `<div class="nset-label">Categories</div><div class="nset-list" id="nset-cats"></div>`;
+  box.appendChild(catCard);
+  const catList = catCard.querySelector('#nset-cats');
+  PUSH_CAT_LIST.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'nset-item';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'nset-item-name';
+    nameEl.textContent = c.name;
+    const sw = document.createElement('button');
+    sw.type = 'button';
+    sw.className = 'switch';
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-label', c.name);
+    sw.setAttribute('aria-checked', pushCfg.categories[c.id] ? 'true' : 'false');
+    sw.addEventListener('click', () => {
+      pushCfg.categories[c.id] = !pushCfg.categories[c.id];
+      savePushCfg();
+      sw.setAttribute('aria-checked', pushCfg.categories[c.id] ? 'true' : 'false');
+    });
+    row.appendChild(nameEl);
+    row.appendChild(sw);
+    catList.appendChild(row);
+  });
+
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'button';
+  saveBtn.className = 'btn btn-primary';
+  saveBtn.style.width = '100%';
+  saveBtn.textContent = 'Save';
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true;
+    savePushCfg();
+    try {
+      if (pushIsOn() && me) await writePushSub();
+      showToast('Notification settings saved');
+    } catch (e) {
+      console.error(e);
+      showToast('Save failed — try again');
+    }
+    saveBtn.disabled = false;
+  });
+  box.appendChild(saveBtn);
+
+  const foot = document.createElement('p');
+  foot.className = 'hint-note';
+  foot.textContent = 'Notification settings are kept on this device and apply to the account signed in on this device.';
+  box.appendChild(foot);
+}
+
 /* ---------- events ---------- */
 $('tab-staff').addEventListener('click', () => {
   currentView = 'staff';
@@ -2713,6 +3174,7 @@ $('tab-chat').addEventListener('click', () => {
 $('fl-2f').addEventListener('click', () => { currentFloor = '2f'; render(); });
 $('fl-3f').addEventListener('click', () => { currentFloor = '3f'; render(); });
 $('who-pill').addEventListener('click', openAccount);
+$('btn-notify').addEventListener('click', openNotify);
 $('btn-nudge').addEventListener('click', openNudge);
 $('btn-settings').addEventListener('click', openSettings);
 
