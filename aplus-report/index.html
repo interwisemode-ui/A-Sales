@@ -2683,9 +2683,17 @@ async function handleFiles(fileList) {
 }
 
 /* ---------- viewer ---------- */
+function deleteFileLabel(f) {
+  return f && f.kind === 'pdf' ? 'Delete PDF' : 'Delete photo';
+}
+function canDeleteFile(f) {
+  if (!me || !f) return false;
+  if (me.role === 'owner') return true;
+  return Boolean(f.by && me.id && f.by === me.id);
+}
 function resetDeleteArm() {
   delArm = false;
-  $('v-delete').textContent = 'Delete photo';
+  $('v-delete').textContent = deleteFileLabel(viewerState && viewerState.file);
 }
 function viewerImgEl() {
   return viewerIsImage ? $('v-stage').querySelector('img') : null;
@@ -2810,7 +2818,7 @@ function renderViewerCaption() {
   $('v-cap-view').style.display = 'flex';
   $('v-cap-row').style.display = 'none';
   $('v-hint').textContent = isPdf ? 'PDFs open in a new tab' : 'Tap the photo or use − / + to zoom step by step';
-  $('v-delete').style.display = me && me.role === 'owner' ? '' : 'none';
+  $('v-delete').style.display = canDeleteFile(f) ? '' : 'none';
   resetDeleteArm();
 }
 function closeViewer() {
@@ -3582,7 +3590,7 @@ $('v-cap-input').addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('v-cap-save').click(); }
 });
 $('v-delete').addEventListener('click', async () => {
-  if (!viewerState) return;
+  if (!viewerState || !canDeleteFile(viewerState.file)) return;
   if (!delArm) {
     delArm = true;
     $('v-delete').textContent = 'Tap again to delete';
@@ -3595,7 +3603,7 @@ $('v-delete').addEventListener('click', async () => {
   const { floor, slotId, file } = viewerState;
   try {
     await deleteFileFromSlot(floor, slotId, file.id);
-    showToast('Photo deleted');
+    showToast(file.kind === 'pdf' ? 'PDF deleted' : 'Photo deleted');
     closeViewer();
   } catch (e) { console.error(e); showToast('Delete failed'); }
 });
