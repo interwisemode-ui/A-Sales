@@ -1838,6 +1838,7 @@ function signInAnon() {
 
 async function boot() {
   showLoginStep('login-step-boot');
+  ensureRootGuard();
   buildKeypad();
   let u;
   try { u = await signInAnon(); }
@@ -1978,6 +1979,7 @@ function setMe(id) {
   if (me.floor) currentFloor = me.floor;
   $('login-screen').style.display = 'none';
   $('app').style.display = '';
+  ensureRootGuard();
   updateWhoPill();
   if (chatReadBoundFor !== id) {
     chatReadBoundFor = id;
@@ -2008,6 +2010,7 @@ function logoutLocal() {
   currentView = 'staff';
   chatReadTs = 0;
   showLoginChoose();
+  ensureRootGuard();
 }
 
 /* ---------- listeners ---------- */
@@ -2192,6 +2195,7 @@ function renderOwner() {
 
 /* ---------- modal helpers ---------- */
 function openModalBase() {
+  ensureRootGuard();
   $('modal-backdrop').classList.add('open');
   document.body.classList.add('modal-open');
   try { $('sheet-body').scrollTop = 0; } catch (e) {}
@@ -2590,6 +2594,7 @@ async function openViewer(fileId) {
   const f = recFiles(rec).find(x => x.id === fileId);
   if (!f) return;
   viewerState = { floor, slotId: resolveFileSlot(floor, slotId, fileId), file: f };
+  ensureRootGuard();
   $('viewer').style.display = 'flex';
   renderViewerHeader();
   renderViewerCaption();
@@ -3155,24 +3160,78 @@ function renderNotify() {
   box.appendChild(foot);
 }
 
+/* ---------- android back button (single root guard) ---------- */
+const BACK_EXIT_MS = 2000;
+let backExitArmedAt = 0;
+let backExitTimer = null;
+
+function hasRootGuard() {
+  return !!(history.state && history.state.aplusRoot);
+}
+function ensureRootGuard() {
+  if (backExitTimer) { clearTimeout(backExitTimer); backExitTimer = null; }
+  backExitArmedAt = 0;
+  if (hasRootGuard()) return;
+  try { history.pushState({ aplusRoot: true }, ''); } catch (e) {}
+}
+function onBackButton() {
+  // One guard entry stays on top of history. Each back press pops it; close the
+  // top-most layer and put the single guard back. Button (X) closes never touch
+  // history, so the stack can never pile up.
+  // 1. Full screen image / PDF viewer
+  if (viewerState) { closeViewer(); ensureRootGuard(); return; }
+  // 2. Plain modal (Notifications, Account, Settings, Missing summary)
+  // 3. Slot upload / memo sheet
+  if ($('modal-backdrop').classList.contains('open')) { closeModal(); ensureRootGuard(); return; }
+  // 4. Any tab other than the main report screen (Owner, Chat)
+  if (currentView !== 'staff') {
+    currentView = 'staff';
+    if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+    render();
+    ensureRootGuard();
+    return;
+  }
+  // 5. Main screen: first press warns, second press within 2s exits (guard stays off).
+  const now = Date.now();
+  if (backExitArmedAt && (now - backExitArmedAt) <= BACK_EXIT_MS) {
+    backExitArmedAt = 0;
+    if (backExitTimer) { clearTimeout(backExitTimer); backExitTimer = null; }
+    return;
+  }
+  backExitArmedAt = now;
+  showToast('Press back again to exit');
+  if (backExitTimer) clearTimeout(backExitTimer);
+  backExitTimer = setTimeout(() => {
+    backExitTimer = null;
+    backExitArmedAt = 0;
+    if (!hasRootGuard()) {
+      try { history.pushState({ aplusRoot: true }, ''); } catch (e) {}
+    }
+  }, BACK_EXIT_MS);
+}
+window.addEventListener('popstate', onBackButton);
+
 /* ---------- events ---------- */
 $('tab-staff').addEventListener('click', () => {
+  ensureRootGuard();
   currentView = 'staff';
   if (readTimer) { clearTimeout(readTimer); readTimer = null; }
   render();
 });
 $('tab-owner').addEventListener('click', () => {
+  ensureRootGuard();
   currentView = 'owner';
   if (readTimer) { clearTimeout(readTimer); readTimer = null; }
   render();
 });
 $('tab-chat').addEventListener('click', () => {
+  ensureRootGuard();
   currentView = 'chat';
   render();
   markChatRead(true);
 });
-$('fl-2f').addEventListener('click', () => { currentFloor = '2f'; render(); });
-$('fl-3f').addEventListener('click', () => { currentFloor = '3f'; render(); });
+$('fl-2f').addEventListener('click', () => { ensureRootGuard(); currentFloor = '2f'; render(); });
+$('fl-3f').addEventListener('click', () => { ensureRootGuard(); currentFloor = '3f'; render(); });
 $('who-pill').addEventListener('click', openAccount);
 $('btn-notify').addEventListener('click', openNotify);
 $('btn-nudge').addEventListener('click', openNudge);
