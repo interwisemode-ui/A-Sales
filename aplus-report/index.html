@@ -363,6 +363,30 @@ button, input, select, textarea { font-family: inherit; }
   color: var(--ok);
   background: var(--ok-bg);
 }
+/* Optional (monthly) slots: never counted in the daily X / 7 or X / 14 total */
+.opt-head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  padding: 6px 12px 4px;
+}
+.opt-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--quiet);
+  background: var(--fill);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.slot-right.slot-opt {
+  color: var(--quiet);
+  background: var(--fill);
+}
 
 /* Owner view */
 .owner-cols {
@@ -418,6 +442,8 @@ button, input, select, textarea { font-family: inherit; }
 .owner-row-meta { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .meta-ok { color: var(--ok); }
 .meta-warn { color: var(--warn); }
+.meta-opt { color: var(--quiet); }
+.owner-opt-sep { height: 1px; background: var(--fill); margin: 6px 2px; }
 
 /* Chat view */
 .chat-card {
@@ -1454,6 +1480,11 @@ select.note-input { appearance: auto; }
     <div class="section-card">
       <div class="slot-list" id="slot-list"></div>
     </div>
+
+    <div class="section-card" id="optional-card">
+      <div class="opt-head">Optional · Monthly</div>
+      <div class="slot-list" id="optional-slot-list"></div>
+    </div>
   </section>
 
   <!-- OWNER VIEW -->
@@ -1670,8 +1701,14 @@ const SLOT_TITLES = {
   liquor: 'Liquor In / Out', att: 'Attendance',
   att_8pm: 'Attendance', att_cls: 'Attendance',   // legacy attendance slots, shown merged into Attendance
   cashbook: 'Purchase / Cash Book', board: 'Sales Board', pos: 'POS Sales Data',
-  receipt: 'Sales Receipts', keep: 'Keep Whiskey List'
+  receipt: 'Sales Receipts', keep: 'Keep Whiskey List',
+  incentive: 'Incentive Note'
 };
+// Optional monthly slot — shown below the 7 daily slots on both floors.
+// Never included in the daily X / 7 (per floor) or X / 14 (owner) progress counts.
+const OPTIONAL_SLOTS = [
+  { num: 8, id: 'incentive', name: 'Incentive Note', desc: 'Staff incentive notebook photos (multiple · optional)', optional: true }
+];
 // Attendance is one slot ('att'). Files uploaded before the merge live under the legacy
 // keys att_8pm / att_cls and are read together with 'att' — never moved or deleted.
 const ATT_SLOT_IDS = ['att', 'att_8pm', 'att_cls'];
@@ -2142,6 +2179,30 @@ function renderStaff() {
     btn.addEventListener('click', () => openSlotModal(currentFloor, s.id));
     listEl.appendChild(btn);
   });
+
+  const optListEl = $('optional-slot-list');
+  optListEl.innerHTML = '';
+  OPTIONAL_SLOTS.forEach(s => {
+    const done = slotDone(currentFloor, s);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'slot' + (done ? ' done' : '');
+    const rightText = done ? '+ Add' : 'Upload';
+    btn.innerHTML = `
+      <div class="slot-left">
+        <div class="slot-num">${done ? '✓' : s.num}</div>
+        <div class="slot-text">
+          <div class="slot-title-row">
+            <span class="slot-name">${esc(s.name)}</span>
+            <span class="opt-pill">Optional</span>
+          </div>
+          <div class="slot-sub">${esc(slotSubText(currentFloor, s))}</div>
+        </div>
+      </div>
+      <div class="slot-badges"><span class="slot-right${done ? '' : ' slot-opt'}">${rightText}</span></div>`;
+    btn.addEventListener('click', () => openSlotModal(currentFloor, s.id));
+    optListEl.appendChild(btn);
+  });
 }
 
 function renderOwner() {
@@ -2186,6 +2247,34 @@ function renderOwner() {
           ${isNew ? '<span class="new-pill">NEW</span>' : ''}
         </span>
         <span class="owner-row-meta ${done ? 'meta-ok' : 'meta-warn'}">${esc(meta)}</span>`;
+      row.addEventListener('click', () => openSlotModal(fl, s.id));
+      list.appendChild(row);
+    });
+    if (OPTIONAL_SLOTS.length) {
+      const sep = document.createElement('div');
+      sep.className = 'owner-opt-sep';
+      list.appendChild(sep);
+    }
+    OPTIONAL_SLOTS.forEach(s => {
+      const done = slotDone(fl, s);
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'owner-row';
+      let meta = 'Optional';
+      if (done) {
+        const r = slotDisplayRec(fl, s.id);
+        const nf = recFiles(r).length, nn = recNotes(r).length;
+        const bits = [];
+        if (nf) bits.push(nf + (nf === 1 ? ' file' : ' files'));
+        if (nn) bits.push(nn + (nn === 1 ? ' memo' : ' memos'));
+        meta = [fmtTime(r && r.updatedAt), bits.join(' · ')].filter(Boolean).join(' · ');
+      }
+      row.innerHTML = `
+        <span class="owner-row-left">
+          <span class="owner-row-name">${s.num}. ${esc(s.name)}</span>
+          <span class="opt-pill">Optional</span>
+        </span>
+        <span class="owner-row-meta ${done ? 'meta-ok' : 'meta-opt'}">${esc(meta)}</span>`;
       row.addEventListener('click', () => openSlotModal(fl, s.id));
       list.appendChild(row);
     });
@@ -2242,6 +2331,7 @@ function openSlotModal(floor, slotId) {
 function modalSubText(slotId) {
   if (slotId === 'board') return 'Real-time Sales Board upload — sets NEW alert for Owner';
   if (slotId === 'att') return 'Staff & manager attendance (multiple) — upload photos or a memo';
+  if (slotId === 'incentive') return 'Upload handwritten incentive notebook photos (multiple) — optional';
   return 'Upload photo / PDF, add a memo on any photo, or stack text memos';
 }
 
@@ -2251,6 +2341,9 @@ function refreshModal() {
   const rec = slotDisplayRec(floor, slotId);
   $('m-title').textContent = `${floor.toUpperCase()} · ${SLOT_TITLES[slotId] || slotId}`;
   $('m-sub').textContent = modalSubText(slotId);
+  $('m-empty').textContent = slotId === 'incentive'
+    ? 'No incentive notebook photos yet. Tap Take Photo or Upload File to add them (multiple allowed).'
+    : 'No photo or memo yet.';
   renderGallery(rec);
   renderNoteList(rec);
 }
