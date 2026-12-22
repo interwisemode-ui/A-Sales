@@ -1098,6 +1098,33 @@ select.note-input { appearance: auto; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.v-zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 2px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.v-zoom-bar button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 20px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.v-zoom-bar button:active:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+.v-zoom-bar button:disabled { opacity: 0.35; cursor: default; }
+.v-zoom-bar #v-zoom-pct { min-width: 58px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .viewer-stage {
   flex: 1;
   min-height: 0;
@@ -1118,9 +1145,7 @@ select.note-input { appearance: auto; }
 .viewer-stage img.zoomed {
   max-width: none;
   max-height: none;
-  width: 230%;
   border-radius: 0;
-  cursor: zoom-out;
 }
 .viewer-loading {
   padding: 40px 0;
@@ -1626,6 +1651,11 @@ select.note-input { appearance: auto; }
       <b id="v-title"></b>
       <span id="v-sub"></span>
     </div>
+    <div class="v-zoom-bar" id="v-zoom-bar" role="group" aria-label="Zoom controls" style="display:none">
+      <button id="v-zoom-out" type="button" aria-label="Zoom out">−</button>
+      <button id="v-zoom-pct" type="button" aria-label="Reset zoom to fit">Fit</button>
+      <button id="v-zoom-in" type="button" aria-label="Zoom in">+</button>
+    </div>
   </div>
   <div class="viewer-stage" id="v-stage"></div>
   <div class="viewer-caption">
@@ -1728,6 +1758,9 @@ let replyTarget = null;
 let activeTarget = null;   // { floor, slotId }
 let viewerState = null;
 let viewerBlobUrl = null;
+const ZOOM_STEPS = [1, 1.3, 1.6, 2.0, 2.5];
+let viewerZoomStep = 0;
+let viewerIsImage = false;
 let settingsOpen = false;
 let unsubReports = null;
 let unsubChatRead = null;
@@ -2653,6 +2686,53 @@ function resetDeleteArm() {
   delArm = false;
   $('v-delete').textContent = 'Delete photo';
 }
+function viewerImgEl() {
+  return viewerIsImage ? $('v-stage').querySelector('img') : null;
+}
+function zoomLabel(step) {
+  return step <= 0 ? 'Fit' : Math.round(ZOOM_STEPS[step] * 100) + '%';
+}
+function applyViewerZoom() {
+  const img = viewerImgEl();
+  if (!img) return;
+  const max = ZOOM_STEPS.length - 1;
+  const atFit = viewerZoomStep <= 0;
+  const atMax = viewerZoomStep >= max;
+  img.classList.toggle('zoomed', !atFit);
+  img.style.width = atFit ? '' : Math.round(ZOOM_STEPS[viewerZoomStep] * 100) + '%';
+  img.style.cursor = atMax ? 'zoom-out' : 'zoom-in';
+  $('v-zoom-pct').textContent = zoomLabel(viewerZoomStep);
+  $('v-zoom-out').disabled = atFit;
+  $('v-zoom-in').disabled = atMax;
+}
+function setViewerZoom(next) {
+  if (!viewerIsImage) return;
+  const img = viewerImgEl();
+  if (!img) return;
+  const stage = $('v-stage');
+  const max = ZOOM_STEPS.length - 1;
+  next = Math.max(0, Math.min(max, next));
+  if (next === viewerZoomStep) { applyViewerZoom(); return; }
+  // Keep the point at the center of the view in place while the scale changes.
+  const relX = (stage.scrollLeft + stage.clientWidth / 2) / Math.max(stage.scrollWidth, 1);
+  const relY = (stage.scrollTop + stage.clientHeight / 2) / Math.max(stage.scrollHeight, 1);
+  viewerZoomStep = next;
+  applyViewerZoom();
+  if (next === 0) {
+    stage.scrollLeft = 0; stage.scrollTop = 0;
+  } else {
+    stage.scrollLeft = Math.max(0, relX * stage.scrollWidth - stage.clientWidth / 2);
+    stage.scrollTop = Math.max(0, relY * stage.scrollHeight - stage.clientHeight / 2);
+  }
+}
+function resetViewerZoom() {
+  viewerZoomStep = 0;
+  viewerIsImage = false;
+  $('v-zoom-bar').style.display = 'none';
+  $('v-zoom-pct').textContent = 'Fit';
+  $('v-zoom-out').disabled = true;
+  $('v-zoom-in').disabled = false;
+}
 function renderViewerHeader() {
   if (!viewerState) return;
   const f = viewerState.file;
@@ -2669,7 +2749,7 @@ function renderViewerCaption() {
   $('v-cap-meta').textContent = f.captionBy ? `Memo by ${f.captionByName || '—'}${f.captionByRole ? ' (' + roleLabel(f.captionByRole) + ')' : ''} · ${fmtTime(f.captionAt)}` : '';
   $('v-cap-view').style.display = 'flex';
   $('v-cap-row').style.display = 'none';
-  $('v-hint').textContent = isPdf ? 'PDFs open in a new tab' : 'Tap the photo to zoom in / out';
+  $('v-hint').textContent = isPdf ? 'PDFs open in a new tab' : 'Tap the photo or use − / + to zoom step by step';
   $('v-delete').style.display = me && me.role === 'owner' ? '' : 'none';
   resetDeleteArm();
 }
@@ -2678,6 +2758,7 @@ function closeViewer() {
   $('v-stage').innerHTML = '';
   if (viewerBlobUrl) { try { URL.revokeObjectURL(viewerBlobUrl); } catch (e) {} viewerBlobUrl = null; }
   viewerState = null;
+  resetViewerZoom();
   resetDeleteArm();
 }
 async function openViewer(fileId) {
@@ -2687,6 +2768,7 @@ async function openViewer(fileId) {
   const f = recFiles(rec).find(x => x.id === fileId);
   if (!f) return;
   viewerState = { floor, slotId: resolveFileSlot(floor, slotId, fileId), file: f };
+  resetViewerZoom();
   ensureRootGuard();
   $('viewer').style.display = 'flex';
   renderViewerHeader();
@@ -2718,15 +2800,24 @@ async function openViewer(fileId) {
       d.className = 'btn btn-ghost'; d.href = viewerBlobUrl; d.download = viewerState.file.name || 'document.pdf'; d.textContent = 'Download';
       box.appendChild(a); box.appendChild(d);
       stage.appendChild(box);
+      $('v-hint').textContent = 'PDFs open in a new tab';
     } else {
       const stage = $('v-stage');
       stage.innerHTML = '';
       const img = document.createElement('img');
       img.src = 'data:' + (v.meta.mime || 'image/jpeg') + ';base64,' + b64;
       img.alt = viewerState.file.caption || 'Photo';
-      img.addEventListener('click', () => img.classList.toggle('zoomed'));
+      img.addEventListener('click', () => {
+        const max = ZOOM_STEPS.length - 1;
+        setViewerZoom(viewerZoomStep >= max ? 0 : viewerZoomStep + 1);
+      });
       stage.appendChild(img);
       stage.scrollTop = 0; stage.scrollLeft = 0;
+      viewerIsImage = true;
+      viewerZoomStep = 0;
+      $('v-hint').textContent = 'Tap the photo or use − / + to zoom step by step';
+      $('v-zoom-bar').style.display = 'flex';
+      applyViewerZoom();
     }
   } catch (e) {
     console.error(e);
@@ -3384,6 +3475,9 @@ $('m-note').addEventListener('keydown', e => {
 });
 
 $('v-close').addEventListener('click', closeViewer);
+$('v-zoom-out').addEventListener('click', () => setViewerZoom(viewerZoomStep - 1));
+$('v-zoom-pct').addEventListener('click', () => setViewerZoom(0));
+$('v-zoom-in').addEventListener('click', () => setViewerZoom(viewerZoomStep + 1));
 $('v-cap-edit').addEventListener('click', () => {
   if (!viewerState) return;
   const ta = $('v-cap-input');
