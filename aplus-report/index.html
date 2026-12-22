@@ -2126,7 +2126,7 @@ function renderStaff() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'slot' + (done ? ' done' : '');
-    const rightText = done ? 'Done' : 'Upload';
+    const rightText = done ? '+ Add' : 'Upload';
     btn.innerHTML = `
       <div class="slot-left">
         <div class="slot-num">${done ? '✓' : s.num}</div>
