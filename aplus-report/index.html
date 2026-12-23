@@ -1090,13 +1090,28 @@ select.note-input { appearance: auto; }
   cursor: pointer;
   flex: 0 0 auto;
 }
-.viewer-meta { min-width: 0; font-size: 12px; line-height: 1.35; opacity: 0.85; }
+.viewer-meta { min-width: 0; flex: 1 1 auto; font-size: 12px; line-height: 1.35; opacity: 0.85; }
+.viewer-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .viewer-meta b {
   display: block;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.v-counter {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .v-zoom-bar {
   display: flex;
@@ -1125,14 +1140,50 @@ select.note-input { appearance: auto; }
 .v-zoom-bar button:active:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
 .v-zoom-bar button:disabled { opacity: 0.35; cursor: default; }
 .v-zoom-bar #v-zoom-pct { min-width: 58px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.viewer-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
 .viewer-stage {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
   padding: 4px;
   text-align: center;
 }
+.v-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  appearance: none;
+  border: 0;
+  width: 42px;
+  height: 64px;
+  padding: 0;
+  border-radius: 21px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.85;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  touch-action: manipulation;
+}
+.v-nav-prev { left: 6px; }
+.v-nav-next { right: 6px; }
+.v-nav:active:not(:disabled) { background: rgba(255, 255, 255, 0.3); opacity: 1; }
+.v-nav:disabled { opacity: 0.25; cursor: default; }
 .viewer-stage img {
   display: block;
   margin: auto;
@@ -1648,7 +1699,10 @@ select.note-input { appearance: auto; }
   <div class="viewer-top">
     <button class="viewer-close" id="v-close" type="button" aria-label="Close">×</button>
     <div class="viewer-meta">
-      <b id="v-title"></b>
+      <div class="viewer-title-row">
+        <b id="v-title"></b>
+        <span class="v-counter" id="v-counter" aria-live="polite" style="display:none"></span>
+      </div>
       <span id="v-sub"></span>
     </div>
     <div class="v-zoom-bar" id="v-zoom-bar" role="group" aria-label="Zoom controls" style="display:none">
@@ -1657,7 +1711,11 @@ select.note-input { appearance: auto; }
       <button id="v-zoom-in" type="button" aria-label="Zoom in">+</button>
     </div>
   </div>
-  <div class="viewer-stage" id="v-stage"></div>
+  <div class="viewer-stage-wrap">
+    <div class="viewer-stage" id="v-stage"></div>
+    <button class="v-nav v-nav-prev" id="v-prev" type="button" aria-label="Previous file" title="Previous file (←)" style="display:none">‹</button>
+    <button class="v-nav v-nav-next" id="v-next" type="button" aria-label="Next file" title="Next file (→)" style="display:none">›</button>
+  </div>
   <div class="viewer-caption">
     <div class="vc-row" id="v-cap-view">
       <div class="vc-text" id="v-cap-text"></div>
@@ -1762,6 +1820,9 @@ const ZOOM_STEPS = [1, 1.3, 1.6, 2.0, 2.5, 3.0];
 let viewerZoomStep = 0;
 let viewerFitWidth = 0;
 let viewerIsImage = false;
+let viewerLoadSeq = 0;
+let vSwipe = null;
+let vSwipeAt = 0;
 let settingsOpen = false;
 let unsubReports = null;
 let unsubChatRead = null;
@@ -2382,9 +2443,12 @@ function refreshModal() {
   renderNoteList(rec);
 }
 
+function galleryFilesFor(rec) {
+  return recFiles(rec).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+}
 function renderGallery(rec) {
   const g = $('m-gallery');
-  const files = recFiles(rec).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  const files = galleryFilesFor(rec);
   g.innerHTML = '';
   g.style.display = files.length ? '' : 'none';
   $('m-empty').style.display = files.length ? 'none' : '';
@@ -2801,11 +2865,41 @@ function resetViewerZoom() {
   $('v-zoom-out').disabled = true;
   $('v-zoom-in').disabled = false;
 }
+function viewerNavFiles() {
+  if (!viewerState) return [];
+  return galleryFilesFor(slotDisplayRec(viewerState.floor, viewerState.listSlotId));
+}
+function viewerNavPosition() {
+  const list = viewerNavFiles();
+  const index = viewerState ? list.findIndex(x => x.id === viewerState.file.id) : -1;
+  return { list, index };
+}
+function updateViewerNav() {
+  const prev = $('v-prev'), next = $('v-next'), counter = $('v-counter');
+  if (!viewerState) {
+    prev.style.display = 'none';
+    next.style.display = 'none';
+    counter.style.display = 'none';
+    counter.textContent = '';
+    prev.disabled = true;
+    next.disabled = true;
+    return;
+  }
+  const { list, index } = viewerNavPosition();
+  const multi = list.length >= 2 && index >= 0;
+  counter.style.display = multi ? '' : 'none';
+  counter.textContent = multi ? `${index + 1} / ${list.length}` : '';
+  prev.style.display = multi ? '' : 'none';
+  next.style.display = multi ? '' : 'none';
+  prev.disabled = !multi || index <= 0;
+  next.disabled = !multi || index >= list.length - 1;
+}
 function renderViewerHeader() {
   if (!viewerState) return;
   const f = viewerState.file;
   $('v-title').textContent = `${viewerState.floor.toUpperCase()} · ${SLOT_TITLES[viewerState.slotId] || viewerState.slotId}`;
   $('v-sub').textContent = `${fmtTime(f.at)} · ${f.byName || ''}${f.byRole ? ' (' + roleLabel(f.byRole) + ')' : ''} · ${f.name || ''}`;
+  updateViewerNav();
 }
 function renderViewerCaption() {
   if (!viewerState) return;
@@ -2822,29 +2916,67 @@ function renderViewerCaption() {
   resetDeleteArm();
 }
 function closeViewer() {
+  viewerLoadSeq++;
   $('viewer').style.display = 'none';
   $('v-stage').innerHTML = '';
   if (viewerBlobUrl) { try { URL.revokeObjectURL(viewerBlobUrl); } catch (e) {} viewerBlobUrl = null; }
   viewerState = null;
+  vSwipe = null;
+  clearTimeout(resetDeleteArm._t);
   resetViewerZoom();
   resetDeleteArm();
+  updateViewerNav();
 }
-async function openViewer(fileId) {
+function showViewerFile(f) {
+  if (!viewerState || !f) return;
+  viewerState.file = f;
+  viewerState.slotId = resolveFileSlot(viewerState.floor, viewerState.listSlotId, f.id);
+  vSwipe = null;
+  clearTimeout(resetDeleteArm._t);
+  resetViewerZoom();
+  renderViewerHeader();
+  renderViewerCaption();
+  loadViewerFile(f.id);
+}
+function stepViewerFile(delta) {
+  if (!viewerState) return;
+  const { list, index } = viewerNavPosition();
+  if (list.length < 2 || index < 0) return;
+  const next = index + delta;
+  if (next < 0 || next >= list.length) return;
+  showViewerFile(list[next]);
+}
+function openViewer(fileId) {
   if (!activeTarget) return;
   const floor = activeTarget.floor, slotId = activeTarget.slotId;
   const rec = slotDisplayRec(floor, slotId);
-  const f = recFiles(rec).find(x => x.id === fileId);
+  const list = galleryFilesFor(rec);
+  const f = list.find(x => x.id === fileId);
   if (!f) return;
-  viewerState = { floor, slotId: resolveFileSlot(floor, slotId, fileId), file: f };
-  resetViewerZoom();
+  viewerState = {
+    floor,
+    slotId: resolveFileSlot(floor, slotId, fileId),
+    listSlotId: slotId,
+    file: f,
+    seq: 0
+  };
+  vSwipe = null;
   ensureRootGuard();
   $('viewer').style.display = 'flex';
+  clearTimeout(resetDeleteArm._t);
+  resetViewerZoom();
   renderViewerHeader();
   renderViewerCaption();
+  loadViewerFile(fileId);
+}
+async function loadViewerFile(fileId) {
+  if (!viewerState) return;
+  const seq = ++viewerLoadSeq;
+  viewerState.seq = seq;
   $('v-stage').innerHTML = '<div class="viewer-loading">Loading…</div>';
   try {
     const snap = await get(ref(db, `${ROOT}/files/${fileId}`));
-    if (!viewerState || viewerState.file.id !== fileId) return;
+    if (!viewerState || viewerState.seq !== seq || viewerState.file.id !== fileId) return;
     const v = snap.val();
     if (!v || !v.meta) throw new Error('File not found');
     const c = v.c || {};
@@ -2875,11 +3007,12 @@ async function openViewer(fileId) {
       const img = document.createElement('img');
       img.alt = viewerState.file.caption || 'Photo';
       img.addEventListener('click', () => {
+        if (Date.now() - vSwipeAt < 450) return;
         const max = ZOOM_STEPS.length - 1;
         setViewerZoom(viewerZoomStep >= max ? 0 : viewerZoomStep + 1);
       });
       img.addEventListener('load', () => {
-        if (!viewerIsImage || viewerImgEl() !== img) return;
+        if (!viewerState || viewerState.seq !== seq || !viewerIsImage || viewerImgEl() !== img) return;
         const w = measureViewerFitWidth(img);
         if (!(w > 0)) return;
         if (viewerZoomStep === 0) {
@@ -2900,16 +3033,18 @@ async function openViewer(fileId) {
       applyViewerZoom();
     }
   } catch (e) {
+    if (!viewerState || viewerState.seq !== seq) return;
     console.error(e);
     $('v-stage').innerHTML = '<div class="viewer-loading">Could not load this file.</div>';
   }
 }
 function refreshViewerFromData() {
   if (!viewerState) return;
-  const rec = slotRec(viewerState.floor, viewerState.slotId);
-  const f = recFiles(rec).find(x => x.id === viewerState.file.id);
+  const list = viewerNavFiles();
+  const f = list.find(x => x.id === viewerState.file.id);
   if (!f) { closeViewer(); return; }
   viewerState.file = f;
+  viewerState.slotId = resolveFileSlot(viewerState.floor, viewerState.listSlotId, f.id);
   renderViewerHeader();
   renderViewerCaption();
 }
@@ -3563,6 +3698,63 @@ window.addEventListener('resize', () => {
   const w = measureViewerFitWidth(viewerImgEl());
   if (w > 0) viewerFitWidth = w;
 });
+$('v-prev').addEventListener('click', () => stepViewerFile(-1));
+$('v-next').addEventListener('click', () => stepViewerFile(1));
+function isTextEditingEl(el) {
+  if (!el || !el.tagName) return false;
+  const tag = el.tagName.toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  return el.isContentEditable === true || (typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true');
+}
+document.addEventListener('keydown', e => {
+  if (!viewerState) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (isTextEditingEl(e.target) || isTextEditingEl(document.activeElement)) return;
+  const { list, index } = viewerNavPosition();
+  if (list.length < 2 || index < 0) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  stepViewerFile(e.key === 'ArrowRight' ? 1 : -1);
+});
+function swipeTouchById(list, id) {
+  if (!list) return null;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] && list[i].identifier === id) return list[i];
+  }
+  return null;
+}
+$('v-stage').addEventListener('touchstart', e => {
+  vSwipe = null;
+  if (!viewerState || viewerZoomStep > 0) return;
+  if (viewerNavFiles().length < 2) return;
+  if (!e.touches || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  const tgt = e.target;
+  if (tgt && typeof tgt.closest === 'function' && tgt.closest('button, a, input, textarea, select')) return;
+  vSwipe = { x: t.clientX, y: t.clientY, id: t.identifier };
+}, { passive: true });
+$('v-stage').addEventListener('touchmove', e => {
+  if (!vSwipe) return;
+  if (viewerZoomStep > 0) { vSwipe = null; return; }
+  const t = swipeTouchById(e.touches, vSwipe.id);
+  if (!t) return;
+  const dx = t.clientX - vSwipe.x, dy = t.clientY - vSwipe.y;
+  if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) vSwipe = null;
+}, { passive: true });
+$('v-stage').addEventListener('touchend', e => {
+  if (!vSwipe) return;
+  const s = vSwipe;
+  vSwipe = null;
+  const t = swipeTouchById(e.changedTouches, s.id);
+  if (!t || !viewerState || viewerZoomStep > 0) return;
+  const dx = t.clientX - s.x, dy = t.clientY - s.y;
+  if (Math.abs(dx) < 50) return;
+  if (Math.abs(dx) <= Math.abs(dy) * 1.3) return;
+  vSwipeAt = Date.now();
+  stepViewerFile(dx < 0 ? 1 : -1);
+}, { passive: true });
+$('v-stage').addEventListener('touchcancel', () => { vSwipe = null; }, { passive: true });
 $('v-cap-edit').addEventListener('click', () => {
   if (!viewerState) return;
   const ta = $('v-cap-input');
