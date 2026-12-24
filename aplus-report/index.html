@@ -1999,7 +1999,6 @@ function signInAnon() {
 
 async function boot() {
   showLoginStep('login-step-boot');
-  ensureRootGuard();
   buildKeypad();
   let u;
   try { u = await signInAnon(); }
@@ -2171,7 +2170,7 @@ function logoutLocal() {
   currentView = 'staff';
   chatReadTs = 0;
   showLoginChoose();
-  ensureRootGuard();
+  resetHistoryOnLogout();
 }
 
 /* ---------- listeners ---------- */
@@ -2408,10 +2407,12 @@ function renderOwner() {
 
 /* ---------- modal helpers ---------- */
 function openModalBase() {
-  ensureRootGuard();
+  clearExitArm();
+  const wasOpen = $('modal-backdrop').classList.contains('open');
   $('modal-backdrop').classList.add('open');
   document.body.classList.add('modal-open');
   try { $('sheet-body').scrollTop = 0; } catch (e) {}
+  if (!wasOpen) pushNav('modal');
 }
 function closeModal() {
   $('modal-backdrop').classList.remove('open');
@@ -2985,6 +2986,7 @@ function openViewer(fileId) {
   const list = galleryFilesFor(rec);
   const f = list.find(x => x.id === fileId);
   if (!f) return;
+  const wasViewerOpen = !!viewerState;
   viewerState = {
     floor,
     slotId: resolveFileSlot(floor, slotId, fileId),
@@ -2993,7 +2995,8 @@ function openViewer(fileId) {
     seq: 0
   };
   vSwipe = null;
-  ensureRootGuard();
+  clearExitArm();
+  if (!wasViewerOpen) pushNav('viewer');
   $('viewer').style.display = 'flex';
   clearTimeout(resetDeleteArm._t);
   resetViewerZoom();
@@ -3074,7 +3077,7 @@ function refreshViewerFromData() {
   if (!viewerState) return;
   const list = viewerNavFiles();
   const f = list.find(x => x.id === viewerState.file.id);
-  if (!f) { closeViewer(); return; }
+  if (!f) { dismissViewer(); return; }
   viewerState.file = f;
   viewerState.slotId = resolveFileSlot(viewerState.floor, viewerState.listSlotId, f.id);
   renderViewerHeader();
@@ -3591,78 +3594,166 @@ function renderNotify() {
   box.appendChild(foot);
 }
 
-/* ---------- android back button (single root guard) ---------- */
+/* ---------- android back button (history stack: one entry per open layer) ---------- */
+// Every layer pushes its own history entry inside the tap that opens it, so the
+// push is user-gesture-backed. Chrome's history manipulation intervention
+// (crbug.com/1248529) marks same-document entries added without a fresh user
+// gesture — e.g. a pushState inside popstate — as skippable, and the Android back
+// button then skips them and closes the PWA. So popstate only reconciles the UI
+// to the entry the browser landed on and never pushes history itself.
+const NAV_TAG = 1;
 const BACK_EXIT_MS = 2000;
 let backExitArmedAt = 0;
 let backExitTimer = null;
+let rootGuardArmed = false;   // root guard waits for the next user gesture to be pushed
 
-function hasRootGuard() {
-  return !!(history.state && history.state.aplusRoot);
+function navState() {
+  const s = history.state;
+  return (s && s.aplusNav === NAV_TAG) ? s : null;
 }
-function ensureRootGuard() {
-  if (backExitTimer) { clearTimeout(backExitTimer); backExitTimer = null; }
+function navDepth() {
+  const s = navState();
+  return (s && typeof s.depth === 'number') ? s.depth : 0;
+}
+function pushNav(layer, extra) {
+  const st = Object.assign({ aplusNav: NAV_TAG, layer, depth: navDepth() + 1 }, extra || {});
+  try { history.pushState(st, ''); } catch (e) {}
+  return st;
+}
+function replaceNav(layer, extra) {
+  const st = Object.assign({ aplusNav: NAV_TAG, layer, depth: navDepth() }, extra || {});
+  try { history.replaceState(st, ''); } catch (e) {}
+  return st;
+}
+function isMainScreen() {
+  return !!me && currentView === 'staff' &&
+    !$('modal-backdrop').classList.contains('open') && !viewerState;
+}
+function clearExitArm() {
   backExitArmedAt = 0;
-  if (hasRootGuard()) return;
-  try { history.pushState({ aplusRoot: true }, ''); } catch (e) {}
+  if (backExitTimer) { clearTimeout(backExitTimer); backExitTimer = null; }
 }
-function onBackButton() {
-  // One guard entry stays on top of history. Each back press pops it; close the
-  // top-most layer and put the single guard back. Button (X) closes never touch
-  // history, so the stack can never pile up.
-  // 1. Full screen image / PDF viewer
-  if (viewerState) { closeViewer(); ensureRootGuard(); return; }
-  // 2. Plain modal (Notifications, Account, Settings, Missing summary)
-  // 3. Slot upload / memo sheet
-  if ($('modal-backdrop').classList.contains('open')) { closeModal(); ensureRootGuard(); return; }
-  // 4. Any tab other than the main report screen (Owner, Chat)
-  if (currentView !== 'staff') {
+// Single root guard entry above the page entry while the main screen is showing:
+// the first Android back press is then a popstate (double-back toast) instead of
+// leaving the app. Called after login, and from a user gesture — never popstate.
+function ensureRootGuard() {
+  clearExitArm();
+  if (!isMainScreen()) return;
+  rootGuardArmed = false;
+  const s = navState();
+  if (s) {
+    // Reload can restore a layer state (sheet / viewer / tab) while the page itself
+    // starts on the main screen — make that entry the root guard again.
+    if (s.layer !== 'root') {
+      try { history.replaceState({ aplusNav: NAV_TAG, layer: 'root', depth: s.depth || 1 }, ''); } catch (e) {}
+    }
+    return;
+  }
+  try { history.pushState({ aplusNav: NAV_TAG, layer: 'root', depth: 1 }, ''); } catch (e) {}
+}
+// After the root guard was spent by the exit toast, re-push it on the next tap
+// (pushState inside a user gesture is never marked skippable).
+function armRootGuard() {
+  if (!isMainScreen() || navState()) return;
+  rootGuardArmed = true;
+}
+function onRootGuardGesture() {
+  if (!rootGuardArmed) return;
+  rootGuardArmed = false;
+  ensureRootGuard();
+}
+document.addEventListener('pointerdown', onRootGuardGesture, true);
+document.addEventListener('keydown', onRootGuardGesture, true);
+document.addEventListener('click', onRootGuardGesture, true);
+
+function popNavIfLayer(layer) {
+  const s = navState();
+  if (s && s.layer === layer) {
+    try { history.back(); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+function dismissModal() {
+  if (!$('modal-backdrop').classList.contains('open')) return;
+  closeModal();
+  popNavIfLayer('modal');
+}
+function dismissViewer() {
+  if (!viewerState) return;
+  closeViewer();
+  popNavIfLayer('viewer');
+}
+function selectTab(view) {
+  clearExitArm();
+  const same = view === currentView;
+  const s = navState();
+  if (view === 'staff') {
     currentView = 'staff';
     if (readTimer) { clearTimeout(readTimer); readTimer = null; }
     render();
-    ensureRootGuard();
+    if (!same && s && s.layer === 'tab') { try { history.back(); } catch (e) {} }
     return;
   }
-  // 5. Main screen: first press warns, second press within 2s exits (guard stays off).
-  const now = Date.now();
-  if (backExitArmedAt && (now - backExitArmedAt) <= BACK_EXIT_MS) {
-    backExitArmedAt = 0;
-    if (backExitTimer) { clearTimeout(backExitTimer); backExitTimer = null; }
-    return;
-  }
-  backExitArmedAt = now;
+  currentView = view;
+  if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+  render();
+  if (view === 'chat') markChatRead(true);
+  if (same) return;
+  if (s && s.layer === 'tab') replaceNav('tab', { view });
+  else pushNav('tab', { view });
+}
+function armExitToast() {
+  backExitArmedAt = Date.now();
   showToast('Press back again to exit');
   if (backExitTimer) clearTimeout(backExitTimer);
   backExitTimer = setTimeout(() => {
     backExitTimer = null;
     backExitArmedAt = 0;
-    if (!hasRootGuard()) {
-      try { history.pushState({ aplusRoot: true }, ''); } catch (e) {}
-    }
+    armRootGuard();
   }, BACK_EXIT_MS);
+}
+function resetHistoryOnLogout() {
+  clearExitArm();
+  rootGuardArmed = false;
+  const d = navDepth();
+  if (d > 0) { try { history.go(-d); } catch (e) {} }
+}
+function onBackButton(e) {
+  const s = (e && e.state && e.state.aplusNav === NAV_TAG) ? e.state : null;
+  const target = s ? s.layer : 'base';   // base | root | tab | modal | viewer
+  if (!me) return;                       // login screen: leave history alone
+  clearExitArm();
+  // 1. Photo / PDF viewer
+  if (target !== 'viewer' && viewerState) closeViewer();
+  // 2. Plain modal (Notifications, Account, Settings, Missing summary) and
+  //    slot upload / memo sheet — one shared modal layer.
+  if (target !== 'viewer' && target !== 'modal' && $('modal-backdrop').classList.contains('open')) closeModal();
+  // 3. Owner / Chat tab back to the main report screen
+  if (target === 'base' || target === 'root') {
+    if (currentView !== 'staff') {
+      currentView = 'staff';
+      if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+      render();
+    }
+  } else if (target === 'tab' && s && s.view && currentView !== s.view) {
+    currentView = s.view;
+    if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+    render();
+    if (s.view === 'chat') markChatRead(true);
+  }
+  // 4. Landed on the page entry itself: the root guard was spent on the main
+  //    screen — ask for a second back press to exit.
+  if (target === 'base') armExitToast();
 }
 window.addEventListener('popstate', onBackButton);
 
 /* ---------- events ---------- */
-$('tab-staff').addEventListener('click', () => {
-  ensureRootGuard();
-  currentView = 'staff';
-  if (readTimer) { clearTimeout(readTimer); readTimer = null; }
-  render();
-});
-$('tab-owner').addEventListener('click', () => {
-  ensureRootGuard();
-  currentView = 'owner';
-  if (readTimer) { clearTimeout(readTimer); readTimer = null; }
-  render();
-});
-$('tab-chat').addEventListener('click', () => {
-  ensureRootGuard();
-  currentView = 'chat';
-  render();
-  markChatRead(true);
-});
-$('fl-2f').addEventListener('click', () => { ensureRootGuard(); currentFloor = '2f'; render(); });
-$('fl-3f').addEventListener('click', () => { ensureRootGuard(); currentFloor = '3f'; render(); });
+$('tab-staff').addEventListener('click', () => selectTab('staff'));
+$('tab-owner').addEventListener('click', () => selectTab('owner'));
+$('tab-chat').addEventListener('click', () => selectTab('chat'));
+$('fl-2f').addEventListener('click', () => { currentFloor = '2f'; render(); });
+$('fl-3f').addEventListener('click', () => { currentFloor = '3f'; render(); });
 $('who-pill').addEventListener('click', openAccount);
 $('btn-notify').addEventListener('click', openNotify);
 $('btn-nudge').addEventListener('click', openNudge);
@@ -3688,8 +3779,8 @@ function setDate(d) {
   render();
 }
 
-$('m-close').addEventListener('click', closeModal);
-$('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+$('m-close').addEventListener('click', dismissModal);
+$('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') dismissModal(); });
 
 $('m-take').addEventListener('click', () => { if (activeTarget) $('m-camera').click(); });
 $('m-pick').addEventListener('click', () => { if (activeTarget) $('m-file').click(); });
@@ -3721,7 +3812,7 @@ $('m-note').addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('m-save-note').click(); }
 });
 
-$('v-close').addEventListener('click', closeViewer);
+$('v-close').addEventListener('click', dismissViewer);
 $('v-zoom-out').addEventListener('click', () => setViewerZoom(viewerZoomStep - 1));
 $('v-zoom-pct').addEventListener('click', () => setViewerZoom(0));
 $('v-zoom-in').addEventListener('click', () => setViewerZoom(viewerZoomStep + 1));
@@ -3828,7 +3919,7 @@ $('v-delete').addEventListener('click', async () => {
   try {
     await deleteFileFromSlot(floor, slotId, file.id);
     showToast(file.kind === 'pdf' ? 'PDF deleted' : 'Photo deleted');
-    closeViewer();
+    dismissViewer();
   } catch (e) { console.error(e); showToast('Delete failed'); }
 });
 
