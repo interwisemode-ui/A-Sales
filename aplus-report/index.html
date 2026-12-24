@@ -1563,7 +1563,7 @@ select.note-input { appearance: auto; }
     </div>
 
     <div class="section-card" id="optional-card">
-      <div class="opt-head">Optional · Monthly</div>
+      <div class="opt-head">Optional</div>
       <div class="slot-list" id="optional-slot-list"></div>
     </div>
   </section>
@@ -1802,7 +1802,7 @@ const SLOT_TITLES = {
 // Never included in the daily X / 7 (per floor) or X / 14 (owner) progress counts.
 const OPTIONAL_SLOTS = [
   { num: 8, id: 'incentive', name: 'Incentive Note', desc: 'Staff incentive notebook photos (multiple · optional)', optional: true },
-  { num: 9, id: 'maintenance', name: 'Maintenance', desc: 'Repair, AC & equipment maintenance photos (multiple · optional)', optional: true }
+  { num: 9, id: 'maintenance', name: 'Maintenance', desc: 'Repair, AC & equipment maintenance photos', optional: true }
 ];
 // Attendance is one slot ('att'). Files uploaded before the merge live under the legacy
 // keys att_8pm / att_cls and are read together with 'att' — never moved or deleted.
