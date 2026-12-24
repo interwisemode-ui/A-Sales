@@ -1963,13 +1963,35 @@ function handleListenError(err) {
 }
 
 function signInAnon() {
+  // Reuse the anonymous session Firebase has already restored (persisted UID stays approved).
+  if (auth.currentUser) return Promise.resolve(auth.currentUser);
   return new Promise((resolve, reject) => {
-    let done = false;
-    const timer = setTimeout(() => { if (!done) { done = true; reject(new Error('auth timeout')); } }, 15000);
-    const unsub = onAuthStateChanged(auth, u => {
-      if (u && !done) { done = true; clearTimeout(timer); unsub(); resolve(u); }
-    });
-    signInAnonymously(auth).catch(err => { if (!done) { done = true; clearTimeout(timer); unsub(); reject(err); } });
+    let settled = false;
+    let unsub = null;
+    let signingIn = false;
+    const finish = (fn, val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (unsub) unsub();
+      fn(val);
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      if (unsub) unsub();
+      reject(new Error('auth timeout'));
+    }, 15000);
+    unsub = onAuthStateChanged(auth, u => {
+      if (settled) return;
+      // First callback = initial state after Firebase restored any persisted session from IndexedDB.
+      if (u) { finish(resolve, u); return; }   // restored existing UID — do NOT mint a new anonymous user
+      if (signingIn) return;
+      signingIn = true;                        // truly no persisted session: create one once
+      signInAnonymously(auth)
+        .then(cred => finish(resolve, (cred && cred.user) || auth.currentUser))
+        .catch(err => finish(reject, err));
+    }, err => finish(reject, err));
   });
 }
 
