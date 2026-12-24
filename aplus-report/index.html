@@ -1795,12 +1795,14 @@ const SLOT_TITLES = {
   att_8pm: 'Attendance', att_cls: 'Attendance',   // legacy attendance slots, shown merged into Attendance
   cashbook: 'Purchase / Cash Book', board: 'Sales Board', pos: 'POS Sales Data',
   receipt: 'Sales Receipts', keep: 'Keep Whiskey List',
-  incentive: 'Incentive Note'
+  incentive: 'Incentive Note',
+  maintenance: 'Maintenance'
 };
 // Optional monthly slot — shown below the 7 daily slots on both floors.
 // Never included in the daily X / 7 (per floor) or X / 14 (owner) progress counts.
 const OPTIONAL_SLOTS = [
-  { num: 8, id: 'incentive', name: 'Incentive Note', desc: 'Staff incentive notebook photos (multiple · optional)', optional: true }
+  { num: 8, id: 'incentive', name: 'Incentive Note', desc: 'Staff incentive notebook photos (multiple · optional)', optional: true },
+  { num: 9, id: 'maintenance', name: 'Maintenance', desc: 'Repair, AC & equipment maintenance photos (multiple · optional)', optional: true }
 ];
 // Attendance is one slot ('att'). Files uploaded before the merge live under the legacy
 // keys att_8pm / att_cls and are read together with 'att' — never moved or deleted.
@@ -2454,6 +2456,7 @@ function modalSubText(slotId) {
   if (slotId === 'board') return 'Real-time Sales Board upload — sets NEW alert for Owner';
   if (slotId === 'att') return 'Staff & manager attendance (multiple) — upload photos or a memo';
   if (slotId === 'incentive') return 'Upload handwritten incentive notebook photos (multiple) — optional';
+  if (slotId === 'maintenance') return 'Upload repair, AC & equipment maintenance photos (multiple) — optional';
   return 'Upload photo / PDF, add a memo on any photo, or stack text memos';
 }
 
@@ -2465,6 +2468,8 @@ function refreshModal() {
   $('m-sub').textContent = modalSubText(slotId);
   $('m-empty').textContent = slotId === 'incentive'
     ? 'No incentive notebook photos yet. Tap Take Photo or Upload File to add them (multiple allowed).'
+    : slotId === 'maintenance'
+    ? 'No maintenance photos yet. Tap Take Photo or Upload File to add them (multiple allowed).'
     : 'No photo or memo yet.';
   renderGallery(rec);
   renderNoteList(rec);
