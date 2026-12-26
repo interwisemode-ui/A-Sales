@@ -1564,6 +1564,78 @@ select.note-input { appearance: auto; }
 .nset-status.err { color: var(--new); }
 .nset-status.ok { color: var(--ok); }
 .nset-hint { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+
+/* ---------- Stock tab (read-only, live from Liquor Inventory) ---------- */
+.seg.seg-4 { grid-template-columns: repeat(4, 1fr); }
+.seg.seg-4 button { font-size: 13px; gap: 4px; padding: 0 4px; }
+.seg.seg-4 .new-pill { font-size: 9px; padding: 1px 4px; }
+:root {
+  --stk-in: #1A5CCF;
+  --stk-out: #C0392B;
+  --stk-hot: #C0392B;
+  --stk-memo: #E00000;
+  --stk-weekend: #C0392B;
+  --stk-sel-bg: #EAF1FF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --stk-in: #6AAEFF;
+    --stk-out: #FF6B6B;
+    --stk-hot: #FF6B6B;
+    --stk-memo: #FF3B30;
+    --stk-weekend: #FF6B6B;
+    --stk-sel-bg: rgba(106, 174, 255, 0.14);
+  }
+}
+.stk-card { background: var(--card); border-radius: var(--radius-card); padding: 14px 14px 12px; margin-bottom: 14px; }
+.stk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stk-head-l { min-width: 0; }
+.stk-title { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.stk-asof { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+.stk-asof b { color: var(--text); font-weight: 700; }
+.stk-head-r { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.stk-badge { font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: var(--fill); color: var(--quiet); white-space: nowrap; }
+.stk-refresh { appearance: none; border: 0; background: var(--fill); color: var(--text); font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px; min-height: 34px; cursor: pointer; white-space: nowrap; }
+.stk-refresh:active { transform: scale(0.97); }
+.stk-refresh:disabled { opacity: 0.55; }
+.stk-status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--quiet); margin-top: 10px; }
+.stk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: 0 0 auto; }
+.stk-dot.live { background: var(--ok); }
+.stk-dot.err { background: var(--new); }
+.stk-title2 { font-size: 15px; font-weight: 800; }
+.stk-sub { font-size: 12px; color: var(--quiet); margin: 3px 0 10px; line-height: 1.45; }
+.stk-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -14px; padding: 0 14px; }
+.stk-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.stk-table th, .stk-table td { padding: 7px 6px; border-bottom: 1px solid var(--fill); white-space: nowrap; }
+.stk-table thead th { font-size: 11px; font-weight: 600; color: var(--quiet); text-align: right; vertical-align: bottom; line-height: 1.25; padding-bottom: 6px; }
+.stk-dsub { display: block; font-size: 10px; font-weight: 400; color: var(--faint); }
+.stk-stick { position: sticky; left: 0; background: var(--card); z-index: 2; }
+.stk-table thead th.stk-stick { text-align: left; }
+.stk-item { text-align: left !important; font-weight: 700; padding-right: 10px !important; min-width: 78px; }
+.stk-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.stk-zero { color: var(--faint); }
+.stk-hot { color: var(--stk-hot); font-weight: 800; }
+.stk-stk { font-weight: 700; }
+.stk-memo { display: block; font-size: 12.5px; font-weight: 800; color: var(--stk-memo); line-height: 1.15; margin-top: 1px; }
+.stk-whisky { min-width: 560px; }
+.stk-total td { border-top: 2px solid var(--faint); border-bottom: 0; font-weight: 800; background: var(--card); }
+.stk-beer th { text-align: center; }
+.stk-beer th.stk-stick { text-align: left; }
+.stk-prod { display: block; font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: 0.02em; }
+.stk-venue { display: block; font-size: 10.5px; font-weight: 500; color: var(--faint); }
+.stk-datecol { min-width: 78px; font-size: 12.5px; color: var(--quiet); font-weight: 600; text-align: left; }
+.stk-datecol.is-wknd { color: var(--stk-weekend); }
+.stk-datecol.is-sel { color: var(--stk-in); font-weight: 800; }
+.stk-row-sel td { background: var(--stk-sel-bg); }
+.stk-row-sel td.stk-stick { background: var(--stk-sel-bg); }
+.stk-cell { text-align: center; vertical-align: top; min-width: 106px; }
+.stk-run { font-size: 14px; font-weight: 800; line-height: 1.2; margin-bottom: 1px; }
+.stk-run.zero { color: var(--faint); }
+.stk-line { font-size: 10.5px; line-height: 1.32; white-space: nowrap; }
+.stk-line.in { color: var(--stk-in); }
+.stk-line.out { color: var(--stk-out); }
+.stk-msg { padding: 18px 4px; font-size: 13px; color: var(--quiet); text-align: center; }
+.stk-msg.err { color: var(--new); }
 </style>
 </head>
 <body>
@@ -1583,10 +1655,11 @@ select.note-input { appearance: auto; }
   </div>
   <input class="date-hidden" id="date-input" type="date" tabindex="-1" aria-hidden="true">
 
-  <div class="seg" role="tablist" aria-label="View switch">
+  <div class="seg seg-4" role="tablist" aria-label="View switch">
     <button id="tab-staff" class="active" type="button">Upload</button>
     <button id="tab-owner" type="button">Owner <span class="new-pill" id="owner-tab-new" style="display:none">NEW</span></button>
     <button id="tab-chat" type="button">Chat <span class="new-pill" id="chat-tab-new" style="display:none">NEW</span></button>
+    <button id="tab-stock" type="button">Stock</button>
   </div>
 
   <!-- STAFF UPLOAD VIEW -->
@@ -1660,6 +1733,37 @@ select.note-input { appearance: auto; }
       </form>
     </div>
     <p class="foot-note">Messages sync to every device in real time. Tap a message to reply to it.</p>
+  </section>
+
+  <!-- STOCK VIEW (read-only, live from Liquor Inventory) -->
+  <section id="view-stock" style="display:none">
+    <div class="stk-card">
+      <div class="stk-head">
+        <div class="stk-head-l">
+          <div class="stk-title">Stock</div>
+          <div class="stk-asof">Stock as of <b id="stk-asof">—</b></div>
+        </div>
+        <div class="stk-head-r">
+          <span class="stk-badge">Read-only</span>
+          <button class="stk-refresh" id="stk-refresh" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="stk-status"><span class="stk-dot" id="stk-dot"></span><span id="stk-status-text">Loading stock data…</span></div>
+    </div>
+
+    <div class="stk-card">
+      <div class="stk-title2">Whisky Stock Overview</div>
+      <div class="stk-sub" id="stk-whisky-sub">Buying · Sold · Loss for the selected date · Stock as of the selected date</div>
+      <div class="stk-wrap" id="stk-whisky-wrap"><div class="stk-msg">Loading stock data…</div></div>
+    </div>
+
+    <div class="stk-card">
+      <div class="stk-title2">Budweiser Daily Log</div>
+      <div class="stk-sub" id="stk-beer-sub">Last 14 days up to the selected date</div>
+      <div class="stk-wrap" id="stk-beer-wrap"><div class="stk-msg">Loading stock data…</div></div>
+    </div>
+
+    <p class="foot-note">Live read-only view of Liquor Inventory. Data updates automatically while this tab is open.</p>
   </section>
 
   <p class="foot-note">Photos are compressed to max 1600px and saved with the report date. PDFs up to 2.5 MB.</p>
@@ -1795,6 +1899,7 @@ select.note-input { appearance: auto; }
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc as fsDoc, onSnapshot as fsOnSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getDatabase, ref, set, get, onValue, push, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
@@ -1831,6 +1936,25 @@ const PUSH_FLOORS = [
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+
+// Liquor Inventory lives in its own Firebase project (Firestore, doc inventory/main).
+// The Stock tab opens a separate read-only client on it: anonymous sign-in (same gate the
+// Liquor Inventory app itself uses) + an onSnapshot listener, and never writes.
+const LIQ_CONFIG = {
+  apiKey: "AIzaSyChQ0Iq-o2M6DoGk0vgvfIUbiQ9rfzSpEg",
+  authDomain: "liquor-inventory-740d1.firebaseapp.com",
+  projectId: "liquor-inventory-740d1",
+  storageBucket: "liquor-inventory-740d1.firebasestorage.app",
+  messagingSenderId: "275610908139",
+  appId: "1:275610908139:web:8b5c3a67db47bfd6e6d5ae"
+};
+let liqApp = null, liqAuth = null, liqDb = null;
+let stockData = null;          // last snapshot of inventory/main
+let stockUnsub = null;         // active Firestore listener
+let stockState = 'idle';       // idle | loading | live | error
+let stockErrorKind = '';       // permission | auth | network | empty
+let stockUpdatedAt = 0;
+let stockStartSeq = 0;         // guards against a stale async start
 
 const SLOTS = [
   { num: 1, id: 'liquor',   name: 'Liquor In / Out',      desc: 'Photo upload + text note' },
@@ -2022,9 +2146,9 @@ function handleListenError(err) {
   else console.warn('listen error', err);
 }
 
-function signInAnon() {
+function signInAnonFor(a) {
   // Reuse the anonymous session Firebase has already restored (persisted UID stays approved).
-  if (auth.currentUser) return Promise.resolve(auth.currentUser);
+  if (a.currentUser) return Promise.resolve(a.currentUser);
   return new Promise((resolve, reject) => {
     let settled = false;
     let unsub = null;
@@ -2042,18 +2166,19 @@ function signInAnon() {
       if (unsub) unsub();
       reject(new Error('auth timeout'));
     }, 15000);
-    unsub = onAuthStateChanged(auth, u => {
+    unsub = onAuthStateChanged(a, u => {
       if (settled) return;
       // First callback = initial state after Firebase restored any persisted session from IndexedDB.
       if (u) { finish(resolve, u); return; }   // restored existing UID — do NOT mint a new anonymous user
       if (signingIn) return;
       signingIn = true;                        // truly no persisted session: create one once
-      signInAnonymously(auth)
-        .then(cred => finish(resolve, (cred && cred.user) || auth.currentUser))
+      signInAnonymously(a)
+        .then(cred => finish(resolve, (cred && cred.user) || a.currentUser))
         .catch(err => finish(reject, err));
     }, err => finish(reject, err));
   });
 }
+function signInAnon() { return signInAnonFor(auth); }
 
 async function boot() {
   showLoginStep('login-step-boot');
@@ -2224,6 +2349,7 @@ function logoutLocal() {
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   me = null;
   chatReadBoundFor = null;
+  stopStockFeed();
   if (unsubChatRead) { try { unsubChatRead(); } catch (e) {} unsubChatRead = null; }
   currentView = 'staff';
   chatReadTs = 0;
@@ -2291,13 +2417,15 @@ function render() {
   $('date-input').value = currentDate;
   $('chat-date-tag').textContent = currentDate;
 
-  const isStaff = currentView === 'staff', isOwner = currentView === 'owner', isChat = currentView === 'chat';
+  const isStaff = currentView === 'staff', isOwner = currentView === 'owner', isChat = currentView === 'chat', isStock = currentView === 'stock';
   $('tab-staff').classList.toggle('active', isStaff);
   $('tab-owner').classList.toggle('active', isOwner);
   $('tab-chat').classList.toggle('active', isChat);
+  $('tab-stock').classList.toggle('active', isStock);
   $('view-staff').style.display = isStaff ? '' : 'none';
   $('view-owner').style.display = isOwner ? '' : 'none';
   $('view-chat').style.display = isChat ? '' : 'none';
+  $('view-stock').style.display = isStock ? '' : 'none';
 
   const new2 = hasNewBoard('2f'), new3 = hasNewBoard('3f');
   $('owner-tab-new').style.display = (new2 || new3) ? '' : 'none';
@@ -2306,6 +2434,10 @@ function render() {
   renderStaff();
   renderOwner();
   if (isChat) renderChat();
+  if (isStock) {
+    if (!stockUnsub && stockState !== 'loading') ensureStockFeed();
+    renderStock();
+  }
 }
 
 function slotSubText(floor, s) {
@@ -3828,6 +3960,321 @@ function renderNotify() {
   box.appendChild(foot);
 }
 
+/* ---------- stock tab (read-only, live from Liquor Inventory Firestore) ---------- */
+// Same formulas as the Liquor Inventory app (inventory/main) so every number matches it:
+//   venue stock on day d = init + (transfer|direct in, date<=d) - transfer out - sell - etc
+//   c4 stock on day d    = initial bought + buy(date<=d) - transfer out + transfer back - etc
+//   overview columns     = Buying (buy|direct), Sold per venue, Loss (etc) on the selected
+//                          date; B4 Base / A+ 2F / A+ 3F = stock as of the selected date
+const STK_DAY_COUNT = 14;
+// Old Liquor Inventory records still hold a few Korean reason/source labels. Matched by code
+// point so the page source and every rendered label stay English-only.
+const STK_SRC_LABEL = { 'Excise': 'EXCISE', 'External': 'DIRECT', '\uC5D1\uC0AC\uC774\uC2A4': 'EXCISE', '\uC678\uBD80': 'DIRECT' };
+const STK_ETC_LABEL = {
+  '\uC11C\uBE44\uC2A4': 'Service',
+  '\uD30C\uC190': 'Break',
+  '\uC5C5\uC8FC \uC18C\uC9C4': 'Owner',
+  '\uB9E4\uB2C8\uC800': 'Manager',
+  '\uC2DC\uC74C': 'Tasting',
+  '\uC120\uBB3C': 'Gift'
+};
+const STK_DIRECT_IN_KO = ' \uC9C1\uC811 \uC785\uACE0';
+const STK_HANGUL = /[\uAC00-\uD7A3]/;
+
+function stkNum(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+function stkCleanLabel(s) {
+  s = String(s == null ? '' : s).trim();
+  return (!s || STK_HANGUL.test(s)) ? 'Etc' : s;
+}
+function stkActiveVenues() {
+  const list = (stockData && Array.isArray(stockData.venues)) ? stockData.venues.filter(v => v && v.id && v.active !== false) : [];
+  if (list.length) return list.map(v => ({ id: v.id, name: String(v.name || v.id) }));
+  return [{ id: 'a2', name: 'A+ 2F' }, { id: 'a3', name: 'A+ 3F' }];
+}
+function stkLocName(id) {
+  const n = stockData && stockData.locNames && stockData.locNames[id];
+  if (n) return stkCleanLabel(n);
+  if (id === 'c4') return 'B4 Base';
+  const v = stkActiveVenues().find(x => x.id === id);
+  return v ? v.name : stkCleanLabel(id);
+}
+function stkShortDate(d) { const p = String(d).split('-'); return (+p[1]) + '/' + (+p[2]); }
+function stkWeekday(d) {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date(d + 'T12:00:00+05:30'));
+}
+function stkUpdatedLabel(ts) {
+  if (!ts) return '';
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts));
+}
+
+function stkLocStockOnDay(C, p, loc, d) {
+  const tr = (C && C.transfers) || [];
+  const s = (C && C.stocks && C.stocks[p] && C.stocks[p][loc]) || {};
+  let v = stkNum(s.init);
+  for (let i = 0; i < tr.length; i++) {
+    const t = tr[i];
+    if (!t || t.product !== p || !t.date || t.date > d) continue;
+    const q = stkNum(t.qty);
+    if (t.toLoc === loc && (t.type === 'transfer' || t.type === 'direct')) v += q;
+    if (t.fromLoc === loc) {
+      if (t.type === 'transfer' || t.type === 'sell' || t.type === 'etc') v -= q;
+    }
+  }
+  return v;
+}
+function stkC4StockOnDay(C, p, d) {
+  const tr = (C && C.transfers) || [];
+  const c = (C && C.c4 && C.c4[p]) || {};
+  let bought = 0, allBought = 0, out = 0, back = 0, etc = 0;
+  for (let i = 0; i < tr.length; i++) {
+    const t = tr[i];
+    if (!t || t.product !== p) continue;
+    const q = stkNum(t.qty);
+    if (t.type === 'buy') { allBought += q; if (t.date && t.date <= d) bought += q; }
+    if (!t.date || t.date > d) continue;
+    if (t.fromLoc === 'c4' && t.type === 'transfer') out += q;
+    if (t.toLoc === 'c4' && t.type === 'transfer') back += q;
+    if (t.fromLoc === 'c4' && t.type === 'etc') etc += q;
+  }
+  const initBought = Math.max(0, stkNum(c.bought) - allBought);
+  return initBought + bought - out + back - etc;
+}
+function stkDayMoves(C, p, d) {
+  const tr = (C && C.transfers) || [];
+  const r = { buy: 0, loss: 0, sell: {} };
+  for (let i = 0; i < tr.length; i++) {
+    const t = tr[i];
+    if (!t || t.product !== p || t.date !== d) continue;
+    const q = stkNum(t.qty);
+    if (t.type === 'buy' || t.type === 'direct') r.buy += q;
+    else if (t.type === 'etc') r.loss += q;
+    else if (t.type === 'sell') r.sell[t.fromLoc] = (r.sell[t.fromLoc] || 0) + q;
+  }
+  return r;
+}
+
+function stkBeerInLines(C, p, loc, d) {
+  const tr = (C && C.transfers) || [];
+  const groups = new Map();
+  for (let i = 0; i < tr.length; i++) {
+    const t = tr[i];
+    if (!t || t.product !== p || t.toLoc !== loc || t.date !== d) continue;
+    if (t.type !== 'transfer' && t.type !== 'direct') continue;
+    let raw;
+    if (t.type === 'direct') {
+      raw = String(t.reason || t.fromLoc || '').split(' Direct In').join('').split(STK_DIRECT_IN_KO).join('').trim();
+    } else {
+      raw = String(t.fromLoc || '');
+    }
+    const label = stkCleanLabel(STK_SRC_LABEL[raw] || raw);
+    groups.set(label, (groups.get(label) || 0) + stkNum(t.qty));
+  }
+  return Array.from(groups.entries()).map(([label, qty]) => ({ qty, label }));
+}
+function stkBeerOutLines(C, p, loc, d) {
+  const tr = (C && C.transfers) || [];
+  const out = [];
+  let sold = 0;
+  const etc = new Map();
+  const moved = new Map();
+  for (let i = 0; i < tr.length; i++) {
+    const t = tr[i];
+    if (!t || t.product !== p || t.fromLoc !== loc || t.date !== d) continue;
+    const q = stkNum(t.qty);
+    if (t.type === 'sell') sold += q;
+    else if (t.type === 'etc') {
+      const key = String(t.reason || '');
+      const label = STK_ETC_LABEL[key] || (STK_HANGUL.test(key) ? 'Etc' : (key.trim() || 'Etc'));
+      etc.set(label, (etc.get(label) || 0) + q);
+    } else if (t.type === 'transfer' && t.toLoc) {
+      const label = stkCleanLabel(t.toLoc);
+      moved.set(label, (moved.get(label) || 0) + q);
+    }
+  }
+  if (sold > 0) out.push({ qty: sold, label: 'Sold' });
+  etc.forEach((qty, label) => out.push({ qty, label }));
+  moved.forEach((qty, label) => out.push({ qty, label }));
+  return out;
+}
+function stkBeerProducts(C, venues, from, to) {
+  const prods = (C.products || []).filter(p => !(C.hidden || []).includes(p));
+  const tr = C.transfers || [];
+  return prods.filter(p => {
+    if (venues.some(v => stkLocStockOnDay(C, p, v.id, to) !== 0)) return true;
+    for (let i = 0; i < tr.length; i++) {
+      const t = tr[i];
+      if (t && t.product === p && t.date && t.date >= from && t.date <= to) return true;
+    }
+    return false;
+  });
+}
+
+async function ensureStockFeed(force) {
+  if (stockUnsub && !force) return;
+  const seq = ++stockStartSeq;
+  if (stockUnsub) { try { stockUnsub(); } catch (e) {} stockUnsub = null; }
+  stockState = 'loading';
+  stockErrorKind = '';
+  renderStock();
+  try {
+    if (!liqApp) {
+      liqApp = initializeApp(LIQ_CONFIG, 'liquor-read');
+      liqAuth = getAuth(liqApp);
+      liqDb = getFirestore(liqApp);
+    }
+    await signInAnonFor(liqAuth);
+    if (seq !== stockStartSeq) return;
+    stockUnsub = fsOnSnapshot(fsDoc(liqDb, 'inventory', 'main'), snap => {
+      if (seq !== stockStartSeq) return;
+      if (!snap.exists()) { stockState = 'error'; stockErrorKind = 'empty'; renderStock(); return; }
+      stockData = snap.data();
+      stockState = 'live';
+      stockUpdatedAt = Date.now();
+      renderStock();
+    }, err => {
+      if (seq !== stockStartSeq) return;
+      console.warn('stock listen error', err);
+      stockErrorKind = String((err && err.code) || '').indexOf('permission-denied') >= 0 ? 'permission' : 'network';
+      stockState = 'error';
+      renderStock();
+    });
+  } catch (e) {
+    if (seq !== stockStartSeq) return;
+    console.warn('stock connect error', e);
+    stockErrorKind = 'auth';
+    stockState = 'error';
+    renderStock();
+  }
+}
+function stopStockFeed() {
+  stockStartSeq++;
+  if (stockUnsub) { try { stockUnsub(); } catch (e) {} stockUnsub = null; }
+  stockState = 'idle';
+  stockErrorKind = '';
+  stockData = null;
+  stockUpdatedAt = 0;
+}
+
+function renderStock() {
+  if (!$('view-stock')) return;
+  $('stk-asof').textContent = currentDate;
+  const dot = $('stk-dot'), txt = $('stk-status-text'), btn = $('stk-refresh');
+  dot.className = 'stk-dot' + (stockState === 'live' ? ' live' : stockState === 'error' ? ' err' : '');
+  btn.disabled = stockState === 'loading';
+  if (stockState === 'live') txt.textContent = 'Live · updated ' + stkUpdatedLabel(stockUpdatedAt) + ' IST';
+  else if (stockState === 'loading') txt.textContent = stockData ? 'Refreshing…' : 'Loading stock data…';
+  else if (stockState === 'error') {
+    txt.textContent = stockErrorKind === 'permission' ? 'No access to Liquor Inventory data'
+      : stockErrorKind === 'auth' ? 'Could not connect to Liquor Inventory'
+      : 'Could not load stock data — tap Refresh to retry';
+  } else txt.textContent = 'Loading stock data…';
+
+  if (!stockData) {
+    const msg = stockState === 'error'
+      ? '<div class="stk-msg err">Could not load stock data. Tap Refresh to try again.</div>'
+      : '<div class="stk-msg">Loading stock data…</div>';
+    $('stk-whisky-wrap').innerHTML = msg;
+    $('stk-beer-wrap').innerHTML = msg;
+    return;
+  }
+  renderStockWhisky();
+  renderStockBeer();
+}
+
+function renderStockWhisky() {
+  const C = (stockData && stockData.whiskey) || {};
+  const venues = stkActiveVenues();
+  const prods = (C.products || []).filter(p => !(C.hidden || []).includes(p));
+  const d = currentDate;
+  const dsub = stkShortDate(d);
+  const c4Name = stkLocName('c4');
+
+  let h = '<table class="stk-table stk-whisky"><thead><tr>';
+  h += '<th class="stk-stick stk-item">Item</th><th class="stk-num">Buying</th>';
+  venues.forEach(v => { h += '<th class="stk-num">' + esc(v.name) + ' Sold<span class="stk-dsub">' + esc(dsub) + '</span></th>'; });
+  h += '<th class="stk-num">Loss</th>';
+  h += '<th class="stk-num">' + esc(c4Name) + '</th>';
+  venues.forEach(v => { h += '<th class="stk-num">' + esc(v.name) + '</th>'; });
+  h += '</tr></thead><tbody>';
+
+  const tot = { buy: 0, loss: 0, sell: {}, stock: {} };
+  venues.forEach(v => { tot.sell[v.id] = 0; tot.stock[v.id] = 0; });
+
+  prods.forEach(p => {
+    const mv = stkDayMoves(C, p, d);
+    const c4v = stkC4StockOnDay(C, p, d);
+    const memo = (C.memos && C.memos[p]) || {};
+    tot.buy += mv.buy; tot.loss += mv.loss; tot.stock.c4 = (tot.stock.c4 || 0) + c4v;
+    h += '<tr><td class="stk-stick stk-item">' + esc(p) + '</td>';
+    h += '<td class="stk-num' + (mv.buy ? '' : ' stk-zero') + '">' + mv.buy + '</td>';
+    venues.forEach(v => {
+      const s = mv.sell[v.id] || 0; tot.sell[v.id] += s;
+      h += '<td class="stk-num' + (s ? ' stk-hot' : ' stk-zero') + '">' + s + '</td>';
+    });
+    h += '<td class="stk-num' + (mv.loss ? ' stk-hot' : ' stk-zero') + '">' + mv.loss + '</td>';
+    const cm = memo.c4 != null && String(memo.c4).trim() ? String(memo.c4) : '';
+    h += '<td class="stk-num stk-stk">' + c4v + (cm ? '<span class="stk-memo">' + esc(cm) + '</span>' : '') + '</td>';
+    venues.forEach(v => {
+      const sv = stkLocStockOnDay(C, p, v.id, d); tot.stock[v.id] += sv;
+      const vm = memo[v.id] != null && String(memo[v.id]).trim() ? String(memo[v.id]) : '';
+      h += '<td class="stk-num stk-stk">' + sv + (vm ? '<span class="stk-memo">' + esc(vm) + '</span>' : '') + '</td>';
+    });
+    h += '</tr>';
+  });
+
+  h += '<tr class="stk-total"><td class="stk-stick stk-item">TOTAL</td>';
+  h += '<td class="stk-num' + (tot.buy ? '' : ' stk-zero') + '">' + tot.buy + '</td>';
+  venues.forEach(v => { const s = tot.sell[v.id]; h += '<td class="stk-num' + (s ? ' stk-hot' : ' stk-zero') + '">' + s + '</td>'; });
+  h += '<td class="stk-num' + (tot.loss ? ' stk-hot' : ' stk-zero') + '">' + tot.loss + '</td>';
+  h += '<td class="stk-num">' + (tot.stock.c4 || 0) + '</td>';
+  venues.forEach(v => { h += '<td class="stk-num">' + tot.stock[v.id] + '</td>'; });
+  h += '</tr></tbody></table>';
+
+  $('stk-whisky-wrap').innerHTML = h;
+  $('stk-whisky-sub').textContent = 'Buying · Sold · Loss for ' + d + ' · Stock as of ' + d;
+}
+
+function renderStockBeer() {
+  const C = (stockData && stockData.beer) || {};
+  const venues = stkActiveVenues();
+  const days = [];
+  for (let i = STK_DAY_COUNT - 1; i >= 0; i--) days.push(shiftDate(currentDate, -i));
+  const from = days[0], to = days[days.length - 1];
+  const prods = stkBeerProducts(C, venues, from, to);
+  $('stk-beer-sub').textContent = 'Last ' + STK_DAY_COUNT + ' days · ' + from + ' → ' + to + ' · + in / - out';
+
+  if (!prods.length) {
+    $('stk-beer-wrap').innerHTML = '<div class="stk-msg">No beer activity in the last ' + STK_DAY_COUNT + ' days.</div>';
+    return;
+  }
+
+  let h = '<table class="stk-table stk-beer"><thead><tr><th class="stk-stick stk-datecol">Date</th>';
+  prods.forEach(p => venues.forEach(v => {
+    h += '<th><span class="stk-prod">' + esc(p) + '</span><span class="stk-venue">' + esc(v.name) + '</span></th>';
+  }));
+  h += '</tr></thead><tbody>';
+
+  days.forEach(d => {
+    const wd = stkWeekday(d);
+    const isSel = d === currentDate;
+    const isWknd = wd === 'Fri' || wd === 'Sat';
+    const dcls = 'stk-stick stk-datecol' + (isSel ? ' is-sel' : (isWknd ? ' is-wknd' : ''));
+    h += '<tr' + (isSel ? ' class="stk-row-sel"' : '') + '><td class="' + dcls + '">' + esc(stkShortDate(d)) + ' ' + wd + (isSel ? ' ●' : '') + '</td>';
+    prods.forEach(p => venues.forEach(v => {
+      const s = stkLocStockOnDay(C, p, v.id, d);
+      const ins = stkBeerInLines(C, p, v.id, d);
+      const outs = stkBeerOutLines(C, p, v.id, d);
+      h += '<td class="stk-cell"><div class="stk-run' + (s === 0 ? ' zero' : '') + '">' + s + '</div>';
+      ins.forEach(x => { h += '<div class="stk-line in">+' + x.qty + ' ' + esc(x.label) + '</div>'; });
+      outs.forEach(x => { h += '<div class="stk-line out">-' + x.qty + ' ' + esc(x.label) + '</div>'; });
+      h += '</td>';
+    }));
+    h += '</tr>';
+  });
+  h += '</tbody></table>';
+  $('stk-beer-wrap').innerHTML = h;
+}
+
 /* ---------- android back button (history stack: one entry per open layer) ---------- */
 // Every layer pushes its own history entry inside the tap that opens it, so the
 // push is user-gesture-backed. Chrome's history manipulation intervention
@@ -3986,6 +4433,8 @@ window.addEventListener('popstate', onBackButton);
 $('tab-staff').addEventListener('click', () => selectTab('staff'));
 $('tab-owner').addEventListener('click', () => selectTab('owner'));
 $('tab-chat').addEventListener('click', () => selectTab('chat'));
+$('tab-stock').addEventListener('click', () => selectTab('stock'));
+$('stk-refresh').addEventListener('click', () => ensureStockFeed(true));
 $('fl-2f').addEventListener('click', () => { currentFloor = '2f'; render(); });
 $('fl-3f').addEventListener('click', () => { currentFloor = '3f'; render(); });
 $('who-pill').addEventListener('click', openAccount);
