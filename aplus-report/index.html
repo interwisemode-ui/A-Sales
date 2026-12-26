@@ -857,6 +857,57 @@ select.note-input { appearance: auto; }
   color: var(--quiet);
   margin-top: 3px;
 }
+.note-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.note-item-foot .note-item-by {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+}
+.note-item-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.note-item-actions .gcap-btn {
+  min-height: 32px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.note-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.note-edit textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 10px;
+  outline: none;
+}
+.note-edit textarea:focus { box-shadow: 0 0 0 2px var(--key); }
+.note-edit-actions {
+  display: flex;
+  gap: 8px;
+}
+.note-edit-actions .gcap-btn {
+  flex: 1 1 0;
+  min-height: 42px;
+  font-size: 13px;
+}
 .sheet-actions {
   display: flex;
   flex-direction: column;
@@ -1919,6 +1970,13 @@ function resolveFileSlot(floor, slotId, fileId) {
   }
   return slotId;
 }
+function resolveNoteSlot(floor, slotId, target) {
+  const ids = slotId === 'att' ? ATT_SLOT_IDS : [slotId];
+  for (const id of ids) {
+    if (recNotes(slotRec(floor, id)).some(n => noteMatches(n, target))) return id;
+  }
+  return slotId;
+}
 function slotDone(floor, s) {
   return isRecDone(slotDisplayRec(floor, s.id));
 }
@@ -2585,23 +2643,163 @@ function buildFileCard(f) {
   return card;
 }
 
+let noteDeleteArm = { key: null, timer: null };
+function resetNoteDeleteArm() {
+  noteDeleteArm.key = null;
+  if (noteDeleteArm.timer) { clearTimeout(noteDeleteArm.timer); noteDeleteArm.timer = null; }
+  document.querySelectorAll('#m-note-list .note-del-btn').forEach(b => {
+    b.textContent = 'Delete';
+    b.disabled = false;
+  });
+}
+// Stable identity for a note entry. Newer notes carry an id; legacy notes fall
+// back to their author/time/text so they can still be matched safely.
+function noteMatches(n, target) {
+  if (!n || !target) return false;
+  if (target.id) return n.id === target.id;
+  if (n.id) return false;
+  return (n.at || 0) === (target.at || 0) && (n.by || '') === (target.by || '') && (n.text || '') === (target.text || '');
+}
+function noteKey(n) {
+  return n.id ? 'id:' + n.id : ['k', n.by || '', n.at || 0, n.text || ''].join('|');
+}
+function buildNoteCard(n) {
+  const div = document.createElement('div');
+  div.className = 'note-item';
+
+  const top = document.createElement('div');
+  top.className = 'note-item-top';
+  const text = document.createElement('span');
+  text.className = 'note-item-text';
+  text.textContent = n.text || '';
+  const time = document.createElement('span');
+  time.className = 'note-item-time';
+  time.textContent = fmtTime(n.at) + (n.editedAt ? ' · edited' : '');
+  top.appendChild(text);
+  top.appendChild(time);
+  div.appendChild(top);
+
+  const byLine = document.createElement('div');
+  byLine.className = 'note-item-by';
+  const byRole = n.byRole ? roleLabel(n.byRole) : '';
+  byLine.textContent = (n.byName || '') + (byRole ? ' · ' + byRole : '');
+
+  if (!canManageNote(n)) {
+    if (n.byName) div.appendChild(byLine);
+    return div;
+  }
+
+  const foot = document.createElement('div');
+  foot.className = 'note-item-foot';
+  foot.appendChild(byLine);
+  const actions = document.createElement('div');
+  actions.className = 'note-item-actions';
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'gcap-btn note-edit-btn';
+  editBtn.textContent = 'Edit';
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'gcap-btn note-del-btn';
+  delBtn.textContent = 'Delete';
+  actions.appendChild(editBtn);
+  actions.appendChild(delBtn);
+  foot.appendChild(actions);
+  div.appendChild(foot);
+
+  editBtn.addEventListener('click', () => enterNoteEdit(div, n));
+  delBtn.addEventListener('click', async () => {
+    if (!canManageNote(n) || !activeTarget) return;
+    const key = noteKey(n);
+    if (noteDeleteArm.key !== key) {
+      resetNoteDeleteArm();
+      noteDeleteArm.key = key;
+      delBtn.textContent = 'Tap again to delete';
+      noteDeleteArm.timer = setTimeout(resetNoteDeleteArm, 2500);
+      return;
+    }
+    resetNoteDeleteArm();
+    delBtn.disabled = true;
+    try {
+      await deleteNoteFromSlot(activeTarget.floor, activeTarget.slotId, n);
+      showToast('Memo deleted');
+    } catch (e) {
+      console.error(e);
+      delBtn.disabled = false;
+      showToast('Delete failed');
+    }
+  });
+  return div;
+}
+
+function enterNoteEdit(div, n) {
+  if (!activeTarget || div.querySelector('.note-edit')) return;
+  const top = div.querySelector('.note-item-top');
+  const foot = div.querySelector('.note-item-foot');
+  if (top) top.style.display = 'none';
+  if (foot) foot.style.display = 'none';
+
+  const editor = document.createElement('div');
+  editor.className = 'note-edit';
+  const ta = document.createElement('textarea');
+  ta.rows = 3;
+  ta.maxLength = 4000;
+  ta.value = n.text || '';
+  ta.placeholder = 'Write a memo';
+  ta.autocomplete = 'off';
+  const actions = document.createElement('div');
+  actions.className = 'note-edit-actions';
+  const cancel = document.createElement('button');
+  cancel.type = 'button'; cancel.className = 'gcap-btn'; cancel.textContent = 'Cancel';
+  const save = document.createElement('button');
+  save.type = 'button'; save.className = 'gcap-btn primary'; save.textContent = 'Save';
+  actions.appendChild(cancel);
+  actions.appendChild(save);
+  editor.appendChild(ta);
+  editor.appendChild(actions);
+  div.appendChild(editor);
+  ta.focus();
+  try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+
+  const exit = () => {
+    editor.remove();
+    if (top) top.style.display = '';
+    if (foot) foot.style.display = '';
+  };
+  cancel.addEventListener('click', exit);
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Escape') exit();
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save.click(); }
+  });
+  save.addEventListener('click', async () => {
+    const text = ta.value.replace(/\r\n?/g, '\n').trim();
+    if (!text) {
+      showToast('Memo is empty — use Delete to remove it');
+      ta.focus();
+      return;
+    }
+    if (text === (n.text || '')) { exit(); return; }
+    save.disabled = true; cancel.disabled = true; save.textContent = '…';
+    try {
+      await editNote(activeTarget.floor, activeTarget.slotId, n, text);
+      exit();
+      showToast('Memo saved');
+    } catch (e) {
+      console.error(e);
+      save.disabled = false; cancel.disabled = false; save.textContent = 'Save';
+      showToast('Save failed — try again');
+    }
+  });
+}
+
 function renderNoteList(rec) {
   const box = $('m-note-list');
+  resetNoteDeleteArm();
   const notes = recNotes(rec).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
   box.innerHTML = '';
   if (!notes.length) { box.style.display = 'none'; return; }
   box.style.display = '';
-  notes.forEach(n => {
-    const div = document.createElement('div');
-    div.className = 'note-item';
-    div.innerHTML = `
-      <div class="note-item-top">
-        <span class="note-item-text">${esc(n.text)}</span>
-        <span class="note-item-time">${esc(fmtTime(n.at))}</span>
-      </div>
-      ${n.byName ? `<div class="note-item-by">${esc(n.byName)}${n.byRole ? ' · ' + esc(roleLabel(n.byRole)) : ''}</div>` : ''}`;
-    box.appendChild(div);
-  });
+  notes.forEach(n => box.appendChild(buildNoteCard(n)));
 }
 
 /* ---------- data writes ---------- */
@@ -2658,6 +2856,37 @@ async function deleteFileFromSlot(floor, slotId, fileId) {
     return rec;
   });
   try { await remove(ref(db, `${ROOT}/files/${fileId}`)); } catch (e) {}
+}
+async function editNote(floor, slotId, target, text) {
+  const realSlot = resolveNoteSlot(floor, slotId, target);
+  const res = await runTransaction(reportRef(floor, realSlot), rec => {
+    if (!rec) return rec;
+    const notes = toArr(rec.notes);
+    const n = notes.find(x => noteMatches(x, target));
+    if (!n || !canManageNote(n)) return undefined;   // abort without writing
+    // Keep id/by/byName/byRole/at untouched: the Cloud Function keys notes by id,
+    // so an edit must not look like a new memo (no duplicate push).
+    n.text = text;
+    n.editedAt = Date.now();
+    rec.notes = notes;
+    rec.updatedAt = Date.now(); rec.updatedBy = me.id; rec.updatedByName = me.name;
+    return rec;
+  });
+  if (res && res.committed === false) throw new Error('Memo save aborted');
+}
+async function deleteNoteFromSlot(floor, slotId, target) {
+  const realSlot = resolveNoteSlot(floor, slotId, target);
+  const res = await runTransaction(reportRef(floor, realSlot), rec => {
+    if (!rec) return rec;
+    const notes = toArr(rec.notes);
+    const idx = notes.findIndex(x => noteMatches(x, target));
+    if (idx < 0 || !canManageNote(notes[idx])) return undefined;   // abort without writing
+    notes.splice(idx, 1);
+    if (notes.length) rec.notes = notes; else delete rec.notes;
+    rec.updatedAt = Date.now(); rec.updatedBy = me.id; rec.updatedByName = me.name;
+    return rec;
+  });
+  if (res && res.committed === false) throw new Error('Memo delete aborted');
 }
 
 /* ---------- uploads ---------- */
@@ -2787,6 +3016,11 @@ function canDeleteFile(f) {
   if (!me || !f) return false;
   if (me.role === 'owner') return true;
   return Boolean(f.by && me.id && f.by === me.id);
+}
+function canManageNote(n) {
+  if (!me || !n) return false;
+  if (me.role === 'owner') return true;
+  return Boolean(n.by && me.id && n.by === me.id);
 }
 function resetDeleteArm() {
   delArm = false;
