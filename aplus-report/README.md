@@ -43,6 +43,10 @@ and only writes inside its own isolated namespace:
                         legacy attendance slots from before the single-slot merge — kept as is,
                         never moved or deleted; the app reads them together with 'att' in the
                         Attendance gallery / memo log and edits or deletes them in place
+  reports/{YYYY-MM-DD}/stock/memo
+                        photos-only slot behind the Stock tab's Buying / Move Memo card
+                        (+ Add opens it as "Buying / Move Memo"). Never shares data with the
+                        2F/3F liquor slots; same files[] entry shape as other slots
   files/{fileId}        meta + base64 chunks (~300 KB each) — photos compressed client-side
   chat/{msgId}          text, fromId, fromName, toId, replyTo, at
   chatRead/{userId}     last read timestamp
