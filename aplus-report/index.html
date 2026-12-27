@@ -1639,6 +1639,25 @@ select.note-input { appearance: auto; }
 .stk-line.out { color: var(--stk-out); }
 .stk-msg { padding: 18px 4px; font-size: 13px; color: var(--quiet); text-align: center; }
 .stk-msg.err { color: var(--new); }
+.stk-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stk-memo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stk-memo-head-l { min-width: 0; }
+.stk-memo-sub { font-size: 12px; color: var(--quiet); margin-top: 3px; line-height: 1.45; }
+.stk-add { appearance: none; border: 0; background: var(--ok-bg); color: var(--ok); font-size: 12.5px; font-weight: 700; padding: 0 12px; min-height: 34px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
+.stk-add:active { transform: scale(0.97); }
+.stk-memo-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.stk-memo-tile { appearance: none; border: 0; width: 100%; background: var(--fill); color: var(--text); border-radius: 16px; padding: 8px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; }
+.stk-memo-tile:active { transform: scale(0.99); }
+.stk-memo-thumb { width: 112px; height: 84px; flex: 0 0 auto; border-radius: 12px; overflow: hidden; background: var(--card); display: flex; align-items: center; justify-content: center; }
+.stk-memo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stk-memo-pdf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 700; color: var(--quiet); padding: 4px; text-align: center; word-break: break-all; }
+.stk-memo-pdf b { font-size: 15px; font-weight: 800; }
+.stk-memo-info { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.stk-memo-by { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stk-memo-meta { font-size: 12px; color: var(--quiet); }
+.stk-memo-hint { font-size: 11.5px; color: var(--faint); margin-top: 4px; }
+.stk-memo-chev { font-size: 20px; font-weight: 500; color: var(--faint); flex: 0 0 auto; padding-right: 8px; }
+.stk-memo-empty { margin-top: 10px; font-size: 13px; color: var(--quiet); }
 </style>
 </head>
 <body>
@@ -1747,7 +1766,6 @@ select.note-input { appearance: auto; }
           <div class="stk-asof">Stock as of <b id="stk-asof">—</b></div>
         </div>
         <div class="stk-head-r">
-          <span class="stk-badge">Read-only</span>
           <button class="stk-refresh" id="stk-refresh" type="button">Refresh</button>
         </div>
       </div>
@@ -1755,7 +1773,21 @@ select.note-input { appearance: auto; }
     </div>
 
     <div class="stk-card">
-      <div class="stk-title2">Whisky Stock Overview</div>
+      <div class="stk-memo-head">
+        <div class="stk-memo-head-l">
+          <div class="stk-title2">Buying / Move Memo</div>
+          <div class="stk-memo-sub">Synced with Liquor In / Out</div>
+        </div>
+        <button class="stk-add" id="stk-memo-add" type="button">+ Add</button>
+      </div>
+      <div class="stk-memo-list" id="stk-memo-list"><div class="stk-memo-empty">No memo yet today</div></div>
+    </div>
+
+    <div class="stk-card">
+      <div class="stk-title-row">
+        <div class="stk-title2">Whisky Stock Overview</div>
+        <span class="stk-badge">Read-only</span>
+      </div>
       <div class="stk-sub" id="stk-whisky-sub">Buying · Sold · Loss for the selected date · Stock as of the selected date</div>
       <div class="stk-wrap" id="stk-whisky-wrap"><div class="stk-msg">Loading stock data…</div></div>
     </div>
@@ -4172,6 +4204,7 @@ function renderStock() {
       : 'Could not load stock data — tap Refresh to retry';
   } else txt.textContent = 'Loading stock data…';
 
+  renderStockMemos();
   if (!stockData) {
     const msg = stockState === 'error'
       ? '<div class="stk-msg err">Could not load stock data. Tap Refresh to try again.</div>'
@@ -4182,6 +4215,42 @@ function renderStock() {
   }
   renderStockWhisky();
   renderStockBeer();
+}
+
+function stockMemoFiles() {
+  const out = [];
+  ['2f', '3f'].forEach(floor => {
+    recFiles(slotRec(floor, 'liquor')).forEach(f => {
+      if (f) out.push(Object.assign({ _floor: floor }, f));
+    });
+  });
+  out.sort((a, b) => (b.at || 0) - (a.at || 0));
+  return out;
+}
+function renderStockMemos() {
+  const listEl = $('stk-memo-list');
+  if (!listEl) return;
+  const files = stockMemoFiles();
+  if (!files.length) {
+    listEl.innerHTML = '<div class="stk-memo-empty">No memo yet today</div>';
+    return;
+  }
+  let h = '';
+  files.forEach(f => {
+    const isPdf = f.kind === 'pdf';
+    const floor = f._floor;
+    const by = f.byName || '—';
+    const meta = fmtTime(f.at) + ' · ' + (isPdf ? 'PDF' : 'Photo');
+    let thumb;
+    if (!isPdf && f.thumb) thumb = '<img src="' + esc(f.thumb) + '" alt="' + esc(f.caption || f.name || 'Photo') + '" loading="lazy">';
+    else thumb = '<span class="stk-memo-pdf"><b>' + (isPdf ? 'PDF' : 'IMG') + '</b><span>' + esc(f.name || (isPdf ? 'document.pdf' : 'photo')) + '</span></span>';
+    h += '<button type="button" class="stk-memo-tile" data-floor="' + esc(floor) + '" data-id="' + esc(f.id) + '">';
+    h += '<span class="stk-memo-thumb">' + thumb + '</span>';
+    h += '<span class="stk-memo-info"><span class="stk-memo-by">' + esc(by) + '</span><span class="stk-memo-meta">' + esc(meta) + '</span><span class="stk-memo-hint">Tap to view</span></span>';
+    h += '<span class="stk-memo-chev">›</span>';
+    h += '</button>';
+  });
+  listEl.innerHTML = h;
 }
 
 function renderStockWhisky() {
@@ -4438,6 +4507,17 @@ $('tab-owner').addEventListener('click', () => selectTab('owner'));
 $('tab-chat').addEventListener('click', () => selectTab('chat'));
 $('tab-stock').addEventListener('click', () => selectTab('stock'));
 $('stk-refresh').addEventListener('click', () => ensureStockFeed(true));
+$('stk-memo-add').addEventListener('click', () => openSlotModal('2f', 'liquor'));
+$('stk-memo-list').addEventListener('click', e => {
+  const tile = e.target.closest ? e.target.closest('.stk-memo-tile') : null;
+  if (!tile) return;
+  const floor = tile.getAttribute('data-floor');
+  const id = tile.getAttribute('data-id');
+  if (!floor || !id) return;
+  activeTarget = { floor, slotId: 'liquor' };
+  openViewer(id);
+  activeTarget = null;
+});
 $('fl-2f').addEventListener('click', () => { currentFloor = '2f'; render(); });
 $('fl-3f').addEventListener('click', () => { currentFloor = '3f'; render(); });
 $('who-pill').addEventListener('click', openAccount);
