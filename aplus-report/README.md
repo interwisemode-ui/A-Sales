@@ -20,6 +20,7 @@ already approved for A-Sales are recognised automatically.
   6. Sales Receipts
   7. Keep Whiskey List
 - **Floor switch (2F / 3F) + date navigation** (defaults to the current business day: IST date with a 06:00 IST rollover, so 00:00–05:59 IST belongs to the previous day)
+- **Owner-only past sales slots**: for dates older than yesterday (business date), Sales Board (4), POS Sales Data (5) and Sales Receipts (6) are locked for Operators and every non-Owner (`isSlotLocked` → status shows `🔒 Owner only`, the slot sheet / viewer do not open). Owners see every date. Today and yesterday stay open to everyone; 1. Liquor In / Out, 2. Attendance, 3. Purchase / Cash Book, 7. Keep Whiskey List, 8. Incentive Note, 9. Maintenance and the Stock tab are never locked. This is an app-side UI guard only — Firebase Database rules and data are unchanged.
 - **Slot sheet**: full-width photo/PDF cards, per-photo memo via the card's Add memo / Edit button (multi-line, on the card itself or in the full-screen zoom viewer), Take Photo (rear camera), Upload File (multiple photos/PDFs), and a stacked item memo log (text only, newest on top)
 - **Owner tab**: 2F & 3F completion counts, per-item status, NEW Sales Board badge, copyable Missing summary, and a Settings sheet to rename users / change PINs / add users
 - **Chat tab**: Operator ↔ Owner messages with `@All` / `@name` chips, tap-to-reply quotes, and an unread NEW badge

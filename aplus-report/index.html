@@ -443,6 +443,7 @@ button, input, select, textarea { font-family: inherit; }
 .meta-ok { color: var(--ok); }
 .meta-warn { color: var(--warn); }
 .meta-opt { color: var(--quiet); }
+.meta-lock { color: var(--quiet); }
 .owner-opt-sep { height: 1px; background: var(--fill); margin: 6px 2px; }
 
 /* Chat view */
@@ -2080,6 +2081,28 @@ function shiftDate(str, delta) {
   const d = new Date(Date.parse(str + 'T12:00:00+05:30') + delta * 86400000);
   return istDateStr(d);
 }
+// Owner-only past sales slots: non-Owners (Operators) may view Sales Board, POS Sales Data
+// and Sales Receipts only for today and yesterday (business date, 06:00 IST rollover).
+// Every other slot (Liquor, Attendance, Purchase / Cash Book, Keep, Incentive, Maintenance,
+// Stock) is never locked. This is an app UI guard only — database rules are unchanged.
+const RESTRICTED_SLOTS = new Set(['board', 'pos', 'receipt']);
+const SLOT_LOCK_MSG = 'Owner only for dates older than yesterday.';
+function isSlotLocked(slotId, dateStr = currentDate) {
+  if (!RESTRICTED_SLOTS.has(slotId)) return false;
+  if (me && me.role === 'owner') return false;
+  const minDate = shiftDate(bizDateStr(), -1);
+  return String(dateStr || '') < minDate;
+}
+function viewerSlotLocked() {
+  return !!viewerState && (isSlotLocked(viewerState.slotId) || isSlotLocked(viewerState.listSlotId));
+}
+// A sheet or viewer left open on a slot that is now locked (role change, date change,
+// 06:00 IST rollover) is closed — one layer per pass, so history stays in step.
+function enforceSlotLocks() {
+  if (!me) return;
+  if (viewerState && viewerSlotLocked()) { dismissViewer(); showToast(SLOT_LOCK_MSG); return; }
+  if (activeTarget && isSlotLocked(activeTarget.slotId)) { dismissModal(); showToast(SLOT_LOCK_MSG); }
+}
 function fmtTime(ts) {
   if (!ts) return '';
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts));
@@ -2467,6 +2490,7 @@ function markChatRead(force) {
 /* ---------- render ---------- */
 function render() {
   if (!me) return;
+  enforceSlotLocks();
   const today = bizDateStr();
   $('date-pill').textContent = currentDate + (currentDate === today ? ' · Today' : '');
   $('date-input').value = currentDate;
@@ -2525,25 +2549,29 @@ function renderStaff() {
   const listEl = $('slot-list');
   listEl.innerHTML = '';
   SLOTS.forEach(s => {
+    const locked = isSlotLocked(s.id);
     const done = slotDone(currentFloor, s);
-    const showNew = s.live && hasNewBoard(currentFloor);
+    const showNew = !locked && s.live && hasNewBoard(currentFloor);
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'slot' + (done ? ' done' : '');
-    const rightText = done ? '+ Add' : 'Upload';
+    btn.className = 'slot' + (done && !locked ? ' done' : '') + (locked ? ' locked' : '');
+    if (locked) btn.setAttribute('aria-label', s.name + ' — Owner only');
+    // Locked: status only — no file count, memo count, time or uploader name.
+    const rightText = locked ? '🔒 Owner only' : (done ? '+ Add' : 'Upload');
+    const subText = locked ? 'Owner only for dates older than yesterday' : slotSubText(currentFloor, s);
     btn.innerHTML = `
       <div class="slot-left">
-        <div class="slot-num">${done ? '✓' : s.num}</div>
+        <div class="slot-num">${locked ? '🔒' : (done ? '✓' : s.num)}</div>
         <div class="slot-text">
           <div class="slot-title-row">
             <span class="slot-name">${esc(s.name)}</span>
             ${showNew ? '<span class="new-pill">NEW</span>' : ''}
           </div>
-          <div class="slot-sub">${esc(slotSubText(currentFloor, s))}</div>
+          <div class="slot-sub">${esc(subText)}</div>
         </div>
       </div>
-      <div class="slot-badges"><span class="slot-right">${rightText}</span></div>`;
+      <div class="slot-badges"><span class="slot-right">${esc(rightText)}</span></div>`;
     btn.addEventListener('click', () => openSlotModal(currentFloor, s.id));
     listEl.appendChild(btn);
   });
@@ -2599,13 +2627,19 @@ function renderOwner() {
       <div class="owner-list"></div>`;
     const list = card.querySelector('.owner-list');
     SLOTS.forEach(s => {
+      const locked = isSlotLocked(s.id);
       const done = slotDone(fl, s);
       const isNew = s.live && hasNewBoard(fl);
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'owner-row';
       let meta = 'Missing';
-      if (done) {
+      let metaCls = done ? 'meta-ok' : 'meta-warn';
+      if (locked) {
+        // Locked: show the lock state only, never the upload time / missing state.
+        meta = '🔒 Owner only';
+        metaCls = 'meta-lock';
+      } else if (done) {
         const r = slotDisplayRec(fl, s.id);
         meta = fmtTime(r && r.updatedAt) || 'Done';
       }
@@ -2614,7 +2648,7 @@ function renderOwner() {
           <span class="owner-row-name">${s.num}. ${esc(s.name)}</span>
           ${isNew ? '<span class="new-pill">NEW</span>' : ''}
         </span>
-        <span class="owner-row-meta ${done ? 'meta-ok' : 'meta-warn'}">${esc(meta)}</span>`;
+        <span class="owner-row-meta ${metaCls}">${esc(meta)}</span>`;
       row.addEventListener('click', () => openSlotModal(fl, s.id));
       list.appendChild(row);
     });
@@ -2684,6 +2718,7 @@ function openPlain(title, sub) {
 
 function openSlotModal(floor, slotId) {
   if (slotId === 'att_8pm' || slotId === 'att_cls') slotId = 'att';   // legacy ids open the single Attendance slot
+  if (isSlotLocked(slotId)) { showToast(SLOT_LOCK_MSG); return; }
   activeTarget = { floor, slotId };
   $('m-file').accept = isStockMemo(floor, slotId) ? 'image/*' : 'image/*,application/pdf';
   settingsOpen = false;
@@ -2711,6 +2746,7 @@ function modalSubText(slotId, floor) {
 function refreshModal() {
   if (!activeTarget) return;
   const { floor, slotId } = activeTarget;
+  if (isSlotLocked(slotId)) { dismissModal(); showToast(SLOT_LOCK_MSG); return; }
   const rec = slotDisplayRec(floor, slotId);
   const stockMemo = isStockMemo(floor, slotId);
   $('m-title').textContent = slotHeading(floor, slotId);
@@ -3007,6 +3043,7 @@ function markBoardSeen(floor) {
   update(ref(db, `${ROOT}/reports/${currentDate}/${floor}/board/seenBy`), { [me.id]: Date.now() }).catch(() => {});
 }
 async function addNote(floor, slotId, text) {
+  if (isSlotLocked(slotId)) throw new Error(SLOT_LOCK_MSG);
   const now = Date.now();
   await runTransaction(reportRef(floor, slotId), rec => {
     rec = rec || {};
@@ -3018,6 +3055,7 @@ async function addNote(floor, slotId, text) {
   });
 }
 async function editCaption(floor, slotId, fileId, text) {
+  if (isSlotLocked(slotId)) throw new Error(SLOT_LOCK_MSG);
   const realSlot = resolveFileSlot(floor, slotId, fileId);
   const res = await runTransaction(reportRef(floor, realSlot), rec => {
     if (!rec) return rec;
@@ -3040,6 +3078,7 @@ async function editCaption(floor, slotId, fileId, text) {
   if (res && res.committed === false) throw new Error('Caption save aborted');
 }
 async function deleteFileFromSlot(floor, slotId, fileId) {
+  if (isSlotLocked(slotId)) throw new Error(SLOT_LOCK_MSG);
   const realSlot = resolveFileSlot(floor, slotId, fileId);
   await runTransaction(reportRef(floor, realSlot), rec => {
     if (!rec) return rec;
@@ -3057,6 +3096,7 @@ async function deleteFileFromSlot(floor, slotId, fileId) {
   try { await remove(ref(db, `${ROOT}/files/${fileId}`)); } catch (e) {}
 }
 async function editNote(floor, slotId, target, text) {
+  if (isSlotLocked(slotId)) throw new Error(SLOT_LOCK_MSG);
   const realSlot = resolveNoteSlot(floor, slotId, target);
   const res = await runTransaction(reportRef(floor, realSlot), rec => {
     if (!rec) return rec;
@@ -3074,6 +3114,7 @@ async function editNote(floor, slotId, target, text) {
   if (res && res.committed === false) throw new Error('Memo save aborted');
 }
 async function deleteNoteFromSlot(floor, slotId, target) {
+  if (isSlotLocked(slotId)) throw new Error(SLOT_LOCK_MSG);
   const realSlot = resolveNoteSlot(floor, slotId, target);
   const res = await runTransaction(reportRef(floor, realSlot), rec => {
     if (!rec) return rec;
@@ -3167,6 +3208,7 @@ async function uploadFileEntry(floor, slotId, f, prog) {
 
 async function handleFiles(fileList) {
   if (!activeTarget) return;
+  if (isSlotLocked(activeTarget.slotId)) { showToast(SLOT_LOCK_MSG); return; }
   const files = Array.from(fileList || []);
   if (!files.length) return;
   const floor = activeTarget.floor, slotId = activeTarget.slotId;
@@ -3396,6 +3438,7 @@ function closeViewer() {
 }
 function showViewerFile(f) {
   if (!viewerState || !f) return;
+  if (viewerSlotLocked()) { dismissViewer(); showToast(SLOT_LOCK_MSG); return; }
   viewerState.file = f;
   viewerState.slotId = resolveFileSlot(viewerState.floor, viewerState.listSlotId, f.id);
   vSwipe = null;
@@ -3416,6 +3459,7 @@ function stepViewerFile(delta) {
 function openViewer(fileId) {
   if (!activeTarget) return;
   const floor = activeTarget.floor, slotId = activeTarget.slotId;
+  if (isSlotLocked(slotId)) { showToast(SLOT_LOCK_MSG); return; }
   const rec = slotDisplayRec(floor, slotId);
   const list = galleryFilesFor(rec);
   const f = list.find(x => x.id === fileId);
@@ -3440,6 +3484,7 @@ function openViewer(fileId) {
 }
 async function loadViewerFile(fileId) {
   if (!viewerState) return;
+  if (viewerSlotLocked()) { dismissViewer(); showToast(SLOT_LOCK_MSG); return; }
   const seq = ++viewerLoadSeq;
   viewerState.seq = seq;
   $('v-stage').innerHTML = '<div class="viewer-loading">Loading…</div>';
@@ -3509,6 +3554,7 @@ async function loadViewerFile(fileId) {
 }
 function refreshViewerFromData() {
   if (!viewerState) return;
+  if (viewerSlotLocked()) { dismissViewer(); showToast(SLOT_LOCK_MSG); return; }
   const list = viewerNavFiles();
   const f = list.find(x => x.id === viewerState.file.id);
   if (!f) { dismissViewer(); return; }
@@ -3574,15 +3620,21 @@ function renderChat() {
 /* ---------- nudge / settings / account ---------- */
 function openNudge() {
   const box = openPlain('Missing Report Summary', `${currentDate} · ready to share in chat`);
-  const miss = fl => SLOTS.filter(s => !slotDone(fl, s)).map(s => s.name);
+  // Locked slots (Owner-only older sales slots for a non-Owner) are left out of the summary.
+  const visibleSlots = SLOTS.filter(s => !isSlotLocked(s.id));
+  const hiddenCount = SLOTS.length - visibleSlots.length;
+  const miss = fl => visibleSlots.filter(s => !slotDone(fl, s)).map(s => s.name);
   const m2 = miss('2f'), m3 = miss('3f');
   let text;
   if (!m2.length && !m3.length) {
-    text = `[A+ Daily Report · ${currentDate}]\nAll 2F & 3F reports (14/14) are uploaded!`;
+    text = hiddenCount
+      ? `[A+ Daily Report · ${currentDate}]\nAll 2F & 3F reports (${visibleSlots.length * 2}/${visibleSlots.length * 2}) are uploaded! (Owner only items not included)`
+      : `[A+ Daily Report · ${currentDate}]\nAll 2F & 3F reports (14/14) are uploaded!`;
   } else {
     const lines = [`[A+ Daily Report · ${currentDate} · Missing items]`];
     lines.push(m2.length ? '• 2F: ' + m2.join(', ') : '• 2F: all uploaded ✓');
     lines.push(m3.length ? '• 3F: ' + m3.join(', ') : '• 3F: all uploaded ✓');
+    if (hiddenCount) lines.push(`(Owner only items not included: ${hiddenCount} per floor)`);
     text = lines.join('\n');
   }
   const pre = document.createElement('div');
@@ -4524,6 +4576,9 @@ function onBackButton(e) {
   // 4. Landed on the page entry itself: the root guard was spent on the main
   //    screen — ask for a second back press to exit.
   if (target === 'base') armExitToast();
+  // 5. A sheet / viewer left open on a slot that has become locked (e.g. the
+  //    06:00 IST rollover while it was open) is closed here too.
+  enforceSlotLocks();
 }
 window.addEventListener('popstate', onBackButton);
 
@@ -4586,6 +4641,7 @@ function fitNoteInput() {
 $('m-note').addEventListener('input', fitNoteInput);
 $('m-save-note').addEventListener('click', async () => {
   if (!activeTarget) return;
+  if (isSlotLocked(activeTarget.slotId)) { showToast(SLOT_LOCK_MSG); return; }
   const inp = $('m-note');
   const text = inp.value.replace(/\r\n?/g, '\n').trim();
   if (!text) { inp.focus(); return; }
