@@ -2029,7 +2029,7 @@ const ATT_SLOT_IDS = ['att', 'att_8pm', 'att_cls'];
 let authUid = null;
 let allUsers = {};
 let me = null;
-let currentDate = istDateStr();
+let currentDate = bizDateStr();
 let currentFloor = '2f';
 let currentView = 'staff';
 let dayReports = {};
@@ -2070,6 +2070,11 @@ function esc(s) {
 }
 function istDateStr(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+// Business date: the day rolls over at 06:00 IST (uploads at 00:00–05:59 IST count as the previous day).
+const BIZ_DAY_CUTOFF_MS = 6 * 3600000;
+function bizDateStr(d = new Date()) {
+  return istDateStr(new Date(d.getTime() - BIZ_DAY_CUTOFF_MS));
 }
 function shiftDate(str, delta) {
   const d = new Date(Date.parse(str + 'T12:00:00+05:30') + delta * 86400000);
@@ -2462,7 +2467,7 @@ function markChatRead(force) {
 /* ---------- render ---------- */
 function render() {
   if (!me) return;
-  const today = istDateStr();
+  const today = bizDateStr();
   $('date-pill').textContent = currentDate + (currentDate === today ? ' · Today' : '');
   $('date-input').value = currentDate;
   $('chat-date-tag').textContent = currentDate;

@@ -19,7 +19,7 @@ already approved for A-Sales are recognised automatically.
   5. POS Sales Data
   6. Sales Receipts
   7. Keep Whiskey List
-- **Floor switch (2F / 3F) + date navigation** (defaults to today in Asia/Kolkata)
+- **Floor switch (2F / 3F) + date navigation** (defaults to the current business day: IST date with a 06:00 IST rollover, so 00:00–05:59 IST belongs to the previous day)
 - **Slot sheet**: full-width photo/PDF cards, per-photo memo via the card's Add memo / Edit button (multi-line, on the card itself or in the full-screen zoom viewer), Take Photo (rear camera), Upload File (multiple photos/PDFs), and a stacked item memo log (text only, newest on top)
 - **Owner tab**: 2F & 3F completion counts, per-item status, NEW Sales Board badge, copyable Missing summary, and a Settings sheet to rename users / change PINs / add users
 - **Chat tab**: Operator ↔ Owner messages with `@All` / `@name` chips, tap-to-reply quotes, and an unread NEW badge
