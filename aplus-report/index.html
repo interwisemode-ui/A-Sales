@@ -1659,6 +1659,189 @@ select.note-input { appearance: auto; }
 .stk-memo-hint { font-size: 11.5px; color: var(--faint); margin-top: 4px; }
 .stk-memo-chev { font-size: 20px; font-weight: 500; color: var(--faint); flex: 0 0 auto; padding-right: 8px; }
 .stk-memo-empty { margin-top: 10px; font-size: 13px; color: var(--quiet); }
+
+/* ---------- Incen tab (Owner / Manager only) ---------- */
+.seg.seg-5 { grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.seg.seg-5 button { font-size: 12.5px; gap: 3px; padding: 0 2px; min-height: 42px; }
+.seg.seg-5 .new-pill { font-size: 8.5px; padding: 1px 3px; }
+:root {
+  --inc-blue: #1A5CCF;
+  --inc-blue-bg: #EAF1FF;
+  --inc-line: #ECEEF2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --inc-blue: #8AB4FF;
+    --inc-blue-bg: rgba(58, 110, 220, 0.22);
+    --inc-line: rgba(255, 255, 255, 0.08);
+  }
+}
+.inc-switch { display: flex; background: var(--fill); border-radius: 13px; padding: 3px; margin-bottom: 12px; }
+.inc-switch button { flex: 1; appearance: none; border: 0; background: transparent; color: var(--quiet); min-height: 40px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.inc-switch button.active { background: var(--card); color: var(--text); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.inc-filter { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.inc-date { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.inc-date span { color: var(--faint); font-weight: 500; font-size: 12.5px; margin-left: 6px; }
+.inc-floor { display: flex; background: var(--fill); border-radius: 10px; padding: 3px; flex: 0 0 auto; }
+.inc-floor button { appearance: none; border: 0; background: transparent; color: var(--quiet); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+.inc-floor button.active { background: var(--card); color: var(--text); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.inc-card { background: var(--card); border-radius: 18px; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04); }
+.inc-summary { padding: 13px 15px 12px; margin-bottom: 12px; }
+.inc-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; color: var(--faint); text-transform: uppercase; }
+.inc-sum-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.inc-big { font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-top: 2px; }
+.inc-pct { font-size: 12px; font-weight: 700; color: var(--ok); background: var(--ok-bg); padding: 4px 8px; border-radius: 99px; margin-top: 2px; white-space: nowrap; }
+.inc-bar { height: 7px; border-radius: 99px; background: var(--fill); overflow: hidden; margin-top: 9px; }
+.inc-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ok); }
+.inc-grid3 { display: flex; margin-top: 10px; }
+.inc-grid3 > div { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.inc-grid3 > div + div { border-left: 1px solid var(--inc-line); padding-left: 11px; }
+.inc-grid3 span { font-size: 11px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+.inc-grid3 b { font-size: 14.5px; font-weight: 700; }
+.inc-c-ok { color: var(--ok); }
+.inc-c-warn { color: var(--warn); }
+.inc-room { display: block; width: 100%; text-align: left; appearance: none; border: 0; background: var(--card); color: var(--text); border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04); }
+.inc-room:active { transform: scale(0.995); }
+.inc-room-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.inc-room-id { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.inc-room-id b { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; flex: 0 0 auto; }
+.inc-room-id span { font-size: 13px; font-weight: 700; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 99px; white-space: nowrap; flex: 0 0 auto; }
+.inc-pill.ok { background: var(--ok-bg); color: var(--ok); }
+.inc-pill.warn { background: var(--warn-bg); color: var(--warn); }
+.inc-pill.neutral { background: var(--fill); color: var(--quiet); }
+.inc-room-sub { margin-top: 3px; font-size: 11.5px; font-weight: 500; color: var(--quiet); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.inc-room-sub i { font-style: normal; color: var(--faint); }
+.inc-room-sub b { font-weight: 700; color: var(--quiet); }
+.inc-chips { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.inc-chip { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-size: 10.5px; font-weight: 600; color: var(--quiet); padding: 4px 6px; border-radius: 7px; background: var(--fill); }
+.inc-chip b { font-weight: 800; font-size: 11px; color: var(--text); }
+.inc-note { text-align: center; font-size: 12px; font-weight: 500; color: var(--faint); margin: 10px 0 4px; }
+.inc-empty { padding: 34px 16px; text-align: center; color: var(--quiet); font-size: 13.5px; line-height: 1.5; }
+.inc-entry-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.inc-back { appearance: none; border: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--card); color: var(--text); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: 0 0 38px; cursor: pointer; box-shadow: 0 1px 3px rgba(17, 18, 20, 0.08); }
+.inc-entry-title { flex: 1; min-width: 0; }
+.inc-entry-title .t1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-entry-title .t2 { font-size: 11.5px; font-weight: 600; color: var(--quiet); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-rcpt { padding: 10px 14px 9px; margin-bottom: 10px; }
+.inc-rcpt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.inc-rcpt-bill { font-size: 10px; font-weight: 600; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.inc-rsec { padding: 6px 0 5px; }
+.inc-rsec + .inc-rsec { border-top: 1px solid var(--inc-line); }
+.inc-rsec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 2px; }
+.inc-rsec-name { font-size: 10px; font-weight: 800; letter-spacing: 0.07em; color: var(--faint); }
+.inc-rsec-sub { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
+.inc-rrow { display: flex; align-items: baseline; gap: 6px; }
+.inc-rrow + .inc-rrow { margin-top: 2px; }
+.inc-rname { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-rqty { font-size: 11.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.inc-rqty b { font-size: 13px; font-weight: 800; color: var(--text); }
+.inc-ramt { font-size: 14.5px; font-weight: 800; letter-spacing: -0.015em; white-space: nowrap; margin-left: auto; padding-left: 8px; }
+.inc-rex { font-size: 10.5px; font-weight: 600; color: var(--faint); margin-top: 3px; line-height: 1.4; }
+.inc-rex b { font-weight: 700; color: var(--quiet); }
+.inc-rfoot { border-top: 1px solid var(--inc-line); margin-top: 5px; padding-top: 6px; font-size: 10.5px; font-weight: 600; color: var(--faint); line-height: 1.45; }
+.inc-rcpt-empty { font-size: 12.5px; color: var(--quiet); padding: 8px 0 4px; }
+.inc-split-label { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 6px; }
+.inc-split-hint { font-size: 10.5px; font-weight: 600; color: var(--faint); }
+.inc-st-list { display: flex; flex-direction: column; gap: 8px; }
+.inc-st { padding: 8px 10px 9px; border-radius: 16px; }
+.inc-st-top { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.inc-av { width: 24px; height: 24px; border-radius: 50%; background: var(--fill); color: var(--quiet); display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; flex: 0 0 24px; }
+.inc-nm { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-tag { font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 5px; background: var(--fill); color: var(--quiet); letter-spacing: 0.03em; flex: 0 0 auto; }
+.inc-tag.s1 { background: var(--inc-blue-bg); color: var(--inc-blue); }
+.inc-st-btn { appearance: none; border: 0; background: var(--fill); color: var(--text); font-size: 10.5px; font-weight: 700; height: 26px; padding: 0 8px; border-radius: 8px; cursor: pointer; flex: 0 0 auto; }
+.inc-st-btn.calc { margin-left: auto; }
+.inc-st-btn.del { color: var(--faint); background: transparent; font-size: 16px; padding: 0 4px; }
+.inc-st-inputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 5px; }
+.inc-box { position: relative; height: 44px; border-radius: 10px; background: var(--fill); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 6px 5px; min-width: 0; }
+.inc-box .bl { font-size: 8.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--faint); position: absolute; top: 4px; left: 7px; }
+.inc-box input { width: 100%; appearance: none; border: 0; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 800; letter-spacing: -0.015em; text-align: right; padding: 0; margin: 0; outline: none; height: 22px; font-variant-numeric: tabular-nums; }
+.inc-box input::placeholder { color: var(--faint); font-weight: 600; }
+.inc-box:focus-within { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--key); }
+.inc-box.auto { background: var(--inc-blue-bg); }
+.inc-box.auto .bl { color: var(--inc-blue); opacity: 0.78; }
+.inc-box.auto input { color: var(--inc-blue); }
+.inc-box.auto:focus-within input { color: var(--text); }
+.inc-add-btn { margin-top: 8px; width: 100%; height: 40px; border-radius: 12px; border: 1.5px dashed var(--faint); background: transparent; color: var(--quiet); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.inc-pick { margin-top: 8px; padding: 10px; border-radius: 14px; background: var(--card); box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04); }
+.inc-pick input { width: 100%; appearance: none; border: 0; background: var(--fill); color: var(--text); font-size: 13.5px; padding: 10px 12px; border-radius: 10px; outline: none; }
+.inc-pick-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 176px; overflow-y: auto; }
+.inc-pick-list button { appearance: none; border: 0; background: var(--fill); color: var(--text); font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 99px; cursor: pointer; }
+.inc-pick-list button.new { background: var(--key); color: var(--on-key); }
+.inc-pick-hint { font-size: 11px; color: var(--faint); margin-top: 6px; text-align: center; }
+.inc-entered { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; margin-top: 12px; }
+.inc-entered span { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; color: var(--faint); }
+.inc-entered b { font-size: 15.5px; font-weight: 800; }
+.inc-foot { margin-top: 12px; }
+.inc-rule-hint { text-align: center; font-size: 10.5px; font-weight: 600; color: var(--faint); margin-bottom: 8px; }
+.inc-done-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 42px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; margin-bottom: 8px; cursor: pointer; }
+.inc-done-toggle .box2 { width: 20px; height: 20px; border-radius: 6px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--faint); display: flex; align-items: center; justify-content: center; font-size: 13px; color: transparent; }
+.inc-done-toggle[aria-pressed="true"] .box2 { background: var(--ok); box-shadow: none; color: #fff; }
+.inc-save { width: 100%; height: 48px; border-radius: 14px; background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 700; border: 0; cursor: pointer; box-shadow: 0 6px 14px rgba(17, 18, 20, 0.18); }
+.inc-save:disabled { opacity: 0.55; }
+.inc-save-hint { text-align: center; font-size: 10.5px; font-weight: 600; color: var(--quiet); margin: 6px 0 4px; }
+.inc-calc-backdrop { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: transparent; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.inc-calc-sheet { width: 100%; max-width: 720px; max-height: 86vh; overflow-y: auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 28px rgba(17, 18, 20, 0.18); }
+.inc-calc-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--faint); opacity: 0.5; margin: 0 auto 8px; }
+.inc-calc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.inc-calc-pills { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.inc-calc-pills button { appearance: none; border: 0; background: var(--fill); color: var(--quiet); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+.inc-calc-pills button.on { background: var(--key); color: var(--on-key); }
+.inc-calc-cats { display: flex; background: var(--fill); border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 8px; }
+.inc-calc-cats button { flex: 1; appearance: none; border: 0; background: transparent; color: var(--quiet); height: 34px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.inc-calc-cats button.on { background: var(--key); color: var(--on-key); font-weight: 700; }
+.inc-disp { background: var(--ground); border-radius: 14px; padding: 7px 13px 7px; text-align: right; margin-bottom: 8px; }
+.inc-disp .guide { text-align: left; font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: 0.02em; margin-bottom: 1px; }
+.inc-disp .expr { font-size: 14px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.25; min-height: 18px; word-break: break-all; }
+.inc-disp .res { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; word-break: break-all; }
+.inc-disp .res.err { font-size: 15px; color: var(--new); font-weight: 700; }
+.inc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.inc-key { appearance: none; border: 0; height: 46px; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.inc-key:active { transform: scale(0.97); }
+.inc-key.op { font-size: 21px; font-weight: 600; }
+.inc-key.clr { background: var(--warn-bg); color: var(--warn); font-size: 15px; font-weight: 700; }
+.inc-key.eq { background: var(--key); color: var(--on-key); font-size: 22px; font-weight: 700; grid-column: 1 / -1; }
+.inc-apply { margin-top: 8px; width: 100%; height: 46px; border-radius: 14px; background: var(--key); color: var(--on-key); border: 0; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.inc-apply:disabled { opacity: 0.55; }
+.inc-calc-note { margin-top: 6px; text-align: center; font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+.inc-staff-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.inc-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--key); color: var(--on-key); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; flex: 0 0 38px; }
+.inc-staff-name { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.inc-staff-sub { font-size: 11.5px; font-weight: 600; color: var(--quiet); margin-top: 1px; }
+.inc-ledger-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.inc-ledger-controls select { width: 100%; min-width: 0; appearance: auto; border: 0; background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; padding: 10px 10px; border-radius: 12px; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.06); }
+.inc-total { padding: 12px 14px; margin-bottom: 10px; }
+.inc-total-big { font-size: 31px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-top: 1px; }
+.inc-chips5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+.inc-c5 { background: var(--ground); border-radius: 10px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.inc-c5 span { font-size: 9.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+.inc-c5 b { font-size: 11px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.inc-ledger-card { padding: 4px 10px 8px; margin-bottom: 10px; }
+.inc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.inc-ledger-card table { width: 100%; min-width: 560px; border-collapse: collapse; table-layout: fixed; }
+.inc-ledger-card th { font-size: 9.5px; font-weight: 700; color: var(--faint); letter-spacing: 0.02em; text-align: right; padding: 7px 0; border-bottom: 1px solid var(--inc-line); white-space: nowrap; }
+.inc-ledger-card td { font-size: 11px; font-weight: 600; color: var(--text); text-align: right; padding: 8px 0; border-bottom: 1px solid var(--inc-line); white-space: nowrap; }
+.inc-ledger-card tbody tr:last-child td { border-bottom: 1px solid var(--inc-line); }
+.inc-ledger-card tfoot td { font-size: 10.5px; font-weight: 700; padding: 8px 0 4px; border-bottom: 0; }
+.inc-ledger-card th:first-child, .inc-ledger-card td:first-child { text-align: left; padding-left: 2px; }
+.inc-ledger-card th:nth-child(2), .inc-ledger-card td:nth-child(2) { text-align: left; }
+.inc-ledger-card td.d { color: var(--quiet); }
+.inc-ledger-card td.ok-c { color: var(--ok); }
+.inc-ledger-card td.c0 { color: var(--faint); font-weight: 500; }
+.inc-ledger-card td.day { font-weight: 800; }
+.inc-ledger-card tfoot td:first-child { text-align: left; color: var(--quiet); }
+.inc-ledger-note { font-size: 10px; font-weight: 500; color: var(--faint); padding-top: 7px; line-height: 1.4; }
+.inc-export-row { display: flex; gap: 8px; margin-top: 4px; }
+.inc-copy-btn { flex: 1; appearance: none; border: 0; height: 46px; border-radius: 13px; background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+@media (max-width: 380px) {
+  .seg.seg-5 button { font-size: 11.5px; }
+  .seg.seg-5 .new-pill { font-size: 8px; padding: 1px 2px; }
+}
+body.inc-calc-open .top-header,
+body.inc-calc-open .date-nav,
+body.inc-calc-open #tab-bar,
+body.inc-calc-open .inc-switch { display: none !important; }
 </style>
 </head>
 <body>
@@ -1678,11 +1861,12 @@ select.note-input { appearance: auto; }
   </div>
   <input class="date-hidden" id="date-input" type="date" tabindex="-1" aria-hidden="true">
 
-  <div class="seg seg-4" role="tablist" aria-label="View switch">
+  <div class="seg seg-4" id="tab-bar" role="tablist" aria-label="View switch">
     <button id="tab-staff" class="active" type="button">Upload</button>
     <button id="tab-owner" type="button">Owner <span class="new-pill" id="owner-tab-new" style="display:none">NEW</span></button>
     <button id="tab-chat" type="button">Chat <span class="new-pill" id="chat-tab-new" style="display:none">NEW</span></button>
     <button id="tab-stock" type="button">Stock</button>
+    <button id="tab-incen" type="button" style="display:none">Incen</button>
   </div>
 
   <!-- STAFF UPLOAD VIEW -->
@@ -1800,6 +1984,17 @@ select.note-input { appearance: auto; }
     </div>
 
     <p class="foot-note">Live read-only view of Liquor Inventory. Data updates automatically while this tab is open.</p>
+  </section>
+
+  <!-- INCEN VIEW (Owner / Manager only) -->
+  <section id="view-incen" style="display:none">
+    <div class="inc-switch" role="tablist" aria-label="Incentive view">
+      <button id="inc-sub-rooms" type="button" class="active">Daily Rooms</button>
+      <button id="inc-sub-ledger" type="button">Staff Ledger</button>
+    </div>
+    <div id="inc-rooms"></div>
+    <div id="inc-entry" style="display:none"></div>
+    <div id="inc-ledger" style="display:none"></div>
   </section>
 
   <p class="foot-note">Photos are compressed to max 1600px and saved with the report date. PDFs up to 2.5 MB.</p>
@@ -1931,6 +2126,8 @@ select.note-input { appearance: auto; }
     <div class="viewer-hint" id="v-hint">Tap the photo to zoom in / out</div>
   </div>
 </div>
+
+<div class="inc-calc-backdrop" id="inc-calc" style="display:none" role="dialog" aria-modal="true" aria-label="Calculator"></div>
 
 <div class="toast" id="toast"></div>
 
@@ -2064,6 +2261,28 @@ let pushCfg = loadPushCfg();
 let pushBusy = false;
 let pushUnsubMsg = null;
 
+/* ---------- Incen tab state (Owner / Manager only) ---------- */
+let incenRecords = null;         // full /records snapshot (read-only, loaded on demand)
+let incenRecordsAt = 0;
+let incenLoading = false;
+let incenErr = '';
+let incenSplits = {};            // /aplusReport/incentiveSplits — the only node this tab writes
+let incenSplitsUnsub = null;
+let incenManagerList = [];       // /config/managerList (read-only)
+let incenStaffList = [];         // /config/staffList (read-only)
+let incenConfigLoaded = false;
+let incenView = 'rooms';         // 'rooms' | 'ledger'
+let incenFloor = 'all';          // 'all' | '2f' | '3f'
+let incenRoomKey = null;         // open room recordKey
+let incenDraft = null;           // { key, rec, rows[], markDone, hasSplit }
+let incenCalc = null;            // { staff, cat, expr, result, error }
+let incenPickOpen = false;
+let incenPickQuery = '';
+let incenSaving = false;
+let incenLedgerStaff = '';
+let incenLedgerMonth = '';
+let pendingLeaveIncen = null;    // tab view to switch to after popping Incen layers
+
 const $ = id => document.getElementById(id);
 
 /* ---------- utils ---------- */
@@ -2113,9 +2332,13 @@ function toArr(v) {
   if (typeof v === 'object') return Object.values(v).filter(Boolean);
   return [];
 }
-function roleLabel(r) { return r === 'owner' ? 'Owner' : r === 'manager' ? 'Operator' : ''; }
+// Stored roles: owner | manager | operator. Only Owner and Manager may open the Incen tab.
+// (Older devices stored 'manager' for the UI option "Operator"; those accounts were moved
+// to 'operator' so 'manager' now means the real Manager role.)
+function roleLabel(r) { return r === 'owner' ? 'Owner' : r === 'manager' ? 'Manager' : r === 'operator' ? 'Operator' : 'Operator'; }
+function roleRank(r) { return r === 'owner' ? 0 : r === 'manager' ? 1 : 2; }
 function byRoleName(a, b) {
-  if (a.role !== b.role) return a.role === 'owner' ? -1 : 1;
+  if (roleRank(a.role) !== roleRank(b.role)) return roleRank(a.role) - roleRank(b.role);
   return String(a.name || '').localeCompare(String(b.name || ''));
 }
 async function sha256Hex(str) {
@@ -2304,7 +2527,7 @@ function onUsersSnapshot() {
 }
 function updateWhoPill() {
   if (!me) return;
-  $('who-pill').textContent = me.name + ' · ' + (me.role === 'owner' ? 'Owner' : 'Operator');
+  $('who-pill').textContent = me.name + ' · ' + roleLabel(me.role);
   updateBellState();
 }
 
@@ -2319,7 +2542,7 @@ function showLoginChoose() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'user-btn';
-    b.innerHTML = `<b>${esc(u.name)}</b><span>${u.role === 'owner' ? 'Owner' : 'Operator'}${u.floor ? ' · ' + u.floor.toUpperCase() : ''}</span>`;
+    b.innerHTML = `<b>${esc(u.name)}</b><span>${roleLabel(u.role)}${u.floor ? ' · ' + u.floor.toUpperCase() : ''}</span>`;
     b.addEventListener('click', () => pickUserForPin(u.id));
     grid.appendChild(b);
   });
@@ -2328,7 +2551,7 @@ function pickUserForPin(id) {
   loginPicked = allUsers[id];
   pinBuf = '';
   showLoginStep('login-step-pin');
-  $('login-picked-name').textContent = loginPicked.name + ' · ' + (loginPicked.role === 'owner' ? 'Owner' : 'Operator');
+  $('login-picked-name').textContent = loginPicked.name + ' · ' + roleLabel(loginPicked.role);
   $('pin-msg').textContent = '';
   renderPinDots();
 }
@@ -2429,6 +2652,21 @@ function logoutLocal() {
   chatReadBoundFor = null;
   stopStockFeed();
   if (unsubChatRead) { try { unsubChatRead(); } catch (e) {} unsubChatRead = null; }
+  if (incenSplitsUnsub) { try { incenSplitsUnsub(); } catch (e) {} incenSplitsUnsub = null; }
+  incenSplits = {};
+  incenRecords = null;
+  incenRecordsAt = 0;
+  incenLoading = false;
+  incenErr = '';
+  incenConfigLoaded = false;
+  incenManagerList = [];
+  incenStaffList = [];
+  incenView = 'rooms';
+  incenFloor = 'all';
+  incenLedgerStaff = '';
+  incenLedgerMonth = '';
+  pendingLeaveIncen = null;
+  closeIncenRoomState();
   currentView = 'staff';
   chatReadTs = 0;
   showLoginChoose();
@@ -2491,20 +2729,31 @@ function markChatRead(force) {
 function render() {
   if (!me) return;
   enforceSlotLocks();
+  const incenOk = canAccessIncen();
+  if (currentView === 'incen' && !incenOk) {
+    currentView = 'staff';
+    closeIncenRoomState();
+    dropIncenHistory();
+  }
   const today = bizDateStr();
   $('date-pill').textContent = currentDate + (currentDate === today ? ' · Today' : '');
   $('date-input').value = currentDate;
   $('chat-date-tag').textContent = currentDate;
 
-  const isStaff = currentView === 'staff', isOwner = currentView === 'owner', isChat = currentView === 'chat', isStock = currentView === 'stock';
+  const isStaff = currentView === 'staff', isOwner = currentView === 'owner', isChat = currentView === 'chat', isStock = currentView === 'stock', isIncen = currentView === 'incen' && incenOk;
+  const tabBar = $('tab-bar');
+  if (tabBar) { tabBar.classList.toggle('seg-5', incenOk); tabBar.classList.toggle('seg-4', !incenOk); }
+  $('tab-incen').style.display = incenOk ? '' : 'none';
   $('tab-staff').classList.toggle('active', isStaff);
   $('tab-owner').classList.toggle('active', isOwner);
   $('tab-chat').classList.toggle('active', isChat);
   $('tab-stock').classList.toggle('active', isStock);
+  $('tab-incen').classList.toggle('active', isIncen);
   $('view-staff').style.display = isStaff ? '' : 'none';
   $('view-owner').style.display = isOwner ? '' : 'none';
   $('view-chat').style.display = isChat ? '' : 'none';
   $('view-stock').style.display = isStock ? '' : 'none';
+  $('view-incen').style.display = isIncen ? '' : 'none';
 
   const new2 = hasNewBoard('2f'), new3 = hasNewBoard('3f');
   $('owner-tab-new').style.display = (new2 || new3) ? '' : 'none';
@@ -2516,6 +2765,12 @@ function render() {
   if (isStock) {
     if (!stockUnsub && stockState !== 'loading') ensureStockFeed();
     renderStock();
+  }
+  if (isIncen) {
+    ensureIncenData(false);
+    renderIncen();
+  } else if (incenCalc) {
+    closeIncenCalcState();
   }
 }
 
@@ -3572,7 +3827,7 @@ function targetsLabel(id) {
 }
 function renderChat() {
   if (!me) return;
-  $('chat-me').textContent = 'Signed in as ' + me.name + ' · ' + (me.role === 'owner' ? 'Owner' : 'Operator');
+  $('chat-me').textContent = 'Signed in as ' + me.name + ' · ' + roleLabel(me.role);
   const row = $('chat-to-row');
   row.innerHTML = '';
   const targets = [{ id: 'all', label: '@All' }].concat(Object.values(allUsers).filter(u => u && u.id).sort(byRoleName).map(u => ({ id: u.id, label: '@' + u.name })));
@@ -3658,7 +3913,7 @@ function openNudge() {
 
 function openAccount() {
   if (!me) return;
-  const box = openPlain(me.name, (me.role === 'owner' ? 'Owner' : 'Operator') + (me.floor ? ' · ' + me.floor.toUpperCase() : '') + ' · this device remembers you');
+  const box = openPlain(me.name, roleLabel(me.role) + (me.floor ? ' · ' + me.floor.toUpperCase() : '') + ' · this device remembers you');
   const info = document.createElement('p');
   info.className = 'hint-note';
   info.style.marginTop = '0';
@@ -3689,7 +3944,8 @@ function renderSettings() {
         <input class="note-input" data-f="name" type="text" value="${esc(u.name)}" placeholder="Name" autocomplete="off">
         <select class="note-input" data-f="role">
           <option value="owner"${u.role === 'owner' ? ' selected' : ''}>Owner</option>
-          <option value="manager"${u.role !== 'owner' ? ' selected' : ''}>Operator</option>
+          <option value="manager"${u.role === 'manager' ? ' selected' : ''}>Manager</option>
+          <option value="operator"${u.role !== 'owner' && u.role !== 'manager' ? ' selected' : ''}>Operator</option>
         </select>
       </div>
       <div class="set-row">
@@ -3732,7 +3988,7 @@ function renderSettings() {
   add.innerHTML = `
     <div class="set-row">
       <input class="note-input" data-f="name" type="text" placeholder="New user name (e.g. Op 3F · Sushil)" autocomplete="off">
-      <select class="note-input" data-f="role"><option value="manager">Operator</option><option value="owner">Owner</option></select>
+      <select class="note-input" data-f="role"><option value="operator" selected>Operator</option><option value="manager">Manager</option><option value="owner">Owner</option></select>
     </div>
     <div class="set-row">
       <select class="note-input" data-f="floor"><option value="">No default floor</option><option value="2f" selected>Default: 2F</option><option value="3f">Default: 3F</option></select>
@@ -4425,6 +4681,940 @@ function renderStockBeer() {
   $('stk-beer-wrap').innerHTML = h;
 }
 
+/* ---------- Incen tab (Owner / Manager only) ---------- */
+// Access guard: ONLY owner and manager. Operators, staff and every other role
+// never see the tab and cannot open a room, ledger, calculator or save from any path.
+function canAccessIncen(u) {
+  const x = u || me;
+  return !!x && (x.role === 'owner' || x.role === 'manager');
+}
+function incenFloorOf(room) {
+  const n = Number(room);
+  if (n >= 300 && n < 400) return '3f';
+  if (n >= 200 && n < 300) return '2f';
+  return '';
+}
+/* incen-core:start */
+function inr(n) {
+  const v = Math.round(Number(n) || 0);
+  return v.toLocaleString('en-IN');
+}
+function inr2(n) {
+  const v = Number(n) || 0;
+  if (Math.abs(v - Math.round(v)) < 0.005) return Math.round(v).toLocaleString('en-IN');
+  return v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+// Safe arithmetic parser: digits, decimal point, + − × ÷ only. No eval / new Function.
+function evalArith(str) {
+  const s = String(str == null ? '' : str).replace(/\s+/g, '');
+  if (!s) return null;
+  let i = 0;
+  function parseExpr() {
+    let v = parseTerm();
+    if (v === null) return null;
+    while (i < s.length && (s[i] === '+' || s[i] === '−' || s[i] === '-')) {
+      const op = s[i++];
+      const r = parseTerm();
+      if (r === null) return null;
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  }
+  function parseTerm() {
+    let v = parseFactor();
+    if (v === null) return null;
+    while (i < s.length && (s[i] === '×' || s[i] === '*' || s[i] === '÷' || s[i] === '/')) {
+      const op = s[i++];
+      const r = parseFactor();
+      if (r === null) return null;
+      if (op === '÷' || op === '/') {
+        if (r === 0) return null;
+        v = v / r;
+      } else v = v * r;
+    }
+    return v;
+  }
+  function parseFactor() {
+    if (i >= s.length) return null;
+    if (s[i] === '-' || s[i] === '−') { i++; const v = parseFactor(); return v === null ? null : -v; }
+    const start = i;
+    while (i < s.length && ((s[i] >= '0' && s[i] <= '9') || s[i] === '.')) i++;
+    if (i === start) return null;
+    const num = Number(s.slice(start, i));
+    if (!isFinite(num)) return null;
+    return num;
+  }
+  const v = parseExpr();
+  if (v === null || i !== s.length || !isFinite(v)) return null;
+  return v;
+}
+// Item table: menu prices verified from POS /config/posDaily (Nov–Dec 2026).
+const INCEN_ITEM_TABLE = [
+  { key: 'coke', test: /^(coke|cola)$/i, label: 'Coke', short: 'Coke', section: 'jc', price: 350, incentive: true },
+  { key: 'juicepack', test: /^juice\s*pack/i, label: 'Juice Pack', short: 'Juice Pack', section: 'jc', price: 1300, incentive: true },
+  { key: 'juice', test: /^juice$/i, label: 'Juice', short: 'Juice', section: 'jc', price: 350, incentive: true },
+  { key: 'soda', test: /^soda$/i, label: 'Soda', short: 'Soda', section: 'jc', price: 250, incentive: false },
+  { key: 'redbull', test: /^red\s*bull$/i, label: 'Red Bull', short: 'Red Bull', section: 'jc', price: 500, incentive: false },
+  { key: 'bb', test: /^(b\.?\s*b\.?|budweiser|bud)$/i, label: 'B.B (Budweiser)', short: 'B.B', section: 'beer', price: 700, incentive: true },
+  { key: 'fruits', test: /^fruits?$/i, label: 'Fruits', short: 'Fruits', section: 'food', price: 2400, incentive: true },
+  { key: 'friedchick', test: /^fried\s*chick(en)?$/i, label: 'Fried Chicken', short: 'Fried Chicken', section: 'food', price: 2200, incentive: true },
+  { key: 'friedshrimp', test: /^fried\s*shrimp$/i, label: 'Fried Shrimp', short: 'Fried Shrimp', section: 'food', price: 2500, incentive: true },
+  { key: 'smokedduck', test: /^smoked\s*duck$/i, label: 'Smoked Duck', short: 'Smoked Duck', section: 'food', price: 2500, incentive: true },
+  { key: 'buldak', test: /^buldak$/i, label: 'Buldak', short: 'Buldak', section: 'food', price: 1000, incentive: true },
+  { key: 'friedmandu', test: /^fried\s*mandu$/i, label: 'Fried Mandu', short: 'Fried Mandu', section: 'food', price: 1500, incentive: true },
+  { key: 'shinramen', test: /^shin\s*ramen$/i, label: 'Shin Ramen', short: 'Shin Ramen', section: 'food', price: 1000, incentive: true },
+  { key: 'squidpork', test: /^squid\s*(&|and)\s*pork/i, label: 'Squid & Pork', short: 'Squid & Pork', section: 'food', price: 2200, incentive: true },
+  { key: 'chillifries', test: /^chilli\s*sauce.*fries$/i, label: 'Chilli Sauce F Fries', short: 'Chilli Fries', section: 'food', price: 1600, incentive: true },
+  { key: 'sinju', test: /^sinju$/i, label: 'Sinju', short: 'Sinju', section: 'food', price: 1000, incentive: false },
+  { key: 'cr12', test: /^c\/?r(\s*12\s*y)?$/i, label: 'C/R 12y', short: 'C/R', section: 'other', price: 14000, incentive: false },
+  { key: 'cr15', test: /^c\/?r\s*15\s*y$/i, label: 'C/R 15y', short: 'C/R 15y', section: 'other', price: 17000, incentive: false },
+  { key: 'cr18', test: /^c\/?r\s*18\s*y$/i, label: 'C/R 18y', short: 'C/R 18y', section: 'other', price: 27000, incentive: false },
+  { key: 'bt', test: /^b\/?t$/i, label: 'B/T (Ballantine)', short: 'B/T', section: 'other', price: 12000, incentive: false },
+  { key: 'rl', test: /^r\/?l$/i, label: 'R/L (JW Red)', short: 'R/L', section: 'other', price: 12000, incentive: false },
+  { key: 'bl', test: /^b\/?l$/i, label: 'B/L (JW Black)', short: 'B/L', section: 'other', price: 15000, incentive: false },
+  { key: 'oksm', test: /^(oksm|oaksmith)$/i, label: 'Oaksmith', short: 'OKSM', section: 'other', price: 11000, incentive: false },
+  { key: 'st', test: /^s\/?t$/i, label: 'S/T (Suntory Toki)', short: 'S/T', section: 'other', price: 16000, incentive: false },
+  { key: 'jd', test: /^j\/?d$/i, label: "J/D (Jack Daniel's)", short: 'J/D', section: 'other', price: 15000, incentive: false },
+  { key: 'absolut', test: /^(absolut|ab[\s-]?vodka)$/i, label: 'Absolut', short: 'Absolut', section: 'other', price: 11500, incentive: false },
+  { key: 'greygoose', test: /^grey\s*goose$/i, label: 'Grey Goose', short: 'Grey Goose', section: 'other', price: 13500, incentive: false },
+  { key: 'gf', test: /^g\/?f$/i, label: 'G/F (Glenfiddich)', short: 'G/F', section: 'other', price: 18000, incentive: false }
+];
+function incenItemMeta(rawName) {
+  const name = String(rawName || '').trim().replace(/\s+/g, ' ');
+  for (let i = 0; i < INCEN_ITEM_TABLE.length; i++) {
+    const it = INCEN_ITEM_TABLE[i];
+    if (it.test.test(name)) return { key: it.key, label: it.label, short: it.short, section: it.section, price: it.price, incentive: it.incentive };
+  }
+  return { key: 'x:' + name.toLowerCase(), label: name, short: name, section: 'other', price: null, incentive: false };
+}
+// Parse the item quantities written on the room record's note, e.g.
+// "B.B 20, C/R 2, Soda 3, Coke 26, Juice 8, Fruits 1".
+// Text in parentheses (remarks, payment splits, "same room same guest" etc.) is ignored.
+function parseReceiptItems(note) {
+  let txt = String(note == null ? '' : note);
+  for (let k = 0; k < 3; k++) txt = txt.replace(/\([^()]*\)/g, ' ');
+  const out = [];
+  txt.split(/[,;\n\r|]+/).forEach(part => {
+    const t = part.trim();
+    if (!t) return;
+    const m = t.match(/^(.*?)[\s:]+(\d+(?:\.\d+)?)$/);
+    if (!m) return;
+    const name = m[1].trim().replace(/\s+/g, ' ');
+    const qty = Number(m[2]);
+    if (!name || !isFinite(qty) || qty <= 0) return;
+    if (/due|payment|recover|cash|card|upi|total|disc|\bdc\b/i.test(name)) return;
+    out.push({ name, qty });
+  });
+  return out;
+}
+function receiptModel(note) {
+  const map = new Map();
+  parseReceiptItems(note).forEach(it => {
+    const meta = incenItemMeta(it.name);
+    let cur = map.get(meta.key);
+    if (!cur) { cur = Object.assign({ qty: 0 }, meta); map.set(meta.key, cur); }
+    cur.qty += it.qty;
+  });
+  const all = [...map.values()];
+  return {
+    all,
+    jc: all.filter(x => x.section === 'jc' && x.incentive),
+    jcEx: all.filter(x => x.section === 'jc' && !x.incentive),
+    beer: all.filter(x => x.section === 'beer' && x.incentive),
+    food: all.filter(x => x.section === 'food' && x.incentive),
+    other: all.filter(x => x.section !== 'jc' && !x.incentive)
+  };
+}
+// Official daily-closing Booking incentive rate (B INCEN columns Q..V):
+// WALKIN = 0; manager/non-manager × CASH/other × amount bracket.
+const INCEN_BOOK_RATE = { Q: 0.05, R: 0.06, S: 0.07, T: 0.08, U: 0.09, V: 0.10 };
+function incenBookCol(booker, pay, amt, mgrList) {
+  if (!booker || booker === 'WALKIN' || !(amt > 0)) return null;
+  const mgr = (mgrList || []).indexOf(booker) >= 0;
+  const cash = String(pay || '').toUpperCase() === 'CASH';
+  if (mgr) {
+    if (cash) return amt < 25000 ? 'U' : 'V';
+    if (amt < 25000) return 'S';
+    return amt < 50000 ? 'T' : 'V';
+  }
+  if (cash) return amt < 25000 ? 'S' : 'T';
+  if (amt < 25000) return 'Q';
+  return amt < 50000 ? 'R' : 'T';
+}
+function incenBookingShares(rec, mgrList) {
+  const out = {};
+  const bookers = (rec && Array.isArray(rec.bookers) ? rec.bookers : []).filter(Boolean);
+  if (!bookers.length) return out;
+  // Unpaid (DUE) rooms carry no booking incentive until the money is collected.
+  if (/\bdue\b/i.test(String((rec && rec.note) || ''))) return out;
+  const total = Number(rec.total) || 0;
+  const pay = String(rec.payment || '').toUpperCase();
+  const parts = [];
+  if (pay === 'MIX') {
+    ['CASH', 'CARD', 'UPI'].forEach(p => {
+      const a = Number(rec[p.toLowerCase()]) || 0;
+      if (a > 0) parts.push({ pay: p, amt: a });
+    });
+  } else if (total > 0) {
+    parts.push({ pay: pay, amt: total });
+  }
+  bookers.forEach(b => {
+    if (b === 'WALKIN') return;
+    let amt = 0;
+    parts.forEach(pt => {
+      const share = pt.amt / bookers.length;
+      const col = incenBookCol(b, pt.pay, share, mgrList);
+      if (col) amt += share * INCEN_BOOK_RATE[col];
+    });
+    out[b] = Math.round(amt * 100) / 100;
+  });
+  return out;
+}
+/* incen-core:end */
+function incenDateLabel(d) {
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short', month: 'short', day: 'numeric' })
+      .format(new Date(d + 'T12:00:00+05:30'));
+  } catch (e) { return String(d); }
+}
+function incenShortDate(d) {
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric' })
+      .format(new Date(d + 'T12:00:00+05:30'));
+  } catch (e) { return String(d); }
+}
+function incenMonthLabel(m) {
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'short', year: 'numeric' })
+      .format(new Date(m + '-15T12:00:00+05:30'));
+  } catch (e) { return String(m); }
+}
+function incenToNum(v) {
+  const n = Math.round(Number(String(v == null ? '' : v).trim()));
+  return isFinite(n) && n > 0 ? n : 0;
+}
+function incenPaySummary(rec) {
+  const parts = [];
+  ['cash', 'card', 'upi'].forEach(k => {
+    const a = Number(rec && rec[k]) || 0;
+    if (a > 0) parts.push(k.toUpperCase() + ' ₹' + inr(a));
+  });
+  if (!parts.length) return rec && Number(rec.total) > 0 ? '₹' + inr(rec.total) : '—';
+  return parts.join(' + ');
+}
+function incenSplitFor(date, key) {
+  const d = incenSplits && incenSplits[date];
+  return (d && d[key]) || null;
+}
+function incenSplitStatus(date, key) {
+  const sp = incenSplitFor(date, key);
+  if (!sp) return 'notstarted';
+  return sp.status === 'done' ? 'done' : 'progress';
+}
+function incenDateList(date) {
+  const out = [];
+  const r = incenRecords || {};
+  Object.keys(r).forEach(key => {
+    const rec = r[key];
+    if (!rec || typeof rec !== 'object' || rec.date !== date) return;
+    out.push({ key, rec });
+  });
+  out.sort((a, b) => {
+    const d = (Number(a.rec.room) || 0) - (Number(b.rec.room) || 0);
+    if (d) return d;
+    return String(a.key) < String(b.key) ? -1 : String(a.key) > String(b.key) ? 1 : 0;
+  });
+  return out;
+}
+function ensureIncenSplitsListener() {
+  if (incenSplitsUnsub || !canAccessIncen()) return;
+  incenSplitsUnsub = onValue(ref(db, `${ROOT}/incentiveSplits`), snap => {
+    incenSplits = snap.val() || {};
+    if (currentView === 'incen') renderIncen();
+  }, handleListenError);
+}
+function ensureIncenConfig() {
+  if (incenConfigLoaded) return;
+  incenConfigLoaded = true;
+  get(ref(db, 'config/managerList')).then(s => {
+    const v = s.val();
+    incenManagerList = Array.isArray(v) ? v.filter(Boolean) : (v ? Object.values(v).filter(Boolean) : []);
+    if (currentView === 'incen') renderIncen();
+  }).catch(e => { console.error(e); });
+  get(ref(db, 'config/staffList')).then(s => {
+    const v = s.val();
+    incenStaffList = Array.isArray(v) ? v.filter(Boolean) : (v ? Object.values(v).filter(Boolean) : []);
+    if (currentView === 'incen') renderIncen();
+  }).catch(e => { console.error(e); });
+}
+function ensureIncenRecords(force) {
+  if (!canAccessIncen() || incenLoading) return;
+  if (!force && incenRecords && Date.now() - incenRecordsAt < 60000) return;
+  incenLoading = true;
+  incenErr = '';
+  get(ref(db, 'records')).then(snap => {
+    incenRecords = snap.val() || {};
+    incenRecordsAt = Date.now();
+    incenLoading = false;
+    if (currentView === 'incen') renderIncen();
+  }).catch(e => {
+    console.error(e);
+    incenLoading = false;
+    incenErr = 'Could not load room records. Check the connection and try again.';
+    if (currentView === 'incen') renderIncen();
+  });
+}
+function ensureIncenData(force) {
+  if (!canAccessIncen()) return;
+  ensureIncenSplitsListener();
+  ensureIncenConfig();
+  ensureIncenRecords(force);
+}
+function incenRoomCardHtml(key, rec) {
+  const st = incenSplitStatus(rec.date, key);
+  const pill = st === 'done' ? '<span class="inc-pill ok">Done ✓</span>' : st === 'progress' ? '<span class="inc-pill warn">In progress</span>' : '<span class="inc-pill neutral">Not started</span>';
+  const bookers = (rec.bookers || []).filter(Boolean);
+  const sel1 = (rec.staff || []).filter(Boolean).length;
+  const sel2 = (rec.staff2 || []).filter(Boolean).length;
+  const bk = incenBookingShares(rec, incenManagerList);
+  const bkTotal = Object.values(bk).reduce((a, b) => a + b, 0);
+  const bits = [];
+  bits.push('<span>' + esc(incenPaySummary(rec)) + '</span>');
+  if (Number(rec.pax) > 0) bits.push('<i>·</i><span>' + esc(String(rec.pax)) + ' pax</span>');
+  if (sel1) bits.push('<i>·</i><span>Sel1 ×' + sel1 + '</span>');
+  if (sel2) bits.push('<i>·</i><span>Sel2 ×' + sel2 + '</span>');
+  if (/\bdue\b/i.test(String(rec.note || ''))) bits.push('<i>·</i><span><b>DUE</b></span>');
+  else if (bookers.indexOf('WALKIN') >= 0) bits.push('<i>·</i><span>Walk-in</span>');
+  else if (bkTotal > 0) bits.push('<i>·</i><span><b>Booking ₹' + esc(inr(bkTotal)) + ' auto</b></span>');
+  const items = receiptModel(rec.note).all;
+  let chips = '';
+  if (items.length) {
+    chips = '<div class="inc-chips">' + items.map(it => `<span class="inc-chip">${esc(it.short)} <b>${esc(String(it.qty))}</b></span>`).join('') + '</div>';
+  }
+  return `<button type="button" class="inc-room" data-key="${esc(key)}">
+      <div class="inc-room-top">
+        <div class="inc-room-id"><b>${esc(String(rec.room == null ? '' : rec.room))}</b><span>${esc(bookers.length ? bookers.join(' / ') : '—')}</span></div>
+        ${pill}
+      </div>
+      <div class="inc-room-sub">${bits.join('')}</div>
+      ${chips}
+    </button>`;
+}
+function renderIncenRooms() {
+  const host = $('inc-rooms');
+  if (!host) return;
+  if (!canAccessIncen()) { host.innerHTML = ''; return; }
+  if (incenErr) { host.innerHTML = `<div class="inc-empty">${esc(incenErr)}</div>`; return; }
+  if (!incenRecords) {
+    host.innerHTML = `<div class="inc-empty">Loading rooms…</div>`;
+    ensureIncenRecords(false);
+    return;
+  }
+  const all = incenDateList(currentDate);
+  const list = all.filter(x => incenFloor === 'all' || incenFloorOf(x.rec.room) === incenFloor);
+  let done = 0, prog = 0, nots = 0;
+  list.forEach(x => {
+    const st = incenSplitStatus(x.rec.date, x.key);
+    if (st === 'done') done++; else if (st === 'progress') prog++; else nots++;
+  });
+  const total = list.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const floorLbl = incenFloor === 'all' ? 'All floors' : incenFloor.toUpperCase();
+  let h = '';
+  h += `<div class="inc-filter">
+      <div class="inc-date">${esc(incenDateLabel(currentDate))}<span>${esc(floorLbl)}</span></div>
+      <div class="inc-floor" role="group" aria-label="Floor filter">
+        <button type="button" data-fl="2f" class="${incenFloor === '2f' ? 'active' : ''}">2F</button>
+        <button type="button" data-fl="3f" class="${incenFloor === '3f' ? 'active' : ''}">3F</button>
+        <button type="button" data-fl="all" class="${incenFloor === 'all' ? 'active' : ''}">All</button>
+      </div>
+    </div>`;
+  h += `<div class="inc-card inc-summary">
+      <div class="inc-sum-top">
+        <div>
+          <div class="inc-eyebrow">${esc(incenDateLabel(currentDate).toUpperCase())} · ${total} ${total === 1 ? 'ROOM' : 'ROOMS'}</div>
+          <div class="inc-big">${done} of ${total} done</div>
+        </div>
+        <div class="inc-pct">${pct}%</div>
+      </div>
+      <div class="inc-bar"><i style="width:${pct}%"></i></div>
+      <div class="inc-grid3">
+        <div><span>Done</span><b class="inc-c-ok">${done}</b></div>
+        <div><span>In progress</span><b class="inc-c-warn">${prog}</b></div>
+        <div><span>Not started</span><b>${nots}</b></div>
+      </div>
+    </div>`;
+  if (!total) {
+    h += `<div class="inc-empty">No closed rooms for this date yet.</div>`;
+  } else {
+    list.forEach(x => { h += incenRoomCardHtml(x.key, x.rec); });
+    h += `<div class="inc-note">Tap a room to enter staff amounts</div>`;
+  }
+  host.innerHTML = h;
+}
+function incenReceiptHtml(rec) {
+  const m = receiptModel(rec.note);
+  const fl = incenFloorOf(rec.room);
+  let h = `<div class="inc-card inc-rcpt">
+      <div class="inc-rcpt-head">
+        <span class="inc-eyebrow">RECEIPT SUMMARY</span>
+        <span class="inc-rcpt-bill">${esc(incenShortDate(rec.date))} · ${esc(fl ? fl.toUpperCase() : '—')} · Room ${esc(String(rec.room))}${Number(rec.pax) > 0 ? ' · ' + esc(String(rec.pax)) + ' pax' : ''}</span>
+      </div>`;
+  if (!m.all.length) {
+    h += `<div class="inc-rcpt-empty">No item notes on this room record.</div></div>`;
+    return h;
+  }
+  const sec = (title, rows) => {
+    if (!rows.length) return '';
+    let sum = 0, unpriced = 0;
+    rows.forEach(r => { if (r.price != null) sum += r.qty * r.price; else unpriced++; });
+    const sub = unpriced === rows.length ? '—' : (unpriced ? '₹' + inr(sum) + ' +' : '₹' + inr(sum));
+    let s = `<div class="inc-rsec"><div class="inc-rsec-head"><span class="inc-rsec-name">${esc(title)}</span><span class="inc-rsec-sub">${sub}</span></div>`;
+    rows.forEach(r => {
+      const priced = r.price != null;
+      s += `<div class="inc-rrow"><span class="inc-rname">${esc(r.label)}</span><span class="inc-rqty"><b>${esc(String(r.qty))}</b>${priced ? ' × ₹' + inr(r.price) : ''}</span><span class="inc-ramt">${priced ? '₹' + inr(r.qty * r.price) : '—'}</span></div>`;
+    });
+    s += '</div>';
+    return s;
+  };
+  h += sec('JUICE / COKE', m.jc);
+  if (m.jcEx.length) {
+    h += `<div class="inc-rex" style="padding:0 0 5px">${m.jcEx.map(r => `<b>${esc(r.label)}</b> ${esc(String(r.qty))}${r.price != null ? ' × ₹' + inr(r.price) + ' = ₹' + inr(r.qty * r.price) : ''}`).join(' · ')} · not for incentive</div>`;
+  }
+  h += sec('BEER', m.beer);
+  h += sec('FOOD', m.food);
+  if (m.other.length) {
+    h += `<div class="inc-rfoot"><b>Not for incentive</b> · ${m.other.map(r => `${esc(r.label)} ${esc(String(r.qty))}${r.price != null ? ' × ₹' + inr(r.price) : ''}`).join(' · ')}</div>`;
+  }
+  h += '</div>';
+  return h;
+}
+function incenStaffRowHtml(r) {
+  const av = esc(String(r.name || '?').slice(0, 1).toUpperCase());
+  const tagCls = r.tag === 'Sel1' ? ' s1' : '';
+  const box = (label, k) => {
+    const v = r[k] == null ? '' : String(r[k]);
+    const auto = k === 'sel1' && r.tag === 'Sel1' && v === '200';
+    return `<div class="inc-box${auto ? ' auto' : ''}"><span class="bl">${label}</span><input class="inc-inp" data-st="${esc(r.name)}" data-k="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" value="${esc(v)}" placeholder="–" aria-label="${esc(r.name + ' ' + label)}"></div>`;
+  };
+  return `<div class="inc-card inc-st" data-st="${esc(r.name)}">
+      <div class="inc-st-top">
+        <div class="inc-av">${av}</div>
+        <div class="inc-nm">${esc(r.name)}</div>
+        <span class="inc-tag${tagCls}">${esc(r.tag)}</span>
+        <button class="inc-st-btn calc" data-act="calc" data-st="${esc(r.name)}" type="button">Calc</button>
+        <button class="inc-st-btn del" data-act="del" data-st="${esc(r.name)}" type="button" aria-label="Remove ${esc(r.name)}">×</button>
+      </div>
+      <div class="inc-st-inputs">${box('Coke', 'coke')}${box('Beer', 'beer')}${box('Food', 'food')}${box('Sel1', 'sel1')}</div>
+    </div>`;
+}
+function incenPickListHtml() {
+  const q = incenPickQuery.trim().toUpperCase();
+  const rows = incenDraft ? incenDraft.rows : [];
+  const have = new Set(rows.map(r => r.name));
+  const names = [];
+  (incenStaffList || []).forEach(n => { if (n && n !== 'WALKIN' && n !== 'COMMISSION' && !have.has(n) && names.indexOf(n) < 0) names.push(n); });
+  const list = names.filter(n => !q || n.toUpperCase().indexOf(q) >= 0).sort();
+  let h = list.slice(0, 60).map(n => `<button type="button" data-add="${esc(n)}">${esc(n)}</button>`).join('');
+  if (q && list.every(n => n.toUpperCase() !== q) && !have.has(q)) {
+    h += `<button type="button" class="new" data-add="${esc(q)}">+ Add "${esc(q)}"</button>`;
+  }
+  if (!h) h = `<span class="inc-pick-hint">No matching staff name.</span>`;
+  return h;
+}
+function incenPickHtml() {
+  return `<div class="inc-pick">
+      <input id="inc-pick-q" type="text" placeholder="Search or type a name" autocomplete="off" value="${esc(incenPickQuery)}">
+      <div class="inc-pick-list" id="inc-pick-list">${incenPickListHtml()}</div>
+      <div class="inc-pick-hint">Staff list from A+ Management · type a name to add anyone else</div>
+    </div>`;
+}
+function incenEnteredTotal(d) {
+  if (!d) return 0;
+  let t = 0;
+  d.rows.forEach(r => { t += incenToNum(r.coke) + incenToNum(r.beer) + incenToNum(r.food) + incenToNum(r.sel1); });
+  return t;
+}
+function buildIncenDraft(key, rec) {
+  const split = incenSplitFor(rec.date, key);
+  const saved = (split && split.staff) || {};
+  const rows = [];
+  const seen = {};
+  const addRow = (name, tag) => {
+    if (!name || seen[name]) return;
+    seen[name] = true;
+    const sv = saved[name] || null;
+    const r = { name, tag, coke: '', beer: '', food: '', sel1: '' };
+    if (sv) {
+      r.coke = sv.coke ? String(sv.coke) : '';
+      r.beer = sv.beer ? String(sv.beer) : '';
+      r.food = sv.food ? String(sv.food) : '';
+      r.sel1 = sv.sel1 ? String(sv.sel1) : '';
+    } else if (tag === 'Sel1') {
+      r.sel1 = '200';
+    }
+    rows.push(r);
+  };
+  (rec.staff || []).filter(Boolean).forEach(n => addRow(n, 'Sel1'));
+  (rec.staff2 || []).filter(Boolean).forEach(n => addRow(n, 'Sel2'));
+  Object.keys(saved).forEach(n => addRow(n, 'Added'));
+  return { key, rec, rows, markDone: split ? split.status === 'done' : true, hasSplit: !!split };
+}
+function renderIncenEntry() {
+  const host = $('inc-entry');
+  if (!host) return;
+  const d = incenDraft;
+  if (!d) { host.innerHTML = ''; return; }
+  const rec = d.rec;
+  const bookers = (rec.bookers || []).filter(Boolean);
+  const bk = incenBookingShares(rec, incenManagerList);
+  const bkTotal = Object.values(bk).reduce((a, b) => a + b, 0);
+  const bkNames = Object.keys(bk).filter(n => bk[n] > 0);
+  let bookingLine = 'No booking incentive';
+  if (/\bdue\b/i.test(String(rec.note || ''))) bookingLine = 'DUE · no booking incentive yet';
+  else if (bookers.indexOf('WALKIN') >= 0) bookingLine = 'Walk-in · no booking incentive';
+  else if (bkTotal > 0) bookingLine = 'Booking ₹' + inr(bkTotal) + ' auto → ' + bkNames.join(' / ');
+  let h = `<div class="inc-entry-head">
+      <button class="inc-back" id="inc-back" type="button" aria-label="Back">←</button>
+      <div class="inc-entry-title">
+        <div class="t1">${esc(String(rec.room))} · ${esc(bookers.length ? bookers.join(' / ') : '—')}</div>
+        <div class="t2">${esc(bookingLine)}</div>
+      </div>
+      <span class="inc-pill neutral">${esc(incenPaySummary(rec))}</span>
+    </div>`;
+  h += incenReceiptHtml(rec);
+  h += `<div class="inc-split-label"><span class="inc-eyebrow">STAFF SPLIT</span><span class="inc-split-hint">Tap a box → phone number pad</span></div>`;
+  h += `<div class="inc-st-list">`;
+  if (!d.rows.length) {
+    h += `<div class="inc-card inc-empty" style="padding:18px 12px">No Sel1 / Sel2 staff on this room. Tap + Add other staff.</div>`;
+  }
+  d.rows.forEach(r => { h += incenStaffRowHtml(r); });
+  h += `<button class="inc-add-btn" id="inc-add" type="button">${incenPickOpen ? '− Close staff list' : '+ Add other staff'}</button>`;
+  if (incenPickOpen) h += incenPickHtml();
+  h += `</div>`;
+  h += `<div class="inc-card inc-entered"><span>ENTERED TOTAL</span><b id="inc-total">₹${esc(inr(incenEnteredTotal(d)))}</b></div>`;
+  h += `<div class="inc-foot">
+      <div class="inc-rule-hint">Sel1 = ₹200 auto · Sel2 = ₹0 · Tap Calc for tough math</div>
+      <button class="inc-done-toggle" id="inc-done" type="button" aria-pressed="${d.markDone ? 'true' : 'false'}"><span>Mark as Done ✓</span><span class="box2">✓</span></button>
+      <button class="inc-save" id="inc-save" type="button"${incenSaving ? ' disabled' : ''}>${incenSaving ? 'Saving…' : 'Save Room'}</button>
+      <div class="inc-save-hint">Saves to each staff's daily ledger</div>
+    </div>`;
+  host.innerHTML = h;
+}
+const INCEN_CATS = [
+  { id: 'coke', label: 'Coke' },
+  { id: 'beer', label: 'Beer' },
+  { id: 'food', label: 'Food' },
+  { id: 'sel1', label: 'Sel1' }
+];
+function incenCatLabel(id) {
+  for (let i = 0; i < INCEN_CATS.length; i++) if (INCEN_CATS[i].id === id) return INCEN_CATS[i].label;
+  return '';
+}
+function incenCalcValue() {
+  if (!incenCalc) return null;
+  if (incenCalc.result != null && !incenCalc.error) return incenCalc.result;
+  const v = evalArith(incenCalc.expr);
+  return v == null ? null : v;
+}
+function renderIncenCalc() {
+  const host = $('inc-calc');
+  if (!host) return;
+  if (!incenCalc || !incenDraft) { host.style.display = 'none'; host.innerHTML = ''; document.body.classList.remove('inc-calc-open'); return; }
+  const c = incenCalc;
+  const d = incenDraft;
+  if (!d.rows.length) { closeIncenCalcState(); return; }
+  if (!d.rows.some(r => r.name === c.staff)) c.staff = d.rows[0].name;
+  const catLabel = incenCatLabel(c.cat);
+  const val = incenCalcValue();
+  const hasResult = c.result != null;
+  let resInner;
+  if (c.error) resInner = `<div class="res err">${c.error === 'div0' ? 'Cannot divide by zero' : 'Check the expression'}</div>`;
+  else if (hasResult) resInner = `<div class="res">₹${esc(inr2(c.result))}</div>`;
+  else if (val != null) resInner = `<div class="res">₹${esc(inr2(val))}</div>`;
+  else resInner = `<div class="res">${c.expr ? '—' : '₹0'}</div>`;
+  const cats = INCEN_CATS.map(x => `<button type="button" data-ccat="${x.id}" class="${c.cat === x.id ? 'on' : ''}">${esc(x.label)}</button>`).join('');
+  const pills = d.rows.map(r => `<button type="button" data-cst="${esc(r.name)}" class="${r.name === c.staff ? 'on' : ''}">${esc(r.name)}</button>`).join('');
+  const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', 'C', '+', '='].map(k => {
+    let cls = 'inc-key';
+    if (k === '=') cls += ' eq'; else if (k === 'C') cls += ' clr'; else if ('+−×÷'.indexOf(k) >= 0) cls += ' op';
+    return `<button type="button" class="${cls}" data-key="${k}">${k}</button>`;
+  }).join('');
+  host.innerHTML = `<div class="inc-calc-sheet">
+      <div class="inc-calc-handle"></div>
+      <div class="inc-calc-top">
+        <span class="inc-eyebrow">CALCULATOR · ${esc(catLabel.toUpperCase())}</span>
+        <div class="inc-calc-pills">${pills}</div>
+      </div>
+      <div class="inc-calc-cats">${cats}</div>
+      <div class="inc-disp">
+        <div class="guide">Enter amount or calculate</div>
+        <div class="expr">${esc((c.expr || '') + (hasResult && !c.error ? ' =' : '') || ' ')}</div>
+        ${resInner}
+      </div>
+      <div class="inc-keys">${keys}</div>
+      <button class="inc-apply" id="inc-apply" type="button"${val == null ? ' disabled' : ''}>Apply to ${esc(c.staff)} · ${esc(catLabel)}</button>
+      <div class="inc-calc-note">Fills ${esc(c.staff)}'s ${esc(catLabel)} box · closes the calculator</div>
+    </div>`;
+  host.style.display = 'flex';
+  document.body.classList.add('inc-calc-open');
+}
+function pressIncenCalc(key) {
+  if (!incenCalc) return;
+  const c = incenCalc;
+  if (key === 'C') { c.expr = ''; c.result = null; c.error = ''; renderIncenCalc(); return; }
+  if (key === '=') {
+    const v = evalArith(c.expr);
+    if (v == null) { c.error = /[÷\/]0+(\.0*)?($|[+−×÷\/])/.test(c.expr) ? 'div0' : 'bad'; c.result = null; }
+    else { c.error = ''; c.result = Math.round(v * 100) / 100; }
+    renderIncenCalc();
+    return;
+  }
+  if (/^[0-9]$/.test(key) || key === '.') {
+    if (c.result != null) { c.expr = ''; c.result = null; }
+    c.error = '';
+    if (key === '.') {
+      const tail = c.expr.split(/[+−×÷]/).pop();
+      if (tail.indexOf('.') >= 0) { renderIncenCalc(); return; }
+      c.expr += tail ? '.' : '0.';
+    } else {
+      c.expr += key;
+    }
+    renderIncenCalc();
+    return;
+  }
+  if ('+−×÷'.indexOf(key) >= 0) {
+    let base = c.expr;
+    if (c.result != null) { base = String(c.result); c.result = null; }
+    c.error = '';
+    if (!base) {
+      if (key === '−') { c.expr = '−'; renderIncenCalc(); }
+      return;
+    }
+    if ('+−×÷'.indexOf(base.slice(-1)) >= 0) base = base.slice(0, -1);
+    c.expr = base + key;
+    renderIncenCalc();
+  }
+}
+function openIncenCalc(staffName, cat) {
+  if (!canAccessIncen() || !incenDraft) return;
+  incenCalc = { staff: staffName, cat: cat || 'coke', expr: '', result: null, error: '' };
+  try { window.scrollTo(0, 0); } catch (e) {}
+  renderIncenCalc();
+  const host = $('inc-calc');
+  if (host) host.style.display = 'flex';
+  const s = navState();
+  if (s && s.layer === 'incenRoom') pushNav('incenCalc', { view: 'incen' });
+}
+function closeIncenCalcState() {
+  incenCalc = null;
+  document.body.classList.remove('inc-calc-open');
+  const host = $('inc-calc');
+  if (host) { host.style.display = 'none'; host.innerHTML = ''; }
+}
+function closeIncenCalc() {
+  if (!incenCalc) return;
+  closeIncenCalcState();
+  if (currentView === 'incen') renderIncen();
+  const s = navState();
+  if (s && s.layer === 'incenCalc') { try { history.back(); } catch (e) {} }
+}
+function applyIncenCalc() {
+  if (!incenCalc || !incenDraft) return;
+  const v = incenCalcValue();
+  if (v == null) return;
+  const nm = incenCalc.staff;
+  const cat = incenCalc.cat;
+  const row = incenDraft.rows.filter(r => r.name === nm)[0];
+  if (!row) return;
+  row[cat] = String(Math.round(v));
+  const label = incenCatLabel(cat);
+  closeIncenCalcState();
+  $('inc-calc').style.display = 'none';
+  if (navState() && navState().layer === 'incenCalc') { try { history.back(); } catch (e) {} }
+  renderIncenEntry();
+  showToast('Applied to ' + nm + ' · ' + label);
+}
+function addIncenStaff(rawName) {
+  if (!canAccessIncen() || !incenDraft) return;
+  const name = String(rawName || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  if (!name) return;
+  if (incenDraft.rows.some(r => r.name === name)) { showToast(name + ' is already in the split'); return; }
+  incenDraft.rows.push({ name, tag: 'Added', coke: '', beer: '', food: '', sel1: '' });
+  incenPickOpen = false;
+  incenPickQuery = '';
+  renderIncenEntry();
+}
+function openIncenRoom(key) {
+  if (!canAccessIncen()) return;
+  const rec = incenRecords && incenRecords[key];
+  if (!rec) return;
+  incenRoomKey = key;
+  incenDraft = buildIncenDraft(key, rec);
+  incenPickOpen = false;
+  incenPickQuery = '';
+  closeIncenCalcState();
+  renderIncen();
+  const s = navState();
+  if (s && s.layer === 'incenRoom') replaceNav('incenRoom', { view: 'incen', key });
+  else pushNav('incenRoom', { view: 'incen', key });
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function closeIncenRoomState() {
+  incenRoomKey = null;
+  incenDraft = null;
+  incenPickOpen = false;
+  incenPickQuery = '';
+  closeIncenCalcState();
+}
+function closeIncenRoom() {
+  if (!canAccessIncen()) return;
+  if (incenCalc) { closeIncenCalc(); return; }
+  closeIncenRoomState();
+  renderIncen();
+  const s = navState();
+  if (s && s.layer === 'incenRoom') { try { history.back(); } catch (e) {} }
+}
+function dropIncenHistory() {
+  const s = navState();
+  if (!s) return;
+  if (s.layer === 'incenCalc') { try { history.go(-2); } catch (e) {} }
+  else if (s.layer === 'incenRoom') { try { history.go(-1); } catch (e) {} }
+}
+async function saveIncenRoom() {
+  if (!canAccessIncen() || !incenDraft || !incenRoomKey || incenSaving) return;
+  const rec = incenDraft.rec;
+  const staffOut = {};
+  incenDraft.rows.forEach(r => {
+    staffOut[r.name] = { coke: incenToNum(r.coke), beer: incenToNum(r.beer), food: incenToNum(r.food), sel1: incenToNum(r.sel1) };
+  });
+  const status = incenDraft.markDone ? 'done' : 'progress';
+  const payload = {
+    status,
+    updatedAt: Date.now(),
+    updatedBy: me.id,
+    updatedByName: me.name,
+    room: String(rec.room),
+    floor: incenFloorOf(rec.room),
+    staff: staffOut
+  };
+  incenSaving = true;
+  const btn = $('inc-save');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  try {
+    await set(ref(db, `${ROOT}/incentiveSplits/${rec.date}/${incenRoomKey}`), payload);
+    incenDraft.hasSplit = true;
+    showToast(status === 'done' ? 'Saved · Done ✓' : 'Saved · In progress');
+  } catch (e) {
+    console.error(e);
+    showToast('Save failed — try again');
+  }
+  incenSaving = false;
+  if (currentView === 'incen') renderIncen();
+}
+function incenStaffOptions() {
+  const set = new Set();
+  (incenStaffList || []).forEach(n => { if (n && n !== 'WALKIN' && n !== 'COMMISSION') set.add(n); });
+  (incenRecords ? Object.values(incenRecords) : []).forEach(rec => {
+    if (!rec || typeof rec !== 'object') return;
+    (rec.bookers || []).forEach(n => { if (n && n !== 'WALKIN') set.add(n); });
+    (rec.staff || []).forEach(n => { if (n) set.add(n); });
+    (rec.staff2 || []).forEach(n => { if (n) set.add(n); });
+  });
+  Object.keys(incenSplits || {}).forEach(dt => {
+    const day = incenSplits[dt] || {};
+    Object.keys(day).forEach(k => { const sp = day[k]; if (sp && sp.staff) Object.keys(sp.staff).forEach(n => set.add(n)); });
+  });
+  return [...set].sort();
+}
+function incenMonthOptions() {
+  const set = new Set();
+  const cur = String(currentDate || bizDateStr()).slice(0, 7);
+  set.add(cur);
+  Object.keys(incenSplits || {}).forEach(d => { if (/^\d{4}-\d{2}/.test(d)) set.add(d.slice(0, 7)); });
+  if (incenRecords) Object.values(incenRecords).forEach(rec => {
+    if (rec && /^\d{4}-\d{2}/.test(String(rec.date || ''))) set.add(String(rec.date).slice(0, 7));
+  });
+  return [...set].sort().reverse();
+}
+function incenLedgerRows(staff, month) {
+  const map = new Map();
+  const getRow = (date, key, room) => {
+    const k = date + '|' + key;
+    if (!map.has(k)) map.set(k, { date, key, room: String(room == null ? '' : room), booking: 0, coke: 0, beer: 0, food: 0, sel1: 0 });
+    return map.get(k);
+  };
+  const recs = incenRecords || {};
+  Object.keys(recs).forEach(key => {
+    const rec = recs[key];
+    if (!rec || typeof rec !== 'object' || String(rec.date || '').slice(0, 7) !== month) return;
+    const bk = incenBookingShares(rec, incenManagerList)[staff] || 0;
+    if (bk > 0) getRow(rec.date, key, rec.room).booking += bk;
+  });
+  Object.keys(incenSplits || {}).forEach(date => {
+    if (String(date).slice(0, 7) !== month) return;
+    const day = incenSplits[date] || {};
+    Object.keys(day).forEach(key => {
+      const sp = day[key];
+      const sv = sp && sp.staff ? sp.staff[staff] : null;
+      if (!sv) return;
+      const coke = Number(sv.coke) || 0, beer = Number(sv.beer) || 0, food = Number(sv.food) || 0, sel1 = Number(sv.sel1) || 0;
+      if (!coke && !beer && !food && !sel1 && !map.has(date + '|' + key)) return;
+      const r = getRow(date, key, sp.room != null ? sp.room : ((recs[key] && recs[key].room) != null ? recs[key].room : ''));
+      r.coke += coke; r.beer += beer; r.food += food; r.sel1 += sel1;
+    });
+  });
+  const rows = [...map.values()].map(r => {
+    const booking = Math.round(r.booking * 100) / 100;
+    const total = Math.round((booking + r.coke + r.beer + r.food + r.sel1) * 100) / 100;
+    return Object.assign({}, r, { booking, total });
+  });
+  rows.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    const d = (Number(a.room) || 0) - (Number(b.room) || 0);
+    return d || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  });
+  return rows;
+}
+function incenLedgerTotals(rows) {
+  const t = { booking: 0, coke: 0, beer: 0, food: 0, sel1: 0, total: 0 };
+  rows.forEach(r => { t.booking += r.booking; t.coke += r.coke; t.beer += r.beer; t.food += r.food; t.sel1 += r.sel1; t.total += r.total; });
+  ['booking', 'coke', 'beer', 'food', 'sel1', 'total'].forEach(k => { t[k] = Math.round(t[k] * 100) / 100; });
+  return t;
+}
+function renderIncenLedger() {
+  const host = $('inc-ledger');
+  if (!host) return;
+  if (!canAccessIncen()) { host.innerHTML = ''; return; }
+  if (!incenRecords) { host.innerHTML = `<div class="inc-empty">Loading ledger…</div>`; ensureIncenRecords(false); return; }
+  const options = incenStaffOptions();
+  if (!incenLedgerMonth) incenLedgerMonth = String(currentDate || bizDateStr()).slice(0, 7);
+  if (!incenLedgerStaff || options.indexOf(incenLedgerStaff) < 0) {
+    let pick = options[0] || '';
+    for (let i = 0; i < options.length; i++) {
+      if (incenLedgerRows(options[i], incenLedgerMonth).length) { pick = options[i]; break; }
+    }
+    incenLedgerStaff = pick;
+  }
+  const staff = incenLedgerStaff;
+  const month = incenLedgerMonth;
+  const months = incenMonthOptions();
+  if (months.indexOf(month) < 0) months.unshift(month);
+  const rows = incenLedgerRows(staff, month);
+  const tot = incenLedgerTotals(rows);
+  let h = '';
+  h += `<div class="inc-staff-head">
+      <div class="inc-avatar">${esc(staff ? staff.slice(0, 1).toUpperCase() : '?')}</div>
+      <div style="min-width:0">
+        <div class="inc-staff-name">${esc(staff || 'Select staff')}</div>
+        <div class="inc-staff-sub">Incentive ledger · ${esc(incenMonthLabel(month))}</div>
+      </div>
+    </div>`;
+  h += `<div class="inc-ledger-controls">
+      <select id="inc-staff-sel" aria-label="Staff">${options.map(n => `<option value="${esc(n)}"${n === staff ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <select id="inc-month-sel" aria-label="Month">${months.map(m => `<option value="${esc(m)}"${m === month ? ' selected' : ''}>${esc(incenMonthLabel(m))}</option>`).join('')}</select>
+    </div>`;
+  h += `<div class="inc-card inc-total">
+      <div class="inc-eyebrow">${esc(incenMonthLabel(month).toUpperCase())} TOTAL · ${rows.length} ${rows.length === 1 ? 'ENTRY' : 'ENTRIES'}</div>
+      <div class="inc-total-big">₹${esc(inr2(tot.total))}</div>
+      <div class="inc-chips5">
+        <div class="inc-c5"><span>Booking</span><b>₹${esc(inr2(tot.booking))}</b></div>
+        <div class="inc-c5"><span>Coke</span><b>₹${esc(inr2(tot.coke))}</b></div>
+        <div class="inc-c5"><span>Beer</span><b>₹${esc(inr2(tot.beer))}</b></div>
+        <div class="inc-c5"><span>Food</span><b>₹${esc(inr2(tot.food))}</b></div>
+        <div class="inc-c5"><span>Sel1</span><b>₹${esc(inr2(tot.sel1))}</b></div>
+      </div>
+    </div>`;
+  const cell = (v, cls) => `<td class="${cls}${v > 0 ? '' : ' c0'}">${v > 0 ? esc(inr2(v)) : '–'}</td>`;
+  const body = rows.length
+    ? rows.map(r => `<tr><td class="d">${esc(String(r.date).slice(5).replace('-', '/'))}</td><td>${esc(String(r.room))}</td>${cell(r.booking, '')}${cell(r.coke, '')}${cell(r.beer, '')}${cell(r.food, '')}${cell(r.sel1, 'ok-c')}<td class="day${r.total > 0 ? '' : ' c0'}">${r.total > 0 ? esc(inr2(r.total)) : '–'}</td></tr>`).join('')
+    : `<tr><td colspan="8" style="text-align:center;color:var(--quiet);padding:18px 0">No entries for ${esc(staff || 'this staff')} in ${esc(incenMonthLabel(month))}.</td></tr>`;
+  h += `<div class="inc-card inc-ledger-card"><div class="inc-table-wrap"><table>
+      <colgroup><col style="width:13%"><col style="width:10%"><col style="width:14%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col style="width:19%"></colgroup>
+      <thead><tr><th>Date</th><th>Room</th><th>Booking</th><th>Coke</th><th>Beer</th><th>Food</th><th>Sel1</th><th>Total</th></tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td colspan="2">Total</td><td>${esc(inr2(tot.booking))}</td><td>${esc(inr2(tot.coke))}</td><td>${esc(inr2(tot.beer))}</td><td>${esc(inr2(tot.food))}</td><td class="ok-c">${esc(inr2(tot.sel1))}</td><td class="day">${esc(inr2(tot.total))}</td></tr></tfoot>
+    </table></div>
+    <div class="inc-ledger-note">Booking = auto booking incentive (rooms booked by this staff) · Total = row total</div>
+    </div>`;
+  h += `<div class="inc-export-row"><button class="inc-copy-btn" id="inc-copy" type="button">Copy Summary</button></div>`;
+  host.innerHTML = h;
+}
+function incenSummaryText() {
+  const staff = incenLedgerStaff;
+  const month = incenLedgerMonth;
+  const rows = incenLedgerRows(staff, month);
+  const tot = incenLedgerTotals(rows);
+  const lines = [];
+  lines.push('*A+ INCENTIVE SUMMARY · ' + incenMonthLabel(month) + ' · ' + staff + '*');
+  lines.push('Booking  ₹' + inr2(tot.booking));
+  lines.push('Coke  ₹' + inr2(tot.coke));
+  lines.push('Beer  ₹' + inr2(tot.beer));
+  lines.push('Food  ₹' + inr2(tot.food));
+  lines.push('Sel1  ₹' + inr2(tot.sel1));
+  lines.push('*TOTAL  ₹' + inr2(tot.total) + '*');
+  lines.push('');
+  lines.push('Details (' + rows.length + '):');
+  rows.forEach(r => {
+    const parts = [];
+    if (r.booking > 0) parts.push('Booking ' + inr2(r.booking));
+    if (r.coke > 0) parts.push('Coke ' + inr2(r.coke));
+    if (r.beer > 0) parts.push('Beer ' + inr2(r.beer));
+    if (r.food > 0) parts.push('Food ' + inr2(r.food));
+    if (r.sel1 > 0) parts.push('Sel1 ' + inr2(r.sel1));
+    lines.push(String(r.date).slice(5).replace('-', '/') + ' · Room ' + r.room + ': ' + (parts.join(' + ') || '–') + ' = ' + inr2(r.total));
+  });
+  return lines.join('\n');
+}
+async function copyIncenSummary() {
+  const text = incenSummaryText();
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (_) { ok = false; }
+  }
+  showToast(ok ? 'Summary copied — paste in WhatsApp' : 'Copy failed');
+}
+function renderIncen() {
+  if (!canAccessIncen()) {
+    const host = $('view-incen');
+    if (host) host.style.display = 'none';
+    return;
+  }
+  const isRooms = incenView !== 'ledger';
+  $('inc-sub-rooms').classList.toggle('active', isRooms);
+  $('inc-sub-ledger').classList.toggle('active', !isRooms);
+  $('inc-rooms').style.display = isRooms && !incenRoomKey ? '' : 'none';
+  $('inc-entry').style.display = isRooms && incenRoomKey ? '' : 'none';
+  $('inc-ledger').style.display = !isRooms ? '' : 'none';
+  if (!isRooms) { renderIncenLedger(); return; }
+  if (incenRoomKey && incenDraft) {
+    renderIncenEntry();
+  } else {
+    incenRoomKey = null;
+    incenDraft = null;
+    renderIncenRooms();
+  }
+}
+function setIncenSub(v) {
+  if (!canAccessIncen()) return;
+  if (v !== 'rooms' && v !== 'ledger') return;
+  if (v === incenView && !incenRoomKey) return;
+  if (incenRoomKey || incenCalc) { closeIncenRoomState(); dropIncenHistory(); }
+  incenView = v;
+  if (v === 'ledger') ensureIncenData(false);
+  renderIncen();
+}
+
 /* ---------- android back button (history stack: one entry per open layer) ---------- */
 // Every layer pushes its own history entry inside the tap that opens it, so the
 // push is user-gesture-backed. Chrome's history manipulation intervention
@@ -4517,8 +5707,19 @@ function dismissViewer() {
 }
 function selectTab(view) {
   clearExitArm();
+  if (view === 'incen' && !canAccessIncen()) view = 'staff';
   const same = view === currentView;
   const s = navState();
+  if (currentView === 'incen' && view !== 'incen' && s && (s.layer === 'incenRoom' || s.layer === 'incenCalc')) {
+    // Leaving the Incen tab from an open room / calculator: pop back to the tab
+    // entry (or the root entry when going to Upload) and switch views once the pop lands.
+    const back = (s.layer === 'incenCalc' ? 2 : 1) + (view === 'staff' ? 1 : 0);
+    closeIncenRoomState();
+    pendingLeaveIncen = view;
+    try { history.go(-back); } catch (e) { pendingLeaveIncen = null; currentView = view; render(); }
+    return;
+  }
+  if (currentView === 'incen' && view !== 'incen') closeIncenRoomState();
   if (view === 'staff') {
     currentView = 'staff';
     if (readTimer) { clearTimeout(readTimer); readTimer = null; }
@@ -4528,6 +5729,7 @@ function selectTab(view) {
   }
   currentView = view;
   if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+  if (view === 'incen') ensureIncenData(false);
   render();
   if (view === 'chat') markChatRead(true);
   if (same) return;
@@ -4552,22 +5754,48 @@ function resetHistoryOnLogout() {
 }
 function onBackButton(e) {
   const s = (e && e.state && e.state.aplusNav === NAV_TAG) ? e.state : null;
-  const target = s ? s.layer : 'base';   // base | root | tab | modal | viewer
+  const target = s ? s.layer : 'base';   // base | root | tab | modal | viewer | incenRoom | incenCalc
   if (!me) return;                       // login screen: leave history alone
   clearExitArm();
+  // The tab switch that was waiting for the Incen layers to pop lands here.
+  if (pendingLeaveIncen) {
+    const v = pendingLeaveIncen;
+    pendingLeaveIncen = null;
+    currentView = v;
+    if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+    render();
+    if (v === 'chat') markChatRead(true);
+    if (s && s.layer === 'tab') replaceNav('tab', { view: v });
+    return;
+  }
   // 1. Photo / PDF viewer
   if (target !== 'viewer' && viewerState) closeViewer();
   // 2. Plain modal (Notifications, Account, Settings, Missing summary) and
   //    slot upload / memo sheet — one shared modal layer.
   if (target !== 'viewer' && target !== 'modal' && $('modal-backdrop').classList.contains('open')) closeModal();
-  // 3. Owner / Chat tab back to the main report screen
+  // 2b. Incen room / calculator layers (Owner / Manager only)
+  const incenLayer = target === 'incenRoom' || target === 'incenCalc';
+  if (!incenLayer || !canAccessIncen()) {
+    if (incenCalc || incenRoomKey) {
+      closeIncenRoomState();
+      if (currentView === 'incen') renderIncen();
+    }
+  } else if (target === 'incenRoom' && incenCalc) {
+    closeIncenCalcState();
+    if (currentView === 'incen') renderIncen();
+  }
+  if (incenLayer && canAccessIncen() && currentView !== 'incen') {
+    currentView = 'incen';
+    render();
+  }
+  // 3. Owner / Chat / Stock / Incen tab back to the main report screen
   if (target === 'base' || target === 'root') {
     if (currentView !== 'staff') {
       currentView = 'staff';
       if (readTimer) { clearTimeout(readTimer); readTimer = null; }
       render();
     }
-  } else if (target === 'tab' && s && s.view && currentView !== s.view) {
+  } else if (target === 'tab' && s && s.view && currentView !== s.view && !(s.view === 'incen' && !canAccessIncen())) {
     currentView = s.view;
     if (readTimer) { clearTimeout(readTimer); readTimer = null; }
     render();
@@ -4587,6 +5815,100 @@ $('tab-staff').addEventListener('click', () => selectTab('staff'));
 $('tab-owner').addEventListener('click', () => selectTab('owner'));
 $('tab-chat').addEventListener('click', () => selectTab('chat'));
 $('tab-stock').addEventListener('click', () => selectTab('stock'));
+$('tab-incen').addEventListener('click', () => selectTab('incen'));
+$('inc-sub-rooms').addEventListener('click', () => setIncenSub('rooms'));
+$('inc-sub-ledger').addEventListener('click', () => setIncenSub('ledger'));
+$('inc-rooms').addEventListener('click', e => {
+  if (!canAccessIncen()) return;
+  const t = e.target;
+  if (!t || !t.closest) return;
+  const fl = t.closest('[data-fl]');
+  if (fl) { incenFloor = fl.getAttribute('data-fl'); renderIncenRooms(); return; }
+  const room = t.closest('.inc-room');
+  if (room) openIncenRoom(room.getAttribute('data-key'));
+});
+$('inc-entry').addEventListener('click', e => {
+  if (!canAccessIncen() || !incenDraft) return;
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('#inc-back')) { closeIncenRoom(); return; }
+  const calcBtn = t.closest('[data-act="calc"]');
+  if (calcBtn) { openIncenCalc(calcBtn.getAttribute('data-st'), 'coke'); return; }
+  const delBtn = t.closest('[data-act="del"]');
+  if (delBtn) {
+    const nm = delBtn.getAttribute('data-st');
+    incenDraft.rows = incenDraft.rows.filter(r => r.name !== nm);
+    renderIncenEntry();
+    return;
+  }
+  if (t.closest('#inc-add')) {
+    incenPickOpen = !incenPickOpen;
+    incenPickQuery = '';
+    renderIncenEntry();
+    if (incenPickOpen) { const q = $('inc-pick-q'); if (q) q.focus(); }
+    return;
+  }
+  const addBtn = t.closest('[data-add]');
+  if (addBtn) { addIncenStaff(addBtn.getAttribute('data-add')); return; }
+  if (t.closest('#inc-done')) {
+    incenDraft.markDone = !incenDraft.markDone;
+    const b = $('inc-done');
+    if (b) b.setAttribute('aria-pressed', incenDraft.markDone ? 'true' : 'false');
+    return;
+  }
+  if (t.closest('#inc-save')) { saveIncenRoom(); return; }
+});
+$('inc-entry').addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !incenDraft) return;
+  if (t.id === 'inc-pick-q') {
+    incenPickQuery = t.value || '';
+    const list = $('inc-pick-list');
+    if (list) list.innerHTML = incenPickListHtml();
+    return;
+  }
+  if (t.classList && t.classList.contains('inc-inp')) {
+    const nm = t.getAttribute('data-st'), k = t.getAttribute('data-k');
+    const clean = String(t.value || '').replace(/[^\d]/g, '').slice(0, 7);
+    if (t.value !== clean) t.value = clean;
+    const row = incenDraft.rows.filter(r => r.name === nm)[0];
+    if (!row) return;
+    row[k] = clean;
+    const box = t.closest('.inc-box');
+    if (box) box.classList.toggle('auto', k === 'sel1' && row.tag === 'Sel1' && clean === '200');
+    const tot = $('inc-total');
+    if (tot) tot.textContent = '₹' + inr(incenEnteredTotal(incenDraft));
+  }
+});
+$('inc-entry').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target && e.target.id === 'inc-pick-q') {
+    e.preventDefault();
+    const q = String(e.target.value || '').trim().toUpperCase();
+    if (q) addIncenStaff(q);
+  }
+});
+$('inc-ledger').addEventListener('change', e => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'inc-staff-sel') { incenLedgerStaff = t.value; renderIncenLedger(); }
+  else if (t.id === 'inc-month-sel') { incenLedgerMonth = t.value; renderIncenLedger(); }
+});
+$('inc-ledger').addEventListener('click', e => {
+  if (e.target && e.target.closest && e.target.closest('#inc-copy')) copyIncenSummary();
+});
+$('inc-calc').addEventListener('click', e => {
+  if (!incenCalc) return;
+  const t = e.target;
+  if (t && t.id === 'inc-calc') { closeIncenCalc(); return; }
+  if (!t || !t.closest) return;
+  const key = t.closest('[data-key]');
+  if (key) { pressIncenCalc(key.getAttribute('data-key')); return; }
+  const pill = t.closest('[data-cst]');
+  if (pill) { incenCalc.staff = pill.getAttribute('data-cst'); renderIncenCalc(); return; }
+  const cat = t.closest('[data-ccat]');
+  if (cat) { incenCalc.cat = cat.getAttribute('data-ccat'); renderIncenCalc(); return; }
+  if (t.closest('#inc-apply')) { applyIncenCalc(); return; }
+});
 $('stk-refresh').addEventListener('click', () => ensureStockFeed(true));
 $('stk-memo-add').addEventListener('click', () => openSlotModal(STOCK_MEMO_FLOOR, STOCK_MEMO_SLOT));
 $('stk-memo-list').addEventListener('click', e => {
@@ -4622,6 +5944,10 @@ function setDate(d) {
   currentDate = d;
   $('date-input').value = d;
   bindReports();
+  if (currentView === 'incen' && (incenRoomKey || incenCalc)) {
+    closeIncenRoomState();
+    dropIncenHistory();
+  }
   render();
 }
 

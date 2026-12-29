@@ -23,8 +23,9 @@ already approved for A-Sales are recognised automatically.
 - **Owner-only past sales slots**: for dates older than yesterday (business date), Sales Board (4), POS Sales Data (5) and Sales Receipts (6) are locked for Operators and every non-Owner (`isSlotLocked` → status shows `🔒 Owner only`, the slot sheet / viewer do not open). Owners see every date. Today and yesterday stay open to everyone; 1. Liquor In / Out, 2. Attendance, 3. Purchase / Cash Book, 7. Keep Whiskey List, 8. Incentive Note, 9. Maintenance and the Stock tab are never locked. This is an app-side UI guard only — Firebase Database rules and data are unchanged.
 - **Slot sheet**: full-width photo/PDF cards, per-photo memo via the card's Add memo / Edit button (multi-line, on the card itself or in the full-screen zoom viewer), Take Photo (rear camera), Upload File (multiple photos/PDFs), and a stacked item memo log (text only, newest on top)
 - **Owner tab**: 2F & 3F completion counts, per-item status, NEW Sales Board badge, copyable Missing summary, and a Settings sheet to rename users / change PINs / add users
+- **Incen tab (Owner / Manager only)**: personal incentive split per closed room. Access guard `canAccessIncen()` = `me.role === 'owner' || me.role === 'manager'`; **Operator** (and every other role) never sees the tab and cannot open it from any path. Three sub-screens: (1) **Daily Rooms** — closed rooms of the selected date from A+ Management `/records` (read-only) with floor filter, `X of Y done` progress and parsed item chips; (2) **Quick Entry** — `RECEIPT SUMMARY` (quantity × menu price from the POS price table, non-incentive items shown small), `STAFF SPLIT` rows (Sel1 auto ₹200, Sel2 ₹0, `+ Add other staff`, numeric-keypad boxes for Coke / Beer / Food / Sel1) and a bottom-sheet safe calculator (own parser, no `eval`); (3) **Staff Ledger** — per-staff monthly table `Date | Room | Booking | Coke | Beer | Food | Sel1 | Total` with auto Booking incentive (from `/records` bookers + `/config/managerList`, DUE/WALKIN rooms = ₹0) and **Copy Summary** for WhatsApp. No pool / assigned / left amounts are shown anywhere.
 - **Chat tab**: Operator ↔ Owner messages with `@All` / `@name` chips, tap-to-reply quotes, and an unread NEW badge
-- **Users**: 4-digit PIN login (remembered on the device). Every photo, memo, caption edit and message is stamped with the sender's name, role and time.
+- **Users**: 4-digit PIN login (remembered on the device). Every photo, memo, caption edit and message is stamped with the sender's name, role and time. Roles: `owner` (Owner), `manager` (Manager, Incen access) and `operator` (Operator, no Incen access). Accounts that used to be stored as `manager` while shown as Operator were moved to `operator` on 2026-12-30 so only the people an Owner picks as **Manager** in Settings can open Incen.
 
 ## Backend
 
@@ -51,6 +52,11 @@ and only writes inside its own isolated namespace:
   files/{fileId}        meta + base64 chunks (~300 KB each) — photos compressed client-side
   chat/{msgId}          text, fromId, fromName, toId, replyTo, at
   chatRead/{userId}     last read timestamp
+  incentiveSplits/{YYYY-MM-DD}/{recordKey}
+                        status (done|progress), updatedAt, updatedBy, updatedByName,
+                        room, floor, staff: { [STAFF]: { coke, beer, food, sel1 } }
+                        — the ONLY node the Incen tab writes. `/records`, `/config` and
+                        the A+ Management data are read-only for it.
 ```
 
 No existing collections or nodes of `A-Sales` or `liquor-inventory` are touched.
