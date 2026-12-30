@@ -1750,6 +1750,7 @@ select.note-input { appearance: auto; }
 .inc-nm { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inc-tag { font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 5px; background: var(--fill); color: var(--quiet); letter-spacing: 0.03em; flex: 0 0 auto; }
 .inc-tag.s1 { background: var(--inc-blue-bg); color: var(--inc-blue); }
+.inc-tag.bk { background: var(--warn-bg); color: var(--warn); }
 .inc-st-btn { appearance: none; border: 0; background: var(--fill); color: var(--text); font-size: 10.5px; font-weight: 700; height: 26px; padding: 0 8px; border-radius: 8px; cursor: pointer; flex: 0 0 auto; }
 .inc-st-btn.calc { margin-left: auto; }
 .inc-st-btn.del { color: var(--faint); background: transparent; font-size: 16px; padding: 0 4px; }
@@ -1834,6 +1835,30 @@ select.note-input { appearance: auto; }
 .inc-ledger-note { font-size: 10px; font-weight: 500; color: var(--faint); padding-top: 7px; line-height: 1.4; }
 .inc-export-row { display: flex; gap: 8px; margin-top: 4px; }
 .inc-copy-btn { flex: 1; appearance: none; border: 0; height: 46px; border-radius: 13px; background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.inc-all-controls { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+.inc-all-controls select { flex: 1 1 auto; min-width: 0; width: 100%; appearance: auto; border: 0; background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; padding: 10px 10px; border-radius: 12px; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.06); }
+.inc-sort { display: flex; background: var(--fill); border-radius: 10px; padding: 3px; flex: 0 0 auto; }
+.inc-sort button { appearance: none; border: 0; background: transparent; color: var(--quiet); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.inc-sort button.active { background: var(--card); color: var(--text); font-weight: 700; box-shadow: 0 1px 3px rgba(17, 18, 20, 0.08); }
+.inc-search { display: block; width: 100%; appearance: none; border: 0; background: var(--card); color: var(--text); font-size: 13.5px; font-weight: 600; padding: 11px 13px; border-radius: 12px; margin-bottom: 10px; outline: none; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.06); }
+.inc-search::placeholder { color: var(--faint); font-weight: 500; }
+.inc-search:focus { box-shadow: inset 0 0 0 1.5px var(--key); }
+.inc-all-sum-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-bottom: 10px; }
+.inc-all-sum-l { min-width: 0; }
+.inc-all-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; color: var(--faint); text-transform: uppercase; margin-top: 4px; }
+.inc-all-sum-r { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding-left: 12px; border-left: 1px solid var(--inc-line); }
+.inc-all-sum-r span { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; color: var(--faint); text-transform: uppercase; white-space: nowrap; }
+.inc-all-sum-r b { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+.inc-all-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.inc-sc { display: block; width: 100%; text-align: left; appearance: none; border: 0; background: var(--card); color: var(--text); border-radius: 16px; padding: 11px 14px 10px; cursor: pointer; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04); }
+.inc-sc:active { transform: scale(0.995); }
+.inc-sc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.inc-sc-name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.inc-sc-amt { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.inc-sc-amt.zero { color: var(--faint); }
+.inc-sc-sub { margin-top: 3px; font-size: 10px; font-weight: 600; color: var(--faint); line-height: 1.45; }
+.inc-all-empty { padding: 26px 14px; text-align: center; color: var(--quiet); font-size: 13px; line-height: 1.5; background: var(--card); border-radius: 16px; }
+.inc-all-back { appearance: none; border: 0; background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 700; height: 36px; padding: 0 13px; border-radius: 99px; cursor: pointer; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.06); margin-bottom: 10px; }
 @media (max-width: 380px) {
   .seg.seg-5 button { font-size: 11.5px; }
   .seg.seg-5 .new-pill { font-size: 8px; padding: 1px 2px; }
@@ -2279,8 +2304,13 @@ let incenCalc = null;            // { staff, cat, expr, result, error }
 let incenPickOpen = false;
 let incenPickQuery = '';
 let incenSaving = false;
-let incenLedgerStaff = '';
+let incenLedgerStaff = '';       // '' = All Staff summary; name = personal ledger
 let incenLedgerMonth = '';
+let incenLedgerSort = 'total';   // 'total' (highest first) | 'az'
+let incenLedgerQuery = '';       // All Staff search box text
+let incenAllView = null;         // cached All Staff month data for live search filtering
+let incenStaffReady = false;     // /config/staffList loaded
+let incenMgrReady = false;       // /config/managerList loaded
 let pendingLeaveIncen = null;    // tab view to switch to after popping Incen layers
 
 const $ = id => document.getElementById(id);
@@ -2659,12 +2689,17 @@ function logoutLocal() {
   incenLoading = false;
   incenErr = '';
   incenConfigLoaded = false;
+  incenStaffReady = false;
+  incenMgrReady = false;
   incenManagerList = [];
   incenStaffList = [];
   incenView = 'rooms';
   incenFloor = 'all';
   incenLedgerStaff = '';
   incenLedgerMonth = '';
+  incenLedgerSort = 'total';
+  incenLedgerQuery = '';
+  incenAllView = null;
   pendingLeaveIncen = null;
   closeIncenRoomState();
   currentView = 'staff';
@@ -4939,11 +4974,13 @@ function ensureIncenConfig() {
   get(ref(db, 'config/managerList')).then(s => {
     const v = s.val();
     incenManagerList = Array.isArray(v) ? v.filter(Boolean) : (v ? Object.values(v).filter(Boolean) : []);
+    incenMgrReady = true;
     if (currentView === 'incen') renderIncen();
   }).catch(e => { console.error(e); });
   get(ref(db, 'config/staffList')).then(s => {
     const v = s.val();
     incenStaffList = Array.isArray(v) ? v.filter(Boolean) : (v ? Object.values(v).filter(Boolean) : []);
+    incenStaffReady = true;
     if (currentView === 'incen') renderIncen();
   }).catch(e => { console.error(e); });
 }
@@ -5091,7 +5128,7 @@ function incenReceiptHtml(rec) {
 }
 function incenStaffRowHtml(r) {
   const av = esc(String(r.name || '?').slice(0, 1).toUpperCase());
-  const tagCls = r.tag === 'Sel1' ? ' s1' : '';
+  const tagCls = r.tag === 'Sel1' ? ' s1' : (r.tag === 'Booking' ? ' bk' : '');
   const box = (label, k) => {
     const v = r[k] == null ? '' : String(r[k]);
     const auto = k === 'sel1' && r.tag === 'Sel1' && v === '200';
@@ -5135,15 +5172,61 @@ function incenEnteredTotal(d) {
   d.rows.forEach(r => { t += incenToNum(r.coke) + incenToNum(r.beer) + incenToNum(r.food) + incenToNum(r.sel1); });
   return t;
 }
+function incenNormName(v) {
+  return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toUpperCase();
+}
+// Staff bookers: booker in /config/staffList but NOT in /config/managerList
+// (manager names are also listed in staffList), never WALKIN / blank.
+// Case-insensitive, trimmed. These get an automatic Booking card in STAFF SPLIT.
+function incenBookingStaffNames(rec) {
+  const out = [];
+  const mgr = {};
+  (incenManagerList || []).forEach(n => { const k = incenNormName(n); if (k) mgr[k] = true; });
+  const staff = {};
+  (incenStaffList || []).forEach(n => { const k = incenNormName(n); if (k) staff[k] = true; });
+  ((rec && rec.bookers) || []).forEach(b => {
+    const k = incenNormName(b);
+    if (!k || k === 'WALKIN') return;
+    if (!staff[k] || mgr[k]) return;
+    if (out.indexOf(k) < 0) out.push(k);
+  });
+  return out;
+}
+// Adds a Booking card for any staff booker missing from the draft rows (existing rows and
+// saved incentiveSplits values are kept untouched). Returns true when rows changed.
+function incenEnsureBookingRows(d) {
+  if (!d || !d.rec || d.bkSkipped) return false;
+  if (!incenStaffReady || !incenMgrReady) return false;
+  const bkStaff = incenBookingStaffNames(d.rec);
+  if (!bkStaff.length) return false;
+  const byNorm = {};
+  d.rows.forEach(r => { byNorm[incenNormName(r.name)] = r; });
+  let changed = false;
+  bkStaff.forEach(n => {
+    const ex = byNorm[n];
+    if (ex) {
+      if (ex.tag === 'Added') { ex.tag = 'Booking'; changed = true; }
+      return;
+    }
+    const row = { name: n, tag: 'Booking', coke: '', beer: '', food: '', sel1: '' };
+    d.rows.push(row);
+    byNorm[n] = row;
+    changed = true;
+  });
+  return changed;
+}
 function buildIncenDraft(key, rec) {
   const split = incenSplitFor(rec.date, key);
   const saved = (split && split.staff) || {};
+  const savedByNorm = {};
+  Object.keys(saved).forEach(n => { savedByNorm[incenNormName(n)] = saved[n]; });
   const rows = [];
   const seen = {};
   const addRow = (name, tag) => {
-    if (!name || seen[name]) return;
-    seen[name] = true;
-    const sv = saved[name] || null;
+    const nn = incenNormName(name);
+    if (!nn || seen[nn]) return;
+    seen[nn] = true;
+    const sv = savedByNorm[nn] || null;
     const r = { name, tag, coke: '', beer: '', food: '', sel1: '' };
     if (sv) {
       r.coke = sv.coke ? String(sv.coke) : '';
@@ -5158,13 +5241,16 @@ function buildIncenDraft(key, rec) {
   (rec.staff || []).filter(Boolean).forEach(n => addRow(n, 'Sel1'));
   (rec.staff2 || []).filter(Boolean).forEach(n => addRow(n, 'Sel2'));
   Object.keys(saved).forEach(n => addRow(n, 'Added'));
-  return { key, rec, rows, markDone: split ? split.status === 'done' : true, hasSplit: !!split };
+  const d = { key, rec, rows, markDone: split ? split.status === 'done' : true, hasSplit: !!split, bkSkipped: false };
+  incenEnsureBookingRows(d);
+  return d;
 }
 function renderIncenEntry() {
   const host = $('inc-entry');
   if (!host) return;
   const d = incenDraft;
   if (!d) { host.innerHTML = ''; return; }
+  incenEnsureBookingRows(d);
   const rec = d.rec;
   const bookers = (rec.bookers || []).filter(Boolean);
   const bk = incenBookingShares(rec, incenManagerList);
@@ -5340,7 +5426,8 @@ function addIncenStaff(rawName) {
   const name = String(rawName || '').trim().replace(/\s+/g, ' ').toUpperCase();
   if (!name) return;
   if (incenDraft.rows.some(r => r.name === name)) { showToast(name + ' is already in the split'); return; }
-  incenDraft.rows.push({ name, tag: 'Added', coke: '', beer: '', food: '', sel1: '' });
+  const bkNames = incenBookingStaffNames(incenDraft.rec);
+  incenDraft.rows.push({ name, tag: bkNames.indexOf(name) >= 0 ? 'Booking' : 'Added', coke: '', beer: '', food: '', sel1: '' });
   incenPickOpen = false;
   incenPickQuery = '';
   renderIncenEntry();
@@ -5482,27 +5569,137 @@ function incenLedgerTotals(rows) {
   ['booking', 'coke', 'beer', 'food', 'sel1', 'total'].forEach(k => { t[k] = Math.round(t[k] * 100) / 100; });
   return t;
 }
+// ---------- All Staff summary (default Staff Ledger screen) ----------
+// One pass over the month: Booking incentive from /records + entered amounts from
+// /aplusReport/incentiveSplits, per staff.
+function incenAllStaffTotals(month) {
+  const totals = {};
+  const touch = name => {
+    let t = totals[name];
+    if (!t) { t = { name, booking: 0, coke: 0, beer: 0, food: 0, sel1: 0, total: 0 }; totals[name] = t; }
+    return t;
+  };
+  const recs = incenRecords || {};
+  Object.keys(recs).forEach(key => {
+    const rec = recs[key];
+    if (!rec || typeof rec !== 'object' || String(rec.date || '').slice(0, 7) !== month) return;
+    const shares = incenBookingShares(rec, incenManagerList);
+    Object.keys(shares).forEach(name => {
+      const v = Number(shares[name]) || 0;
+      if (v > 0) touch(name).booking += v;
+    });
+  });
+  Object.keys(incenSplits || {}).forEach(date => {
+    if (String(date).slice(0, 7) !== month) return;
+    const day = incenSplits[date] || {};
+    Object.keys(day).forEach(key => {
+      const sp = day[key];
+      const st = sp && sp.staff;
+      if (!st) return;
+      Object.keys(st).forEach(name => {
+        const sv = st[name] || {};
+        const coke = Number(sv.coke) || 0, beer = Number(sv.beer) || 0, food = Number(sv.food) || 0, sel1 = Number(sv.sel1) || 0;
+        if (!coke && !beer && !food && !sel1) return;
+        const t = touch(name);
+        t.coke += coke; t.beer += beer; t.food += food; t.sel1 += sel1;
+      });
+    });
+  });
+  return Object.keys(totals).map(name => {
+    const t = totals[name];
+    const booking = Math.round(t.booking * 100) / 100;
+    const total = Math.round((booking + t.coke + t.beer + t.food + t.sel1) * 100) / 100;
+    return { name, booking, coke: t.coke, beer: t.beer, food: t.food, sel1: t.sel1, total };
+  });
+}
+function incenSortStaff(rows, mode) {
+  return rows.slice().sort((a, b) => {
+    if (mode !== 'az' && b.total !== a.total) return b.total - a.total;
+    return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+  });
+}
+function incenAllSelectRows() {
+  const v = incenAllView;
+  if (!v) return [];
+  const q = incenNormName(incenLedgerQuery);
+  let rows;
+  if (!q) rows = v.active.slice();
+  else rows = v.names.filter(n => n.indexOf(q) >= 0)
+    .map(n => v.byNorm[n] || { name: n, booking: 0, coke: 0, beer: 0, food: 0, sel1: 0, total: 0 });
+  return incenSortStaff(rows, incenLedgerSort);
+}
+function incenAllCardHtml(r) {
+  const sub = 'Booking ' + inr2(r.booking) + ' · Coke ' + inr2(r.coke) + ' · Beer ' + inr2(r.beer) + ' · Food ' + inr2(r.food) + ' · Sel1 ' + inr2(r.sel1);
+  return `<button type="button" class="inc-sc" data-staff="${esc(r.name)}">
+      <div class="inc-sc-top"><span class="inc-sc-name">${esc(r.name)}</span><span class="inc-sc-amt${r.total > 0 ? '' : ' zero'}">₹${esc(inr2(r.total))}</span></div>
+      <div class="inc-sc-sub">${esc(sub)}</div>
+    </button>`;
+}
+function incenAllListHtml(rows, q) {
+  if (!rows.length) {
+    const msg = q ? 'No staff match "' + q + '".' : 'No staff incentive records for ' + incenMonthLabel(incenLedgerMonth) + ' yet.';
+    return `<div class="inc-all-empty">${esc(msg)}</div>`;
+  }
+  return rows.map(incenAllCardHtml).join('');
+}
+function incenRefreshAllList() {
+  const host = $('inc-all-list');
+  if (!host || !incenAllView) return;
+  host.innerHTML = incenAllListHtml(incenAllSelectRows(), incenNormName(incenLedgerQuery));
+}
+function renderIncenAllStaff(host, month, months) {
+  const all = incenAllStaffTotals(month);
+  const active = all.filter(r => r.total > 0);
+  const byNorm = {};
+  all.forEach(r => { byNorm[incenNormName(r.name)] = r; });
+  // Names with records this month + the full staffList / managerList (dedup, no WALKIN)
+  // so the search box can also find people at ₹0.
+  const pool = {};
+  (incenStaffList || []).forEach(n => { const k = incenNormName(n); if (k && k !== 'WALKIN') pool[k] = true; });
+  (incenManagerList || []).forEach(n => { const k = incenNormName(n); if (k && k !== 'WALKIN') pool[k] = true; });
+  all.forEach(r => { pool[incenNormName(r.name)] = true; });
+  incenAllView = { month, active, byNorm, names: Object.keys(pool) };
+  const totalPayout = Math.round(active.reduce((a, r) => a + r.total, 0) * 100) / 100;
+  const q = incenNormName(incenLedgerQuery);
+  const listRows = incenAllSelectRows();
+  let h = '';
+  h += `<div class="inc-all-controls">
+      <select id="inc-month-sel" aria-label="Month">${months.map(m => `<option value="${esc(m)}"${m === month ? ' selected' : ''}>${esc(incenMonthLabel(m))}</option>`).join('')}</select>
+      <div class="inc-sort" role="group" aria-label="Sort staff">
+        <button type="button" data-sort="total" class="${incenLedgerSort === 'total' ? 'active' : ''}" aria-pressed="${incenLedgerSort === 'total' ? 'true' : 'false'}">Total</button>
+        <button type="button" data-sort="az" class="${incenLedgerSort === 'az' ? 'active' : ''}" aria-pressed="${incenLedgerSort === 'az' ? 'true' : 'false'}">A–Z</button>
+      </div>
+    </div>`;
+  h += `<input id="inc-staff-search" class="inc-search" type="search" placeholder="Search staff…" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search staff" value="${esc(incenLedgerQuery)}">`;
+  h += `<div class="inc-card inc-all-sum-card">
+      <div class="inc-all-sum-l">
+        <div class="inc-eyebrow">${esc(incenMonthLabel(month).toUpperCase())} · ALL STAFF</div>
+        <div class="inc-all-lbl">Total Payout</div>
+        <div class="inc-total-big">₹${esc(inr2(totalPayout))}</div>
+      </div>
+      <div class="inc-all-sum-r"><span>Active Staff</span><b>${active.length}</b></div>
+    </div>`;
+  h += `<div class="inc-all-list" id="inc-all-list">${incenAllListHtml(listRows, q)}</div>`;
+  h += `<div class="inc-export-row"><button class="inc-copy-btn" id="inc-copy" type="button">Copy Summary</button></div>`;
+  host.innerHTML = h;
+}
 function renderIncenLedger() {
   const host = $('inc-ledger');
   if (!host) return;
   if (!canAccessIncen()) { host.innerHTML = ''; return; }
   if (!incenRecords) { host.innerHTML = `<div class="inc-empty">Loading ledger…</div>`; ensureIncenRecords(false); return; }
-  const options = incenStaffOptions();
-  if (!incenLedgerMonth) incenLedgerMonth = String(currentDate || bizDateStr()).slice(0, 7);
-  if (!incenLedgerStaff || options.indexOf(incenLedgerStaff) < 0) {
-    let pick = options[0] || '';
-    for (let i = 0; i < options.length; i++) {
-      if (incenLedgerRows(options[i], incenLedgerMonth).length) { pick = options[i]; break; }
-    }
-    incenLedgerStaff = pick;
-  }
-  const staff = incenLedgerStaff;
-  const month = incenLedgerMonth;
+  const month = incenLedgerMonth || String(currentDate || bizDateStr()).slice(0, 7);
+  incenLedgerMonth = month;
   const months = incenMonthOptions();
   if (months.indexOf(month) < 0) months.unshift(month);
+  const options = incenStaffOptions();
+  if (incenLedgerStaff && options.indexOf(incenLedgerStaff) < 0) incenLedgerStaff = '';
+  if (!incenLedgerStaff) { renderIncenAllStaff(host, month, months); return; }
+  const staff = incenLedgerStaff;
   const rows = incenLedgerRows(staff, month);
   const tot = incenLedgerTotals(rows);
   let h = '';
+  h += `<button class="inc-all-back" id="inc-all-back" type="button">← All Staff</button>`;
   h += `<div class="inc-staff-head">
       <div class="inc-avatar">${esc(staff ? staff.slice(0, 1).toUpperCase() : '?')}</div>
       <div style="min-width:0">
@@ -5566,8 +5763,26 @@ function incenSummaryText() {
   });
   return lines.join('\n');
 }
+function incenAllSummaryText() {
+  const month = incenLedgerMonth;
+  const active = incenAllStaffTotals(month).filter(r => r.total > 0);
+  const list = incenSortStaff(active, incenLedgerSort);
+  const total = Math.round(active.reduce((a, r) => a + r.total, 0) * 100) / 100;
+  const lines = [];
+  lines.push('*A+ INCENTIVE SUMMARY · ' + incenMonthLabel(month) + ' · ALL STAFF*');
+  lines.push('Total Payout  ₹' + inr2(total));
+  lines.push('Active Staff  ' + active.length);
+  if (list.length) {
+    lines.push('');
+    list.forEach((r, i) => {
+      lines.push((i + 1) + '. ' + r.name + '  ₹' + inr2(r.total));
+      lines.push('   Booking ' + inr2(r.booking) + ' · Coke ' + inr2(r.coke) + ' · Beer ' + inr2(r.beer) + ' · Food ' + inr2(r.food) + ' · Sel1 ' + inr2(r.sel1));
+    });
+  }
+  return lines.join('\n');
+}
 async function copyIncenSummary() {
-  const text = incenSummaryText();
+  const text = incenLedgerStaff ? incenSummaryText() : incenAllSummaryText();
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
     try {
@@ -5608,10 +5823,20 @@ function renderIncen() {
 function setIncenSub(v) {
   if (!canAccessIncen()) return;
   if (v !== 'rooms' && v !== 'ledger') return;
-  if (v === incenView && !incenRoomKey) return;
+  if (v === incenView && !incenRoomKey) {
+    // Tapping Staff Ledger again from a personal ledger returns to the All Staff list.
+    if (v === 'ledger' && incenLedgerStaff) { incenLedgerStaff = ''; renderIncenLedger(); }
+    return;
+  }
   if (incenRoomKey || incenCalc) { closeIncenRoomState(); dropIncenHistory(); }
   incenView = v;
-  if (v === 'ledger') ensureIncenData(false);
+  if (v === 'ledger') {
+    // Staff Ledger always opens on the All Staff summary first.
+    incenLedgerStaff = '';
+    incenLedgerQuery = '';
+    incenAllView = null;
+    ensureIncenData(false);
+  }
   renderIncen();
 }
 
@@ -5837,6 +6062,8 @@ $('inc-entry').addEventListener('click', e => {
   const delBtn = t.closest('[data-act="del"]');
   if (delBtn) {
     const nm = delBtn.getAttribute('data-st');
+    const rm = incenDraft.rows.filter(r => r.name === nm)[0];
+    if (rm && rm.tag === 'Booking') incenDraft.bkSkipped = true;
     incenDraft.rows = incenDraft.rows.filter(r => r.name !== nm);
     renderIncenEntry();
     return;
@@ -5891,10 +6118,21 @@ $('inc-ledger').addEventListener('change', e => {
   const t = e.target;
   if (!t) return;
   if (t.id === 'inc-staff-sel') { incenLedgerStaff = t.value; renderIncenLedger(); }
-  else if (t.id === 'inc-month-sel') { incenLedgerMonth = t.value; renderIncenLedger(); }
+  else if (t.id === 'inc-month-sel') { incenLedgerMonth = t.value; incenAllView = null; renderIncenLedger(); }
+});
+$('inc-ledger').addEventListener('input', e => {
+  const t = e.target;
+  if (t && t.id === 'inc-staff-search') { incenLedgerQuery = t.value || ''; incenRefreshAllList(); }
 });
 $('inc-ledger').addEventListener('click', e => {
-  if (e.target && e.target.closest && e.target.closest('#inc-copy')) copyIncenSummary();
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('#inc-copy')) { copyIncenSummary(); return; }
+  if (t.closest('#inc-all-back')) { incenLedgerStaff = ''; renderIncenLedger(); try { window.scrollTo(0, 0); } catch (_) {} return; }
+  const sortBtn = t.closest('[data-sort]');
+  if (sortBtn) { incenLedgerSort = sortBtn.getAttribute('data-sort') === 'az' ? 'az' : 'total'; renderIncenLedger(); return; }
+  const sc = t.closest('.inc-sc[data-staff]');
+  if (sc) { incenLedgerStaff = sc.getAttribute('data-staff') || ''; renderIncenLedger(); try { window.scrollTo(0, 0); } catch (_) {} }
 });
 $('inc-calc').addEventListener('click', e => {
   if (!incenCalc) return;
