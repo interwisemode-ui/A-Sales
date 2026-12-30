@@ -1671,6 +1671,8 @@ select.note-input { appearance: auto; }
   --inc-search-bg: #FFFFFF;
   --inc-search-bd: #A5AEBD;
   --inc-search-ic: #3F4654;
+  --inc-item: #3B4250;
+  --inc-mdot: rgba(17, 18, 20, 0.28);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -1680,6 +1682,8 @@ select.note-input { appearance: auto; }
     --inc-search-bg: #262A33;
     --inc-search-bd: rgba(255, 255, 255, 0.40);
     --inc-search-ic: #D2D7E0;
+    --inc-item: #D2D7E0;
+    --inc-mdot: rgba(255, 255, 255, 0.22);
   }
 }
 .inc-switch { display: flex; background: var(--fill); border-radius: 13px; padding: 3px; margin-bottom: 12px; }
@@ -1824,21 +1828,35 @@ select.note-input { appearance: auto; }
 .inc-c5 { background: var(--ground); border-radius: 10px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
 .inc-c5 span { font-size: 9.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
 .inc-c5 b { font-size: 11px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.inc-ledger-card { padding: 4px 10px 8px; margin-bottom: 10px; }
-.inc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.inc-ledger-card table { width: 100%; min-width: 560px; border-collapse: collapse; table-layout: fixed; }
-.inc-ledger-card th { font-size: 9.5px; font-weight: 700; color: var(--faint); letter-spacing: 0.02em; text-align: right; padding: 7px 0; border-bottom: 1px solid var(--inc-line); white-space: nowrap; }
-.inc-ledger-card td { font-size: 11px; font-weight: 600; color: var(--text); text-align: right; padding: 8px 0; border-bottom: 1px solid var(--inc-line); white-space: nowrap; }
-.inc-ledger-card tbody tr:last-child td { border-bottom: 1px solid var(--inc-line); }
-.inc-ledger-card tfoot td { font-size: 10.5px; font-weight: 700; padding: 8px 0 4px; border-bottom: 0; }
-.inc-ledger-card th:first-child, .inc-ledger-card td:first-child { text-align: left; padding-left: 2px; }
-.inc-ledger-card th:nth-child(2), .inc-ledger-card td:nth-child(2) { text-align: left; }
-.inc-ledger-card td.d { color: var(--quiet); }
-.inc-ledger-card td.ok-c { color: var(--ok); }
-.inc-ledger-card td.c0 { color: var(--faint); font-weight: 500; }
-.inc-ledger-card td.day { font-weight: 800; }
-.inc-ledger-card tfoot td:first-child { text-align: left; color: var(--quiet); }
-.inc-ledger-note { font-size: 10px; font-weight: 500; color: var(--faint); padding-top: 7px; line-height: 1.4; }
+/* Personal ledger — Option A · Card List (1 entry = 1 card, no horizontal scroll) */
+.inc-eclist { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.inc-ecard { appearance: none; border: 0; width: 100%; text-align: left; color: var(--text); font: inherit; background: var(--card); border-radius: 16px; padding: 8px 13px 8px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04); cursor: pointer; }
+.inc-ecard:active { transform: scale(0.995); }
+.inc-er1 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.inc-edr { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.inc-ed { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+.inc-sepdot { font-size: 12px; color: var(--faint); font-weight: 700; }
+.inc-erm { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.inc-eright { display: flex; align-items: baseline; gap: 7px; flex: 0 0 auto; }
+.inc-etot { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.inc-etot.zero { color: var(--faint); }
+.inc-echer { font-size: 19px; line-height: 1; font-weight: 500; color: var(--faint); opacity: 0.75; }
+.inc-er2 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2px; row-gap: 1px; font-size: 11.5px; font-weight: 650; color: var(--inc-item); line-height: 1.4; }
+.inc-er2 .inc-it { white-space: nowrap; flex: 0 0 auto; }
+.inc-er2 .inc-it em { font-style: normal; color: var(--faint); font-weight: 600; margin-right: 3px; }
+.inc-er2 .inc-it.inc-it-bk em { color: var(--warn); }
+.inc-er2 .inc-it.inc-it-sl em { color: var(--inc-blue); }
+.inc-mdot { font-style: normal; color: var(--inc-mdot); font-weight: 700; margin: 0 4px; }
+.inc-totcard { padding: 11px 14px 12px; margin-bottom: 10px; }
+.inc-totrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.inc-totlbl { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--quiet); }
+.inc-totval { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.inc-totbrk { margin-top: 5px; font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.6; }
+.inc-totbrk span { white-space: nowrap; }
+.inc-totbrk em { font-style: normal; color: var(--faint); font-weight: 600; margin-right: 3px; }
+.inc-totbrk b { font-weight: 700; color: var(--inc-item); }
+.inc-totbrk i { font-style: normal; color: var(--inc-mdot); margin: 0 3px; font-weight: 700; }
+.inc-eyebrow-bksel { text-transform: none; letter-spacing: 0.01em; }
 .inc-export-row { display: flex; gap: 8px; margin-top: 4px; }
 .inc-copy-btn { flex: 1; appearance: none; border: 0; height: 46px; border-radius: 13px; background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .inc-all-controls { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
@@ -2316,6 +2334,7 @@ let incenPickOpen = false;
 let incenPickQuery = '';
 let incenSaving = false;
 let incenLedgerStaff = '';       // '' = All Staff summary; name = personal ledger
+let incenRoomFromLedger = '';    // staff name when the open room entry was opened from a personal ledger card
 let incenLedgerMonth = '';
 let incenLedgerSort = 'az';      // 'az' (A–Z, default) | 'total' (highest first)
 let incenLedgerQuery = '';       // All Staff search box text
@@ -2778,6 +2797,7 @@ function render() {
   const incenOk = canAccessIncen();
   if (currentView === 'incen' && !incenOk) {
     currentView = 'staff';
+    incenLedgerStaff = '';
     closeIncenRoomState();
     dropIncenHistory();
   }
@@ -5458,17 +5478,39 @@ function openIncenRoom(key) {
   else pushNav('incenRoom', { view: 'incen', key });
   try { window.scrollTo(0, 0); } catch (e) {}
 }
+/* Personal ledger card tap: opens that record's Quick Entry (date + recordKey) and
+   remembers the personal ledger underneath, so ← / Android back return to it. */
+function openIncenLedgerRoom(key) {
+  if (!canAccessIncen()) return;
+  const rec = incenRecords && incenRecords[key];
+  if (!rec) return;
+  const staff = incenLedgerStaff;
+  if (!staff) return;
+  incenRoomKey = key;
+  incenDraft = buildIncenDraft(key, rec);
+  incenPickOpen = false;
+  incenPickQuery = '';
+  closeIncenCalcState();
+  incenRoomFromLedger = staff;
+  incenView = 'rooms';
+  renderIncen();
+  pushNav('incenRoom', { view: 'incen', key, from: 'ledger', staff });
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
 function closeIncenRoomState() {
   incenRoomKey = null;
   incenDraft = null;
   incenPickOpen = false;
   incenPickQuery = '';
+  incenRoomFromLedger = '';
   closeIncenCalcState();
 }
 function closeIncenRoom() {
   if (!canAccessIncen()) return;
   if (incenCalc) { closeIncenCalc(); return; }
+  const fromLedger = !!incenRoomFromLedger;
   closeIncenRoomState();
+  if (fromLedger) incenView = 'ledger';
   renderIncen();
   const s = navState();
   if (s && s.layer === 'incenRoom') { try { history.back(); } catch (e) {} }
@@ -5477,7 +5519,34 @@ function dropIncenHistory() {
   const s = navState();
   if (!s) return;
   if (s.layer === 'incenCalc') { try { history.go(-2); } catch (e) {} }
-  else if (s.layer === 'incenRoom') { try { history.go(-1); } catch (e) {} }
+  else if (s.layer === 'incenRoom' || s.layer === 'incenLedger') { try { history.go(-1); } catch (e) {} }
+}
+// Staff Ledger → personal ledger is a history layer, so the Android back button
+// returns to All Staff instead of dropping out to the Upload tab.
+function openIncenLedgerStaff(name) {
+  if (!canAccessIncen()) return;
+  const v = String(name || '');
+  if (!v) return;
+  incenLedgerStaff = v;
+  renderIncenLedger();
+  try { window.scrollTo(0, 0); } catch (_) {}
+  const s = navState();
+  if (s && s.layer === 'incenLedger') replaceNav('incenLedger', { view: 'incen', staff: v });
+  else pushNav('incenLedger', { view: 'incen', staff: v });
+}
+function popIncenLedgerHistory() {
+  const s = navState();
+  if (s && s.layer === 'incenLedger') { try { history.back(); } catch (e) {} return true; }
+  return false;
+}
+// Pops every Incen layer above the tab entry (ledger / room / calc) back to the tab entry.
+function leaveIncenLayersToTab() {
+  const s = navState();
+  if (!s) return;
+  const d = (typeof s.depth === 'number' && s.depth > 0) ? s.depth : 0;
+  if (d > 2 && (s.layer === 'incenLedger' || s.layer === 'incenRoom' || s.layer === 'incenCalc')) {
+    try { history.go(-(d - 2)); } catch (e) {}
+  }
 }
 async function saveIncenRoom() {
   if (!canAccessIncen() || !incenDraft || !incenRoomKey || incenSaving) return;
@@ -5579,6 +5648,24 @@ function incenLedgerTotals(rows) {
   rows.forEach(r => { t.booking += r.booking; t.coke += r.coke; t.beer += r.beer; t.food += r.food; t.sel1 += r.sel1; t.total += r.total; });
   ['booking', 'coke', 'beer', 'food', 'sel1', 'total'].forEach(k => { t[k] = Math.round(t[k] * 100) / 100; });
   return t;
+}
+// Room counts for the personal ledger header (NBook / NSel), from /records of the month.
+// Book = rooms where this staff is a booker; Sel = rooms where this staff is Sel1
+// (rec.staff) or Sel2 (rec.staff2), counted once per room. Names are trimmed,
+// whitespace-collapsed and case-insensitive (incenNormName).
+function incenLedgerCounts(staff, month) {
+  const target = incenNormName(staff);
+  const out = { book: 0, sel: 0 };
+  if (!target) return out;
+  const recs = incenRecords || {};
+  Object.keys(recs).forEach(key => {
+    const rec = recs[key];
+    if (!rec || typeof rec !== 'object' || String(rec.date || '').slice(0, 7) !== month) return;
+    const has = arr => Array.isArray(arr) && arr.some(n => incenNormName(n) === target);
+    if (has(rec.bookers)) out.book++;
+    if (has(rec.staff) || has(rec.staff2)) out.sel++;
+  });
+  return out;
 }
 // ---------- All Staff summary (default Staff Ledger screen) ----------
 // One pass over the month: Booking incentive from /records + entered amounts from
@@ -5713,6 +5800,7 @@ function renderIncenLedger() {
   const staff = incenLedgerStaff;
   const rows = incenLedgerRows(staff, month);
   const tot = incenLedgerTotals(rows);
+  const counts = incenLedgerCounts(staff, month);
   let h = '';
   h += `<button class="inc-all-back" id="inc-all-back" type="button">← All Staff</button>`;
   h += `<div class="inc-staff-head">
@@ -5727,7 +5815,7 @@ function renderIncenLedger() {
       <select id="inc-month-sel" aria-label="Month">${months.map(m => `<option value="${esc(m)}"${m === month ? ' selected' : ''}>${esc(incenMonthLabel(m))}</option>`).join('')}</select>
     </div>`;
   h += `<div class="inc-card inc-total">
-      <div class="inc-eyebrow">${esc(incenMonthLabel(month).toUpperCase())} TOTAL · ${rows.length} ${rows.length === 1 ? 'ENTRY' : 'ENTRIES'}</div>
+      <div class="inc-eyebrow">${esc(incenMonthLabel(month).toUpperCase())} TOTAL · <span class="inc-eyebrow-bksel">${counts.book}Book / ${counts.sel}Sel</span></div>
       <div class="inc-total-big">${esc(inr(tot.total))}</div>
       <div class="inc-chips5">
         <div class="inc-c5"><span>Booking</span><b>${esc(inr(tot.booking))}</b></div>
@@ -5737,17 +5825,28 @@ function renderIncenLedger() {
         <div class="inc-c5"><span>Sel1</span><b>${esc(inr(tot.sel1))}</b></div>
       </div>
     </div>`;
-  const cell = (v, cls) => `<td class="${cls}${v > 0 ? '' : ' c0'}">${v > 0 ? esc(inr(v)) : '–'}</td>`;
-  const body = rows.length
-    ? rows.map(r => `<tr><td class="d">${esc(String(r.date).slice(5).replace('-', '/'))}</td><td>${esc(String(r.room))}</td>${cell(r.booking, '')}${cell(r.coke, '')}${cell(r.beer, '')}${cell(r.food, '')}${cell(r.sel1, 'ok-c')}<td class="day${r.total > 0 ? '' : ' c0'}">${r.total > 0 ? esc(inr(r.total)) : '–'}</td></tr>`).join('')
-    : `<tr><td colspan="8" style="text-align:center;color:var(--quiet);padding:18px 0">No entries for ${esc(staff || 'this staff')} in ${esc(incenMonthLabel(month))}.</td></tr>`;
-  h += `<div class="inc-card inc-ledger-card"><div class="inc-table-wrap"><table>
-      <colgroup><col style="width:13%"><col style="width:10%"><col style="width:14%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col style="width:19%"></colgroup>
-      <thead><tr><th>Date</th><th>Room</th><th>Booking</th><th>Coke</th><th>Beer</th><th>Food</th><th>Sel1</th><th>Total</th></tr></thead>
-      <tbody>${body}</tbody>
-      <tfoot><tr><td colspan="2">Total</td><td>${esc(inr(tot.booking))}</td><td>${esc(inr(tot.coke))}</td><td>${esc(inr(tot.beer))}</td><td>${esc(inr(tot.food))}</td><td class="ok-c">${esc(inr(tot.sel1))}</td><td class="day">${esc(inr(tot.total))}</td></tr></tfoot>
-    </table></div>
-    <div class="inc-ledger-note">Booking = auto booking incentive (rooms booked by this staff) · Total = row total</div>
+  const dot = '<i class="inc-mdot">·</i>';
+  const item = (cls, label, v) => `<span class="inc-it${cls}"><em>${label}</em>${esc(inr(v))}</span>`;
+  const cards = rows.length
+    ? rows.map(r => {
+      const items = [];
+      if (r.booking > 0) items.push(item(' inc-it-bk', 'Booking', r.booking));
+      if (r.coke > 0) items.push(item('', 'Coke', r.coke));
+      if (r.beer > 0) items.push(item('', 'Beer', r.beer));
+      if (r.food > 0) items.push(item('', 'Food', r.food));
+      if (r.sel1 > 0) items.push(item(' inc-it-sl', 'Sel1', r.sel1));
+      return `<button type="button" class="inc-ecard" data-key="${esc(r.key)}" data-date="${esc(r.date)}" data-room="${esc(String(r.room))}">
+      <div class="inc-er1"><div class="inc-edr"><span class="inc-ed">${esc(String(r.date).slice(5).replace('-', '/'))}</span><span class="inc-sepdot">·</span><span class="inc-erm">${esc(String(r.room))}</span></div><div class="inc-eright"><div class="inc-etot${r.total > 0 ? '' : ' zero'}">${r.total > 0 ? esc(inr(r.total)) : '–'}</div><span class="inc-echer" aria-hidden="true">›</span></div></div>
+      <div class="inc-er2">${items.length ? items.join(dot) : '–'}</div>
+    </button>`;
+    }).join('')
+    : `<div class="inc-all-empty">No entries for ${esc(staff || 'this staff')} in ${esc(incenMonthLabel(month))}.</div>`;
+  h += `<div class="inc-eclist" id="inc-eclist">${cards}</div>`;
+  const brk = [['Booking', tot.booking], ['Coke', tot.coke], ['Beer', tot.beer], ['Food', tot.food], ['Sel1', tot.sel1]]
+    .map(x => `<span><em>${x[0]}</em><b>${esc(inr(x[1]))}</b></span>`).join(' <i>·</i> ');
+  h += `<div class="inc-card inc-totcard">
+      <div class="inc-totrow"><span class="inc-totlbl">Total</span><b class="inc-totval">${esc(inr(tot.total))}</b></div>
+      <div class="inc-totbrk">${brk}</div>
     </div>`;
   h += `<div class="inc-export-row"><button class="inc-copy-btn" id="inc-copy" type="button">Copy Summary</button></div>`;
   host.innerHTML = h;
@@ -5840,10 +5939,16 @@ function setIncenSub(v) {
   if (v !== 'rooms' && v !== 'ledger') return;
   if (v === incenView && !incenRoomKey) {
     // Tapping Staff Ledger again from a personal ledger returns to the All Staff list.
-    if (v === 'ledger' && incenLedgerStaff) { incenLedgerStaff = ''; renderIncenLedger(); }
+    if (v === 'ledger' && incenLedgerStaff) { incenLedgerStaff = ''; renderIncenLedger(); popIncenLedgerHistory(); }
     return;
   }
-  if (incenRoomKey || incenCalc) { closeIncenRoomState(); dropIncenHistory(); }
+  if (incenRoomKey || incenCalc) {
+    const overLedger = !!incenRoomFromLedger;
+    closeIncenRoomState();
+    if (overLedger) { incenLedgerStaff = ''; leaveIncenLayersToTab(); }
+    else dropIncenHistory();
+  }
+  else if (incenLedgerStaff) { incenLedgerStaff = ''; popIncenLedgerHistory(); }
   incenView = v;
   if (v === 'ledger') {
     // Staff Ledger always opens on the All Staff summary first.
@@ -5950,16 +6055,18 @@ function selectTab(view) {
   if (view === 'incen' && !canAccessIncen()) view = 'staff';
   const same = view === currentView;
   const s = navState();
-  if (currentView === 'incen' && view !== 'incen' && s && (s.layer === 'incenRoom' || s.layer === 'incenCalc')) {
-    // Leaving the Incen tab from an open room / calculator: pop back to the tab
-    // entry (or the root entry when going to Upload) and switch views once the pop lands.
-    const back = (s.layer === 'incenCalc' ? 2 : 1) + (view === 'staff' ? 1 : 0);
+  if (currentView === 'incen' && view !== 'incen' && s && (s.layer === 'incenRoom' || s.layer === 'incenCalc' || s.layer === 'incenLedger')) {
+    // Leaving the Incen tab from an open room / calculator / personal ledger: pop back
+    // to the tab entry (or the root entry when going to Upload) and switch views once the pop lands.
+    const d = (typeof s.depth === 'number' && s.depth > 0) ? s.depth : 3;
+    const back = Math.max(1, d - (view === 'staff' ? 1 : 2));
     closeIncenRoomState();
+    incenLedgerStaff = '';
     pendingLeaveIncen = view;
     try { history.go(-back); } catch (e) { pendingLeaveIncen = null; currentView = view; render(); }
     return;
   }
-  if (currentView === 'incen' && view !== 'incen') closeIncenRoomState();
+  if (currentView === 'incen' && view !== 'incen') { closeIncenRoomState(); incenLedgerStaff = ''; }
   if (view === 'staff') {
     currentView = 'staff';
     if (readTimer) { clearTimeout(readTimer); readTimer = null; }
@@ -5994,7 +6101,7 @@ function resetHistoryOnLogout() {
 }
 function onBackButton(e) {
   const s = (e && e.state && e.state.aplusNav === NAV_TAG) ? e.state : null;
-  const target = s ? s.layer : 'base';   // base | root | tab | modal | viewer | incenRoom | incenCalc
+  const target = s ? s.layer : 'base';   // base | root | tab | modal | viewer | incenRoom | incenCalc | incenLedger
   if (!me) return;                       // login screen: leave history alone
   clearExitArm();
   // The tab switch that was waiting for the Incen layers to pop lands here.
@@ -6015,9 +6122,11 @@ function onBackButton(e) {
   if (target !== 'viewer' && target !== 'modal' && $('modal-backdrop').classList.contains('open')) closeModal();
   // 2b. Incen room / calculator layers (Owner / Manager only)
   const incenLayer = target === 'incenRoom' || target === 'incenCalc';
+  const backToLedger = target === 'incenLedger' && !!incenRoomFromLedger;
   if (!incenLayer || !canAccessIncen()) {
     if (incenCalc || incenRoomKey) {
       closeIncenRoomState();
+      if (backToLedger) incenView = 'ledger';
       if (currentView === 'incen') renderIncen();
     }
   } else if (target === 'incenRoom' && incenCalc) {
@@ -6027,6 +6136,21 @@ function onBackButton(e) {
   if (incenLayer && canAccessIncen() && currentView !== 'incen') {
     currentView = 'incen';
     render();
+  }
+  // 2c. Incen personal ledger layer (Staff Ledger → staff card): back returns to All Staff.
+  if (target !== 'incenLedger' && incenLedgerStaff && !incenRoomFromLedger) {
+    incenLedgerStaff = '';
+    if (currentView === 'incen' && incenView === 'ledger') renderIncen();
+  }
+  // 2d. Landing on an Incen personal ledger entry restores that staff's ledger
+  //     (forward navigation, or back from a room entry opened from the ledger).
+  if (target === 'incenLedger' && canAccessIncen() && s && s.staff) {
+    if (currentView !== 'incen' || incenView !== 'ledger' || incenLedgerStaff !== s.staff) {
+      currentView = 'incen';
+      incenView = 'ledger';
+      incenLedgerStaff = s.staff;
+      renderIncen();
+    }
   }
   // 3. Owner / Chat / Stock / Incen tab back to the main report screen
   if (target === 'base' || target === 'root') {
@@ -6132,7 +6256,13 @@ $('inc-entry').addEventListener('keydown', e => {
 $('inc-ledger').addEventListener('change', e => {
   const t = e.target;
   if (!t) return;
-  if (t.id === 'inc-staff-sel') { incenLedgerStaff = t.value; renderIncenLedger(); }
+  if (t.id === 'inc-staff-sel') {
+    incenLedgerStaff = t.value;
+    renderIncenLedger();
+    const ns = navState();
+    if (ns && ns.layer === 'incenLedger') replaceNav('incenLedger', { view: 'incen', staff: t.value });
+    else pushNav('incenLedger', { view: 'incen', staff: t.value });
+  }
   else if (t.id === 'inc-month-sel') { incenLedgerMonth = t.value; incenAllView = null; renderIncenLedger(); }
 });
 $('inc-ledger').addEventListener('input', e => {
@@ -6168,11 +6298,19 @@ $('inc-ledger').addEventListener('click', e => {
     incenRefreshAllList();
     return;
   }
-  if (t.closest('#inc-all-back')) { incenLedgerStaff = ''; renderIncenLedger(); try { window.scrollTo(0, 0); } catch (_) {} return; }
+  if (t.closest('#inc-all-back')) {
+    incenLedgerStaff = '';
+    renderIncenLedger();
+    popIncenLedgerHistory();
+    try { window.scrollTo(0, 0); } catch (_) {}
+    return;
+  }
   const sortBtn = t.closest('[data-sort]');
   if (sortBtn) { incenLedgerSort = sortBtn.getAttribute('data-sort') === 'az' ? 'az' : 'total'; renderIncenLedger(); return; }
+  const ec = t.closest('.inc-ecard[data-key]');
+  if (ec) { openIncenLedgerRoom(ec.getAttribute('data-key') || ''); return; }
   const sc = t.closest('.inc-sc[data-staff]');
-  if (sc) { incenLedgerStaff = sc.getAttribute('data-staff') || ''; renderIncenLedger(); try { window.scrollTo(0, 0); } catch (_) {} }
+  if (sc) { openIncenLedgerStaff(sc.getAttribute('data-staff') || ''); }
 });
 $('inc-calc').addEventListener('click', e => {
   if (!incenCalc) return;
@@ -6223,8 +6361,10 @@ function setDate(d) {
   $('date-input').value = d;
   bindReports();
   if (currentView === 'incen' && (incenRoomKey || incenCalc)) {
+    const overLedger = !!incenRoomFromLedger;
     closeIncenRoomState();
-    dropIncenHistory();
+    if (overLedger) { incenLedgerStaff = ''; incenView = 'rooms'; leaveIncenLayersToTab(); }
+    else dropIncenHistory();
   }
   render();
 }
