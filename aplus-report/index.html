@@ -1892,6 +1892,63 @@ select.note-input { appearance: auto; }
   .seg.seg-5 button { font-size: 11.5px; }
   .seg.seg-5 .new-pill { font-size: 8px; padding: 1px 2px; }
 }
+/* ---------- Incen edit permission & owner approval (v5) ---------- */
+:root {
+  --inc-pend: #6D28D9;
+  --inc-pend-bg: #F0EAFF;
+  --inc-ro-bd: #D9DDE5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --inc-pend: #C4B5FD;
+    --inc-pend-bg: rgba(124, 58, 237, 0.26);
+    --inc-ro-bd: rgba(255, 255, 255, 0.14);
+  }
+}
+.inc-pill.pending { background: var(--inc-pend-bg); color: var(--inc-pend); }
+.inc-room-pills { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex: 0 1 auto; flex-wrap: wrap; }
+.inc-banner { display: flex; align-items: center; gap: 8px; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+.inc-banner.ro { background: var(--fill); color: var(--quiet); box-shadow: inset 0 0 0 1px var(--inc-ro-bd); }
+.inc-banner.ro b { color: var(--text); font-weight: 800; }
+.inc-banner.pending { background: var(--inc-pend-bg); color: var(--inc-pend); }
+.inc-banner.review { background: var(--ok-bg); color: var(--ok); }
+.inc-banner.review.bad { background: var(--new-bg); color: var(--new); }
+.inc-banner-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 8px; }
+.inc-pending-banner { appearance: none; width: 100%; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 14px; background: var(--inc-pend-bg); color: var(--inc-pend); padding: 12px 14px; margin-bottom: 10px; font-size: 14px; font-weight: 800; cursor: pointer; text-align: left; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04); }
+.inc-pending-banner:active { transform: scale(0.995); }
+.inc-pb-chev { margin-left: auto; font-size: 18px; font-weight: 600; line-height: 1; opacity: 0.8; }
+.inc-inp:disabled, .inc-st-btn:disabled, .inc-add-btn:disabled, .inc-done-toggle:disabled { opacity: 0.55; cursor: default; }
+.inc-eyebrow.nocap { text-transform: none; letter-spacing: 0.01em; }
+.inc-reason-note { font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.45; margin: 10px 0; }
+.inc-reason-input { width: 100%; min-height: 86px; resize: vertical; }
+.inc-reason-err { color: var(--new); font-size: 12px; font-weight: 700; margin-top: 6px; }
+.inc-reason-warn { font-size: 11.5px; font-weight: 700; color: var(--warn); margin-top: 8px; line-height: 1.4; }
+.inc-reason-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 12px; }
+.inc-reason-actions .btn { min-height: 46px; }
+.inc-plist { display: flex; flex-direction: column; gap: 10px; }
+.inc-pcard { border-radius: 16px; padding: 12px; background: var(--ground); }
+.inc-pcard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.inc-pcard-id { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.inc-pcard-id b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+.inc-pcard-id span { font-size: 11.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inc-pcard-meta { font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+.inc-pcard-sec { margin-top: 9px; }
+.inc-pcard-sec .inc-eyebrow { display: block; margin-bottom: 4px; }
+.inc-pcard-reason { font-size: 13px; font-weight: 600; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.inc-diff-list { display: flex; flex-direction: column; gap: 4px; }
+.inc-diff-row { font-size: 12.5px; font-weight: 600; line-height: 1.4; padding: 6px 8px; border-radius: 9px; background: var(--card); overflow-wrap: anywhere; }
+.inc-diff-row b { font-weight: 800; }
+.inc-diff-old { color: var(--quiet); }
+.inc-diff-arrow { color: var(--faint); margin: 0 2px; }
+.inc-diff-new { color: var(--inc-blue); font-weight: 800; }
+.inc-diff-row.add .inc-diff-new { color: var(--ok); }
+.inc-diff-row.del .inc-diff-old { color: var(--new); text-decoration: line-through; }
+.inc-pcard-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+.inc-rej-btn, .inc-app-btn { appearance: none; border: 0; height: 44px; border-radius: 12px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.inc-rej-btn { background: var(--new-bg); color: var(--new); }
+.inc-app-btn { background: var(--key); color: var(--on-key); }
+.inc-rej-btn:disabled, .inc-app-btn:disabled { opacity: 0.55; }
+.inc-empty-p { padding: 18px 4px; text-align: center; color: var(--quiet); font-size: 13px; line-height: 1.5; }
 body.inc-calc-open .top-header,
 body.inc-calc-open .date-nav,
 body.inc-calc-open #tab-bar,
@@ -2042,6 +2099,7 @@ body.inc-calc-open .inc-switch { display: none !important; }
 
   <!-- INCEN VIEW (Owner / Manager only) -->
   <section id="view-incen" style="display:none">
+    <div id="inc-pending-banner" style="display:none"></div>
     <div class="inc-switch" role="tablist" aria-label="Incentive view">
       <button id="inc-sub-rooms" type="button" class="active">Daily Rooms</button>
       <button id="inc-sub-ledger" type="button">Staff Ledger</button>
@@ -2342,6 +2400,11 @@ let incenAllView = null;         // cached All Staff month data for live search 
 let incenStaffReady = false;     // /config/staffList loaded
 let incenMgrReady = false;       // /config/managerList loaded
 let pendingLeaveIncen = null;    // tab view to switch to after popping Incen layers
+let incenEditRequests = {};      // /aplusReport/incentiveEditRequests — manager edit requests + review status
+let incenEditReqUnsub = null;
+let incenReason = null;          // open Reason-for-edit sheet state
+let incenPendingOpen = false;    // Owner Pending Edits sheet open
+let incenReqBusy = false;        // Approve / Reject / Submit write in flight
 
 const $ = id => document.getElementById(id);
 
@@ -2713,7 +2776,12 @@ function logoutLocal() {
   stopStockFeed();
   if (unsubChatRead) { try { unsubChatRead(); } catch (e) {} unsubChatRead = null; }
   if (incenSplitsUnsub) { try { incenSplitsUnsub(); } catch (e) {} incenSplitsUnsub = null; }
+  if (incenEditReqUnsub) { try { incenEditReqUnsub(); } catch (e) {} incenEditReqUnsub = null; }
   incenSplits = {};
+  incenEditRequests = {};
+  incenReason = null;
+  incenPendingOpen = false;
+  incenReqBusy = false;
   incenRecords = null;
   incenRecordsAt = 0;
   incenLoading = false;
@@ -3020,6 +3088,8 @@ function closeModal() {
   activeTarget = null;
   settingsOpen = false;
   notifyOpen = false;
+  incenReason = null;
+  incenPendingOpen = false;
 }
 function refreshModalIfOpen() {
   if (activeTarget) refreshModal();
@@ -4977,6 +5047,136 @@ function incenSplitStatus(date, key) {
   if (!sp) return 'notstarted';
   return sp.status === 'done' ? 'done' : 'progress';
 }
+/* ---------- Incen edit permission, edit requests & owner approval (v5) ---------- */
+// Who entered a saved room: createdBy/createdByName on new splits; older splits that
+// only have updatedBy/updatedByName fall back to those.
+function incenEditOwnerOf(sp) {
+  if (!sp) return { id: '', name: '' };
+  return {
+    id: String(sp.createdBy || sp.updatedBy || ''),
+    name: String(sp.createdByName || sp.updatedByName || '')
+  };
+}
+// Room edit mode for the signed-in user:
+//   new         — no saved split yet: Owner / Manager can save
+//   owner       — Owner on a saved room: direct save, no approval
+//   manager-own — Manager who entered it: Request Edit (approval flow)
+//   readonly    — Manager on a room entered by someone else
+function incenRoomPerm(sp) {
+  if (!sp) return { mode: 'new', owner: null };
+  const o = incenEditOwnerOf(sp);
+  if (me && me.role === 'owner') return { mode: 'owner', owner: o };
+  if (me && me.role === 'manager' && o.id && o.id === me.id) return { mode: 'manager-own', owner: o };
+  return { mode: 'readonly', owner: o };
+}
+function incenEntryReadOnly() {
+  if (!incenDraft) return false;
+  const sp = incenSplitFor(incenDraft.rec.date, incenDraft.key);
+  return incenRoomPerm(sp).mode === 'readonly';
+}
+function incenEditRequestsList() {
+  const reqs = incenEditRequests || {};
+  const out = [];
+  Object.keys(reqs).forEach(id => {
+    const r = reqs[id];
+    if (!r || typeof r !== 'object') return;
+    out.push(Object.assign({ id }, r));
+  });
+  out.sort((a, b) => (Number(a.requestedAt) || 0) - (Number(b.requestedAt) || 0));
+  return out;
+}
+function incenPendingRequests() {
+  return incenEditRequestsList().filter(r => r.status === 'pending');
+}
+function incenPendingRequestFor(date, key) {
+  const list = incenPendingRequests().filter(r => r.date === date && r.recordKey === key);
+  return list.length ? list[list.length - 1] : null;
+}
+function incenLastReviewFor(date, key, uid) {
+  const list = incenEditRequestsList().filter(r => r.date === date && r.recordKey === key &&
+    (r.status === 'approved' || r.status === 'rejected') && (!uid || r.requestedBy === uid));
+  return list.length ? list[list.length - 1] : null;
+}
+const INCEN_DIFF_CATS = [['coke', 'Coke'], ['beer', 'Beer'], ['food', 'Food'], ['sel1', 'Sel1']];
+function incenStaffNums(sv) {
+  const o = sv && typeof sv === 'object' ? sv : {};
+  const out = {};
+  INCEN_DIFF_CATS.forEach(x => { out[x[0]] = Number(o[x[0]]) || 0; });
+  return out;
+}
+function incenStatusLabel(st) { return st === 'done' ? 'Done' : 'In progress'; }
+// Clean Before → After diff: only changed staff / categories, plus added / removed staff.
+// A staff row that is absent before and all zero after (auto Booking card) is not a change.
+function incenEditDiff(before, after) {
+  const b = before || {}, a = after || {};
+  const rows = [];
+  const bs = b.staff && typeof b.staff === 'object' ? b.staff : {};
+  const as = a.staff && typeof a.staff === 'object' ? a.staff : {};
+  const names = [];
+  Object.keys(bs).forEach(n => { if (names.indexOf(n) < 0) names.push(n); });
+  Object.keys(as).forEach(n => { if (names.indexOf(n) < 0) names.push(n); });
+  names.forEach(name => {
+    const inB = Object.prototype.hasOwnProperty.call(bs, name);
+    const inA = Object.prototype.hasOwnProperty.call(as, name);
+    const bv = incenStaffNums(bs[name]);
+    const av = incenStaffNums(as[name]);
+    const bParts = INCEN_DIFF_CATS.filter(x => bv[x[0]] > 0).map(x => x[1] + ' ' + inr(bv[x[0]]));
+    const aParts = INCEN_DIFF_CATS.filter(x => av[x[0]] > 0).map(x => x[1] + ' ' + inr(av[x[0]]));
+    if (!inB) {
+      if (!aParts.length) return;
+      rows.push({ kind: 'add', staff: name, parts: aParts.join(' · ') });
+      return;
+    }
+    if (!inA) {
+      if (!bParts.length) return;
+      rows.push({ kind: 'del', staff: name, parts: bParts.join(' · ') });
+      return;
+    }
+    INCEN_DIFF_CATS.forEach(x => {
+      if (bv[x[0]] !== av[x[0]]) {
+        rows.push({ kind: 'chg', staff: name, catLabel: x[1], before: bv[x[0]], after: av[x[0]] });
+      }
+    });
+  });
+  const bst = b.status === 'done' ? 'done' : 'progress';
+  const ast = a.status === 'done' ? 'done' : 'progress';
+  if (bst !== ast) rows.push({ kind: 'status', before: incenStatusLabel(bst), after: incenStatusLabel(ast) });
+  return rows;
+}
+function incenDiffHtml(rows) {
+  return rows.map(r => {
+    if (r.kind === 'add') return `<div class="inc-diff-row add"><b>${esc(r.staff)}</b> · added <span class="inc-diff-new">${esc(r.parts)}</span></div>`;
+    if (r.kind === 'del') return `<div class="inc-diff-row del"><b>${esc(r.staff)}</b> · removed <span class="inc-diff-old">${esc(r.parts)}</span></div>`;
+    if (r.kind === 'status') return `<div class="inc-diff-row chg"><b>Status</b> <span class="inc-diff-old">${esc(r.before)}</span> <span class="inc-diff-arrow">→</span> <span class="inc-diff-new">${esc(r.after)}</span></div>`;
+    return `<div class="inc-diff-row chg"><b>${esc(r.staff)}</b> · ${esc(r.catLabel)} <span class="inc-diff-old">${esc(inr(r.before))}</span> <span class="inc-diff-arrow">→</span> <span class="inc-diff-new">${esc(inr(r.after))}</span></div>`;
+  }).join('');
+}
+function incenReqTime(ts) {
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
+      .format(new Date(Number(ts) || Date.now()));
+  } catch (e) { return ''; }
+}
+function incenDraftSnapshot() {
+  const staffOut = {};
+  incenDraft.rows.forEach(r => {
+    staffOut[r.name] = { coke: incenToNum(r.coke), beer: incenToNum(r.beer), food: incenToNum(r.food), sel1: incenToNum(r.sel1) };
+  });
+  return { status: incenDraft.markDone ? 'done' : 'progress', staff: staffOut };
+}
+function incenSavedSnapshot(sp) {
+  const staffOut = {};
+  const st = (sp && sp.staff && typeof sp.staff === 'object') ? sp.staff : {};
+  Object.keys(st).forEach(n => {
+    const sv = st[n] || {};
+    staffOut[n] = { coke: Number(sv.coke) || 0, beer: Number(sv.beer) || 0, food: Number(sv.food) || 0, sel1: Number(sv.sel1) || 0 };
+  });
+  return { status: sp && sp.status === 'done' ? 'done' : 'progress', staff: staffOut };
+}
+function incenPendingCount() {
+  if (!me || me.role !== 'owner') return 0;
+  return incenPendingRequests().length;
+}
 function incenDateList(date) {
   const out = [];
   const r = incenRecords || {};
@@ -4997,6 +5197,14 @@ function ensureIncenSplitsListener() {
   incenSplitsUnsub = onValue(ref(db, `${ROOT}/incentiveSplits`), snap => {
     incenSplits = snap.val() || {};
     if (currentView === 'incen') renderIncen();
+  }, handleListenError);
+}
+function ensureIncenEditReqListener() {
+  if (incenEditReqUnsub || !canAccessIncen()) return;
+  incenEditReqUnsub = onValue(ref(db, `${ROOT}/incentiveEditRequests`), snap => {
+    incenEditRequests = snap.val() || {};
+    if (currentView === 'incen') renderIncen();
+    if (incenPendingOpen) refreshIncenPendingSheet();
   }, handleListenError);
 }
 function ensureIncenConfig() {
@@ -5035,12 +5243,14 @@ function ensureIncenRecords(force) {
 function ensureIncenData(force) {
   if (!canAccessIncen()) return;
   ensureIncenSplitsListener();
+  ensureIncenEditReqListener();
   ensureIncenConfig();
   ensureIncenRecords(force);
 }
 function incenRoomCardHtml(key, rec) {
   const st = incenSplitStatus(rec.date, key);
   const pill = st === 'done' ? '<span class="inc-pill ok">Done ✓</span>' : st === 'progress' ? '<span class="inc-pill warn">In progress</span>' : '<span class="inc-pill neutral">Not started</span>';
+  const pendPill = incenPendingRequestFor(rec.date, key) ? '<span class="inc-pill pending">Pending approval</span>' : '';
   const bookers = (rec.bookers || []).filter(Boolean);
   const sel1 = (rec.staff || []).filter(Boolean).length;
   const sel2 = (rec.staff2 || []).filter(Boolean).length;
@@ -5062,7 +5272,7 @@ function incenRoomCardHtml(key, rec) {
   return `<button type="button" class="inc-room" data-key="${esc(key)}">
       <div class="inc-room-top">
         <div class="inc-room-id"><b>${esc(String(rec.room == null ? '' : rec.room))}</b><span>${esc(bookers.length ? bookers.join(' / ') : '—')}</span></div>
-        ${pill}
+        <div class="inc-room-pills">${pendPill}${pill}</div>
       </div>
       <div class="inc-room-sub">${bits.join('')}</div>
       ${chips}
@@ -5157,21 +5367,22 @@ function incenReceiptHtml(rec) {
   h += '</div>';
   return h;
 }
-function incenStaffRowHtml(r) {
+function incenStaffRowHtml(r, readonly) {
   const av = esc(String(r.name || '?').slice(0, 1).toUpperCase());
   const tagCls = r.tag === 'Sel1' ? ' s1' : (r.tag === 'Booking' ? ' bk' : '');
+  const dis = readonly ? ' disabled' : '';
   const box = (label, k) => {
     const v = r[k] == null ? '' : String(r[k]);
     const auto = k === 'sel1' && r.tag === 'Sel1' && v === '200';
-    return `<div class="inc-box${auto ? ' auto' : ''}"><span class="bl">${label}</span><input class="inc-inp" data-st="${esc(r.name)}" data-k="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" value="${esc(v)}" placeholder="–" aria-label="${esc(r.name + ' ' + label)}"></div>`;
+    return `<div class="inc-box${auto ? ' auto' : ''}"><span class="bl">${label}</span><input class="inc-inp" data-st="${esc(r.name)}" data-k="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" value="${esc(v)}" placeholder="–" aria-label="${esc(r.name + ' ' + label)}"${dis}></div>`;
   };
   return `<div class="inc-card inc-st" data-st="${esc(r.name)}">
       <div class="inc-st-top">
         <div class="inc-av">${av}</div>
         <div class="inc-nm">${esc(r.name)}</div>
         <span class="inc-tag${tagCls}">${esc(r.tag)}</span>
-        <button class="inc-st-btn calc" data-act="calc" data-st="${esc(r.name)}" type="button">Calc</button>
-        <button class="inc-st-btn del" data-act="del" data-st="${esc(r.name)}" type="button" aria-label="Remove ${esc(r.name)}">×</button>
+        <button class="inc-st-btn calc" data-act="calc" data-st="${esc(r.name)}" type="button"${dis}>Calc</button>
+        <button class="inc-st-btn del" data-act="del" data-st="${esc(r.name)}" type="button" aria-label="Remove ${esc(r.name)}"${dis}>×</button>
       </div>
       <div class="inc-st-inputs">${box('Coke', 'coke')}${box('Beer', 'beer')}${box('Food', 'food')}${box('Sel1', 'sel1')}</div>
     </div>`;
@@ -5283,6 +5494,11 @@ function renderIncenEntry() {
   if (!d) { host.innerHTML = ''; return; }
   incenEnsureBookingRows(d);
   const rec = d.rec;
+  const splitNow = incenSplitFor(rec.date, d.key);
+  const perm = incenRoomPerm(splitNow);
+  const readonly = perm.mode === 'readonly';
+  const managerOwn = perm.mode === 'manager-own';
+  const pendingReq = incenPendingRequestFor(rec.date, d.key);
   const bookers = (rec.bookers || []).filter(Boolean);
   const bk = incenBookingShares(rec, incenManagerList);
   const bkTotal = Object.values(bk).reduce((a, b) => a + b, 0);
@@ -5299,22 +5515,37 @@ function renderIncenEntry() {
       </div>
       <span class="inc-pill neutral">${esc(incenPaySummary(rec))}</span>
     </div>`;
+  if (readonly) {
+    h += `<div class="inc-banner ro" id="inc-readonly-banner"><span class="inc-banner-dot"></span><span>Read only · Entered by <b>${esc(perm.owner && perm.owner.name ? perm.owner.name : 'Unknown')}</b></span></div>`;
+  }
+  if (pendingReq) {
+    h += `<div class="inc-banner pending" id="inc-pending-badge"><span class="inc-banner-dot"></span><span>Pending approval</span></div>`;
+  }
+  if (managerOwn && !pendingReq) {
+    const lastRv = incenLastReviewFor(rec.date, d.key, me && me.id);
+    if (lastRv) {
+      const ok = lastRv.status === 'approved';
+      h += `<div class="inc-banner review${ok ? '' : ' bad'}" id="inc-review-badge"><span class="inc-banner-dot"></span><span>Last edit request: ${ok ? 'Approved' : 'Rejected'}${lastRv.reviewedAt ? ' · ' + esc(incenReqTime(lastRv.reviewedAt)) : ''}</span></div>`;
+    }
+  }
   h += incenReceiptHtml(rec);
-  h += `<div class="inc-split-label"><span class="inc-eyebrow">STAFF SPLIT</span><span class="inc-split-hint">Tap a box → phone number pad</span></div>`;
+  h += `<div class="inc-split-label"><span class="inc-eyebrow">STAFF SPLIT</span><span class="inc-split-hint">${readonly ? 'Read only' : 'Tap a box → phone number pad'}</span></div>`;
   h += `<div class="inc-st-list">`;
   if (!d.rows.length) {
-    h += `<div class="inc-card inc-empty" style="padding:18px 12px">No Sel1 / Sel2 staff on this room. Tap + Add other staff.</div>`;
+    h += `<div class="inc-card inc-empty" style="padding:18px 12px">No Sel1 / Sel2 staff on this room.${readonly ? '' : ' Tap + Add other staff.'}</div>`;
   }
-  d.rows.forEach(r => { h += incenStaffRowHtml(r); });
-  h += `<button class="inc-add-btn" id="inc-add" type="button">${incenPickOpen ? '− Close staff list' : '+ Add other staff'}</button>`;
-  if (incenPickOpen) h += incenPickHtml();
+  d.rows.forEach(r => { h += incenStaffRowHtml(r, readonly); });
+  h += `<button class="inc-add-btn" id="inc-add" type="button"${readonly ? ' disabled' : ''}>${incenPickOpen && !readonly ? '− Close staff list' : '+ Add other staff'}</button>`;
+  if (incenPickOpen && !readonly) h += incenPickHtml();
   h += `</div>`;
   h += `<div class="inc-card inc-entered"><span>ENTERED TOTAL</span><b id="inc-total">${esc(inr(incenEnteredTotal(d)))}</b></div>`;
+  const saveLabel = incenSaving ? 'Saving…' : (managerOwn ? 'Request Edit' : 'Save Room');
+  const saveHint = readonly ? 'Only the original enterer or the Owner can change this room' : (managerOwn ? 'Sends an edit request for approval' : "Saves to each staff's daily ledger");
   h += `<div class="inc-foot">
       <div class="inc-rule-hint">Sel1 = 200 auto · Sel2 = 0 · Tap Calc for tough math</div>
-      <button class="inc-done-toggle" id="inc-done" type="button" aria-pressed="${d.markDone ? 'true' : 'false'}"><span>Mark as Done ✓</span><span class="box2">✓</span></button>
-      <button class="inc-save" id="inc-save" type="button"${incenSaving ? ' disabled' : ''}>${incenSaving ? 'Saving…' : 'Save Room'}</button>
-      <div class="inc-save-hint">Saves to each staff's daily ledger</div>
+      <button class="inc-done-toggle" id="inc-done" type="button" aria-pressed="${d.markDone ? 'true' : 'false'}"${readonly ? ' disabled' : ''}><span>Mark as Done ✓</span><span class="box2">✓</span></button>
+      <button class="inc-save" id="inc-save" type="button"${incenSaving ? ' disabled' : ''}${readonly ? ' disabled' : ''}>${saveLabel}</button>
+      <div class="inc-save-hint">${esc(saveHint)}</div>
     </div>`;
   host.innerHTML = h;
 }
@@ -5551,20 +5782,33 @@ function leaveIncenLayersToTab() {
 async function saveIncenRoom() {
   if (!canAccessIncen() || !incenDraft || !incenRoomKey || incenSaving) return;
   const rec = incenDraft.rec;
-  const staffOut = {};
-  incenDraft.rows.forEach(r => {
-    staffOut[r.name] = { coke: incenToNum(r.coke), beer: incenToNum(r.beer), food: incenToNum(r.food), sel1: incenToNum(r.sel1) };
-  });
-  const status = incenDraft.markDone ? 'done' : 'progress';
+  const existing = incenSplitFor(rec.date, incenRoomKey);
+  const perm = incenRoomPerm(existing);
+  if (perm.mode === 'readonly') return;
+  if (perm.mode === 'manager-own') { openIncenEditReason(); return; }
+  const snapshot = incenDraftSnapshot();
+  const staffOut = snapshot.staff;
+  const status = snapshot.status;
+  const now = Date.now();
   const payload = {
     status,
-    updatedAt: Date.now(),
+    updatedAt: now,
     updatedBy: me.id,
     updatedByName: me.name,
     room: String(rec.room),
     floor: incenFloorOf(rec.room),
     staff: staffOut
   };
+  if (existing) {
+    // Keep the original enterer forever; Owner edits only change updatedBy / updatedAt / approved fields.
+    payload.createdBy = existing.createdBy || existing.updatedBy || me.id;
+    payload.createdByName = existing.createdByName || existing.updatedByName || me.name;
+    payload.createdAt = existing.createdAt || existing.updatedAt || now;
+  } else {
+    payload.createdBy = me.id;
+    payload.createdByName = me.name;
+    payload.createdAt = now;
+  }
   incenSaving = true;
   const btn = $('inc-save');
   if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
@@ -5578,6 +5822,210 @@ async function saveIncenRoom() {
   }
   incenSaving = false;
   if (currentView === 'incen') renderIncen();
+}
+/* ---------- Manager edit request: Reason sheet (never writes incentiveSplits) ---------- */
+function openIncenEditReason() {
+  if (!canAccessIncen() || !incenDraft || !incenRoomKey) return;
+  const rec = incenDraft.rec;
+  const existing = incenSplitFor(rec.date, incenRoomKey);
+  const perm = incenRoomPerm(existing);
+  if (perm.mode !== 'manager-own' || !existing) return;
+  const before = incenSavedSnapshot(existing);
+  const after = incenDraftSnapshot();
+  const diff = incenEditDiff(before, after);
+  if (!diff.length) { showToast('No changes to request'); return; }
+  const pending = incenPendingRequestFor(rec.date, incenRoomKey);
+  incenReason = { key: incenRoomKey, date: rec.date, room: String(rec.room), pending: !!pending };
+  const bookers = (rec.bookers || []).filter(Boolean);
+  const box = openPlain('Edit request', `${String(rec.room)} · ${bookers.length ? bookers.join(' / ') : '—'} · ${incenPaySummary(rec)}`);
+  box.innerHTML = `<div class="inc-pcard">
+      <div class="inc-pcard-top">
+        <div class="inc-pcard-id"><b>Room ${esc(String(rec.room))}</b><span>${esc(rec.date)}</span></div>
+        <span class="inc-pill pending">Pending approval</span>
+      </div>
+      <div class="inc-pcard-sec" style="margin-top:6px">
+        <div class="inc-eyebrow nocap">Before → After</div>
+        <div class="inc-diff-list">${incenDiffHtml(diff)}</div>
+      </div>
+    </div>
+    <div class="inc-reason-note">The saved room stays unchanged until this request is approved.</div>
+    <label class="field-label" for="inc-reason-input">Reason for edit</label>
+    <textarea id="inc-reason-input" class="note-input inc-reason-input" rows="3" placeholder="Why does this room need a change?" maxlength="500" autocomplete="off"></textarea>
+    <div class="inc-reason-err" id="inc-reason-err" style="display:none">Reason is required.</div>
+    <div class="inc-reason-actions">
+      <button class="btn btn-ghost" id="inc-reason-cancel" type="button">Cancel</button>
+      <button class="btn btn-primary" id="inc-reason-submit" type="button" disabled>Submit Edit Request</button>
+    </div>
+    ${pending ? '<div class="inc-reason-warn">A pending request already exists for this room. Submitting replaces it.</div>' : ''}`;
+}
+async function submitIncenEditRequest() {
+  if (!canAccessIncen() || !incenReason || !incenDraft || incenReqBusy) return;
+  const st = incenReason;
+  const input = $('inc-reason-input');
+  const reason = String((input ? input.value : '') || '').trim();
+  if (!reason) {
+    const err = $('inc-reason-err');
+    if (err) err.style.display = '';
+    if (input) { try { input.focus(); } catch (e) {} }
+    return;
+  }
+  const rec = incenDraft.rec;
+  const existing = incenSplitFor(rec.date, st.key);
+  const perm = incenRoomPerm(existing);
+  if (!existing || perm.mode !== 'manager-own') { showToast('This room cannot be edited'); return; }
+  const before = incenSavedSnapshot(existing);
+  const after = incenDraftSnapshot();
+  const diff = incenEditDiff(before, after);
+  if (!diff.length) { incenReason = null; dismissModal(); showToast('No changes to request'); return; }
+  incenReqBusy = true;
+  const btn = $('inc-reason-submit');
+  if (btn) { btn.disabled = true; btn.textContent = 'Submitting…'; }
+  try {
+    const pending = incenPendingRequestFor(rec.date, st.key);
+    const reqId = pending ? pending.id : push(ref(db, `${ROOT}/incentiveEditRequests`)).key;
+    const req = {
+      id: reqId,
+      status: 'pending',
+      date: st.date,
+      recordKey: st.key,
+      room: String(rec.room),
+      floor: incenFloorOf(rec.room),
+      requestedBy: me.id,
+      requestedByName: me.name,
+      requestedAt: Date.now(),
+      reason: reason,
+      before: before,
+      after: after
+    };
+    await set(ref(db, `${ROOT}/incentiveEditRequests/${reqId}`), req);
+    incenReqBusy = false;
+    incenReason = null;
+    dismissModal();
+    // Show the saved (unchanged) values again with the Pending approval badge.
+    if (incenDraft && incenRoomKey === st.key && incenRecords && incenRecords[st.key]) {
+      incenDraft = buildIncenDraft(st.key, incenRecords[st.key]);
+    }
+    if (currentView === 'incen') renderIncen();
+    showToast('Edit request submitted. Changes take a short time to apply.');
+  } catch (e) {
+    console.error(e);
+    incenReqBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Submit Edit Request'; }
+    showToast('Request failed — try again');
+  }
+}
+/* ---------- Owner: Pending Edits banner + review sheet ---------- */
+function renderIncenPendingBanner() {
+  const host = $('inc-pending-banner');
+  if (!host) return;
+  const n = incenPendingCount();
+  const show = n > 0 && currentView === 'incen' && !incenRoomKey && !incenCalc;
+  host.style.display = show ? '' : 'none';
+  if (!show) { host.innerHTML = ''; return; }
+  host.innerHTML = `<button type="button" class="inc-pending-banner" id="inc-pending-btn">
+      <span class="inc-banner-dot"></span>
+      <span>Pending Edits (${n})</span>
+      <span class="inc-pb-chev">›</span>
+    </button>`;
+}
+function incenPendingCardHtml(r) {
+  const diff = incenEditDiff(r.before, r.after);
+  const diffHtml = diff.length ? incenDiffHtml(diff) : '<div class="inc-diff-row">No amount changes</div>';
+  const floor = r.floor || incenFloorOf(r.room);
+  return `<div class="inc-pcard" data-req="${esc(r.id)}">
+      <div class="inc-pcard-top">
+        <div class="inc-pcard-id"><b>Room ${esc(String(r.room == null ? '' : r.room))}</b><span>${esc(String(r.date || ''))}${floor ? ' · ' + esc(floor.toUpperCase()) : ''}</span></div>
+        <span class="inc-pill pending">Pending</span>
+      </div>
+      <div class="inc-pcard-meta">Requested by ${esc(r.requestedByName || r.requestedBy || 'Unknown')} · ${esc(incenReqTime(r.requestedAt))}</div>
+      <div class="inc-pcard-sec">
+        <div class="inc-eyebrow nocap">Reason:</div>
+        <div class="inc-pcard-reason">${esc(r.reason || '—')}</div>
+      </div>
+      <div class="inc-pcard-sec">
+        <div class="inc-eyebrow nocap">Before → After</div>
+        <div class="inc-diff-list">${diffHtml}</div>
+      </div>
+      <div class="inc-pcard-actions">
+        <button type="button" class="inc-rej-btn" data-inc-reject="${esc(r.id)}"${incenReqBusy ? ' disabled' : ''}>Reject</button>
+        <button type="button" class="inc-app-btn" data-inc-approve="${esc(r.id)}"${incenReqBusy ? ' disabled' : ''}>Approve</button>
+      </div>
+    </div>`;
+}
+function incenPendingSheetBodyHtml() {
+  const list = incenPendingRequests();
+  if (!list.length) return `<div class="inc-empty-p">No pending edit requests.</div>`;
+  return `<div class="inc-plist">${list.map(incenPendingCardHtml).join('')}</div>`;
+}
+function openIncenPendingSheet() {
+  if (!me || me.role !== 'owner') return;
+  incenPendingOpen = true;
+  const box = openPlain(`Pending Edits (${incenPendingRequests().length})`, 'Manager edit requests · review changes before applying');
+  box.innerHTML = incenPendingSheetBodyHtml();
+}
+function refreshIncenPendingSheet() {
+  if (!incenPendingOpen) return;
+  if (!me || me.role !== 'owner' || !$('modal-backdrop').classList.contains('open') || $('m-plain').style.display === 'none') {
+    incenPendingOpen = false;
+    return;
+  }
+  $('m-title').textContent = `Pending Edits (${incenPendingRequests().length})`;
+  $('m-plain').innerHTML = incenPendingSheetBodyHtml();
+}
+async function reviewIncenEditRequest(reqId, approve) {
+  if (!me || me.role !== 'owner' || incenReqBusy) return;
+  const reqs = incenEditRequests || {};
+  const req = reqs[reqId];
+  if (!req || req.status !== 'pending') return;
+  incenReqBusy = true;
+  refreshIncenPendingSheet();
+  const now = Date.now();
+  try {
+    if (approve) {
+      const orig = incenSplitFor(req.date, req.recordKey);
+      const after = req.after || {};
+      const staffOut = {};
+      const st = after.staff && typeof after.staff === 'object' ? after.staff : {};
+      Object.keys(st).forEach(n => {
+        const sv = st[n] || {};
+        staffOut[n] = { coke: Number(sv.coke) || 0, beer: Number(sv.beer) || 0, food: Number(sv.food) || 0, sel1: Number(sv.sel1) || 0 };
+      });
+      const room = String(req.room != null ? req.room : (orig && orig.room != null ? orig.room : ''));
+      const payload = {
+        status: after.status === 'done' ? 'done' : 'progress',
+        updatedAt: now,
+        updatedBy: req.requestedBy || (orig && orig.updatedBy) || me.id,
+        updatedByName: req.requestedByName || (orig && orig.updatedByName) || me.name,
+        room,
+        floor: req.floor || (orig && orig.floor) || incenFloorOf(room),
+        staff: staffOut,
+        createdBy: (orig && orig.createdBy) || (orig && orig.updatedBy) || req.requestedBy || me.id,
+        createdByName: (orig && orig.createdByName) || (orig && orig.updatedByName) || req.requestedByName || me.name,
+        createdAt: (orig && orig.createdAt) || (orig && orig.updatedAt) || Number(req.requestedAt) || now,
+        approvedBy: me.id,
+        approvedByName: me.name,
+        approvedAt: now
+      };
+      await set(ref(db, `${ROOT}/incentiveSplits/${req.date}/${req.recordKey}`), payload);
+    }
+    await update(ref(db, `${ROOT}/incentiveEditRequests/${reqId}`), {
+      status: approve ? 'approved' : 'rejected',
+      reviewedBy: me.id,
+      reviewedByName: me.name,
+      reviewedAt: now
+    });
+    incenReqBusy = false;
+    const left = incenPendingRequests().filter(r => r.id !== reqId).length;
+    if (currentView === 'incen') renderIncen();
+    if (left === 0) { incenPendingOpen = false; dismissModal(); }
+    else refreshIncenPendingSheet();
+    showToast(approve ? 'Edit approved · changes applied' : 'Edit request rejected');
+  } catch (e) {
+    console.error(e);
+    incenReqBusy = false;
+    refreshIncenPendingSheet();
+    showToast(approve ? 'Approve failed — try again' : 'Reject failed — try again');
+  }
 }
 function incenStaffOptions() {
   const set = new Set();
@@ -5919,6 +6367,7 @@ function renderIncen() {
     if (host) host.style.display = 'none';
     return;
   }
+  renderIncenPendingBanner();
   const isRooms = incenView !== 'ledger';
   $('inc-sub-rooms').classList.toggle('active', isRooms);
   $('inc-sub-ledger').classList.toggle('active', !isRooms);
@@ -6182,6 +6631,10 @@ $('tab-stock').addEventListener('click', () => selectTab('stock'));
 $('tab-incen').addEventListener('click', () => selectTab('incen'));
 $('inc-sub-rooms').addEventListener('click', () => setIncenSub('rooms'));
 $('inc-sub-ledger').addEventListener('click', () => setIncenSub('ledger'));
+$('inc-pending-banner').addEventListener('click', e => {
+  const t = e.target;
+  if (t && t.closest && t.closest('#inc-pending-btn')) openIncenPendingSheet();
+});
 $('inc-rooms').addEventListener('click', e => {
   if (!canAccessIncen()) return;
   const t = e.target;
@@ -6196,6 +6649,7 @@ $('inc-entry').addEventListener('click', e => {
   const t = e.target;
   if (!t || !t.closest) return;
   if (t.closest('#inc-back')) { closeIncenRoom(); return; }
+  if (incenEntryReadOnly()) return;
   const calcBtn = t.closest('[data-act="calc"]');
   if (calcBtn) { openIncenCalc(calcBtn.getAttribute('data-st'), 'coke'); return; }
   const delBtn = t.closest('[data-act="del"]');
@@ -6234,6 +6688,7 @@ $('inc-entry').addEventListener('input', e => {
     return;
   }
   if (t.classList && t.classList.contains('inc-inp')) {
+    if (incenEntryReadOnly()) return;
     const nm = t.getAttribute('data-st'), k = t.getAttribute('data-k');
     const clean = String(t.value || '').replace(/[^\d]/g, '').slice(0, 7);
     if (t.value !== clean) t.value = clean;
@@ -6324,6 +6779,27 @@ $('inc-calc').addEventListener('click', e => {
   const cat = t.closest('[data-ccat]');
   if (cat) { incenCalc.cat = cat.getAttribute('data-ccat'); renderIncenCalc(); return; }
   if (t.closest('#inc-apply')) { applyIncenCalc(); return; }
+});
+/* Shared sheet: Manager edit reason form + Owner pending edit review buttons */
+$('sheet-body').addEventListener('input', e => {
+  const t = e.target;
+  if (!t || t.id !== 'inc-reason-input') return;
+  const v = String(t.value || '');
+  if (incenReason) incenReason.reason = v;
+  const btn = $('inc-reason-submit');
+  if (btn) btn.disabled = !v.trim();
+  const err = $('inc-reason-err');
+  if (err && v.trim()) err.style.display = 'none';
+});
+$('sheet-body').addEventListener('click', e => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('#inc-reason-cancel')) { incenReason = null; dismissModal(); return; }
+  if (t.closest('#inc-reason-submit')) { submitIncenEditRequest(); return; }
+  const ap = t.closest('[data-inc-approve]');
+  if (ap) { reviewIncenEditRequest(ap.getAttribute('data-inc-approve'), true); return; }
+  const rj = t.closest('[data-inc-reject]');
+  if (rj) { reviewIncenEditRequest(rj.getAttribute('data-inc-reject'), false); return; }
 });
 $('stk-refresh').addEventListener('click', () => ensureStockFeed(true));
 $('stk-memo-add').addEventListener('click', () => openSlotModal(STOCK_MEMO_FLOOR, STOCK_MEMO_SLOT));
