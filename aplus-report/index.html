@@ -1668,12 +1668,18 @@ select.note-input { appearance: auto; }
   --inc-blue: #1A5CCF;
   --inc-blue-bg: #EAF1FF;
   --inc-line: #ECEEF2;
+  --inc-search-bg: #FFFFFF;
+  --inc-search-bd: #A5AEBD;
+  --inc-search-ic: #3F4654;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --inc-blue: #8AB4FF;
     --inc-blue-bg: rgba(58, 110, 220, 0.22);
     --inc-line: rgba(255, 255, 255, 0.08);
+    --inc-search-bg: #262A33;
+    --inc-search-bd: rgba(255, 255, 255, 0.40);
+    --inc-search-ic: #D2D7E0;
   }
 }
 .inc-switch { display: flex; background: var(--fill); border-radius: 13px; padding: 3px; margin-bottom: 12px; }
@@ -1840,9 +1846,14 @@ select.note-input { appearance: auto; }
 .inc-sort { display: flex; background: var(--fill); border-radius: 10px; padding: 3px; flex: 0 0 auto; }
 .inc-sort button { appearance: none; border: 0; background: transparent; color: var(--quiet); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 .inc-sort button.active { background: var(--card); color: var(--text); font-weight: 700; box-shadow: 0 1px 3px rgba(17, 18, 20, 0.08); }
-.inc-search { display: block; width: 100%; appearance: none; border: 0; background: var(--card); color: var(--text); font-size: 13.5px; font-weight: 600; padding: 11px 13px; border-radius: 12px; margin-bottom: 10px; outline: none; box-shadow: 0 1px 2px rgba(17, 18, 20, 0.06); }
-.inc-search::placeholder { color: var(--faint); font-weight: 500; }
-.inc-search:focus { box-shadow: inset 0 0 0 1.5px var(--key); }
+.inc-search-wrap { position: relative; margin-bottom: 10px; }
+.inc-search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; display: flex; align-items: center; justify-content: center; color: var(--inc-search-ic); pointer-events: none; }
+.inc-search-ico svg { width: 19px; height: 19px; display: block; }
+.inc-search { display: block; width: 100%; appearance: none; -webkit-appearance: none; border: 2px solid var(--inc-search-bd); background: var(--inc-search-bg); color: var(--text); font-size: 14px; font-weight: 600; height: 48px; line-height: 1.2; padding: 0 46px 0 42px; border-radius: 14px; outline: none; box-shadow: 0 1px 3px rgba(17, 18, 20, 0.08); transition: border-color 0.15s, box-shadow 0.15s; }
+.inc-search::placeholder { color: var(--quiet); font-weight: 500; opacity: 0.9; }
+.inc-search:focus { border-color: var(--inc-blue); box-shadow: 0 0 0 3px var(--inc-blue-bg); }
+.inc-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--fill); color: var(--text); font-size: 19px; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.inc-search-clear:active { transform: translateY(-50%) scale(0.94); }
 .inc-all-sum-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-bottom: 10px; }
 .inc-all-sum-l { min-width: 0; }
 .inc-all-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; color: var(--faint); text-transform: uppercase; margin-top: 4px; }
@@ -2306,7 +2317,7 @@ let incenPickQuery = '';
 let incenSaving = false;
 let incenLedgerStaff = '';       // '' = All Staff summary; name = personal ledger
 let incenLedgerMonth = '';
-let incenLedgerSort = 'total';   // 'total' (highest first) | 'az'
+let incenLedgerSort = 'az';      // 'az' (A–Z, default) | 'total' (highest first)
 let incenLedgerQuery = '';       // All Staff search box text
 let incenAllView = null;         // cached All Staff month data for live search filtering
 let incenStaffReady = false;     // /config/staffList loaded
@@ -2697,7 +2708,7 @@ function logoutLocal() {
   incenFloor = 'all';
   incenLedgerStaff = '';
   incenLedgerMonth = '';
-  incenLedgerSort = 'total';
+  incenLedgerSort = 'az';
   incenLedgerQuery = '';
   incenAllView = null;
   pendingLeaveIncen = null;
@@ -4932,9 +4943,9 @@ function incenPaySummary(rec) {
   const parts = [];
   ['cash', 'card', 'upi'].forEach(k => {
     const a = Number(rec && rec[k]) || 0;
-    if (a > 0) parts.push(k.toUpperCase() + ' ₹' + inr(a));
+    if (a > 0) parts.push(k.toUpperCase() + ' ' + inr(a));
   });
-  if (!parts.length) return rec && Number(rec.total) > 0 ? '₹' + inr(rec.total) : '—';
+  if (!parts.length) return rec && Number(rec.total) > 0 ? inr(rec.total) : '—';
   return parts.join(' + ');
 }
 function incenSplitFor(date, key) {
@@ -5022,7 +5033,7 @@ function incenRoomCardHtml(key, rec) {
   if (sel2) bits.push('<i>·</i><span>Sel2 ×' + sel2 + '</span>');
   if (/\bdue\b/i.test(String(rec.note || ''))) bits.push('<i>·</i><span><b>DUE</b></span>');
   else if (bookers.indexOf('WALKIN') >= 0) bits.push('<i>·</i><span>Walk-in</span>');
-  else if (bkTotal > 0) bits.push('<i>·</i><span><b>Booking ₹' + esc(inr(bkTotal)) + ' auto</b></span>');
+  else if (bkTotal > 0) bits.push('<i>·</i><span><b>Booking ' + esc(inr(bkTotal)) + ' auto</b></span>');
   const items = receiptModel(rec.note).all;
   let chips = '';
   if (items.length) {
@@ -5105,23 +5116,23 @@ function incenReceiptHtml(rec) {
     if (!rows.length) return '';
     let sum = 0, unpriced = 0;
     rows.forEach(r => { if (r.price != null) sum += r.qty * r.price; else unpriced++; });
-    const sub = unpriced === rows.length ? '—' : (unpriced ? '₹' + inr(sum) + ' +' : '₹' + inr(sum));
+    const sub = unpriced === rows.length ? '—' : (unpriced ? inr(sum) + ' +' : inr(sum));
     let s = `<div class="inc-rsec"><div class="inc-rsec-head"><span class="inc-rsec-name">${esc(title)}</span><span class="inc-rsec-sub">${sub}</span></div>`;
     rows.forEach(r => {
       const priced = r.price != null;
-      s += `<div class="inc-rrow"><span class="inc-rname">${esc(r.label)}</span><span class="inc-rqty"><b>${esc(String(r.qty))}</b>${priced ? ' × ₹' + inr(r.price) : ''}</span><span class="inc-ramt">${priced ? '₹' + inr(r.qty * r.price) : '—'}</span></div>`;
+      s += `<div class="inc-rrow"><span class="inc-rname">${esc(r.label)}</span><span class="inc-rqty"><b>${esc(String(r.qty))}</b>${priced ? ' × ' + inr(r.price) : ''}</span><span class="inc-ramt">${priced ? inr(r.qty * r.price) : '—'}</span></div>`;
     });
     s += '</div>';
     return s;
   };
   h += sec('JUICE / COKE', m.jc);
   if (m.jcEx.length) {
-    h += `<div class="inc-rex" style="padding:0 0 5px">${m.jcEx.map(r => `<b>${esc(r.label)}</b> ${esc(String(r.qty))}${r.price != null ? ' × ₹' + inr(r.price) + ' = ₹' + inr(r.qty * r.price) : ''}`).join(' · ')} · not for incentive</div>`;
+    h += `<div class="inc-rex" style="padding:0 0 5px">${m.jcEx.map(r => `<b>${esc(r.label)}</b> ${esc(String(r.qty))}${r.price != null ? ' × ' + inr(r.price) + ' = ' + inr(r.qty * r.price) : ''}`).join(' · ')} · not for incentive</div>`;
   }
   h += sec('BEER', m.beer);
   h += sec('FOOD', m.food);
   if (m.other.length) {
-    h += `<div class="inc-rfoot"><b>Not for incentive</b> · ${m.other.map(r => `${esc(r.label)} ${esc(String(r.qty))}${r.price != null ? ' × ₹' + inr(r.price) : ''}`).join(' · ')}</div>`;
+    h += `<div class="inc-rfoot"><b>Not for incentive</b> · ${m.other.map(r => `${esc(r.label)} ${esc(String(r.qty))}${r.price != null ? ' × ' + inr(r.price) : ''}`).join(' · ')}</div>`;
   }
   h += '</div>';
   return h;
@@ -5259,7 +5270,7 @@ function renderIncenEntry() {
   let bookingLine = 'No booking incentive';
   if (/\bdue\b/i.test(String(rec.note || ''))) bookingLine = 'DUE · no booking incentive yet';
   else if (bookers.indexOf('WALKIN') >= 0) bookingLine = 'Walk-in · no booking incentive';
-  else if (bkTotal > 0) bookingLine = 'Booking ₹' + inr(bkTotal) + ' auto → ' + bkNames.join(' / ');
+  else if (bkTotal > 0) bookingLine = 'Booking ' + inr(bkTotal) + ' auto → ' + bkNames.join(' / ');
   let h = `<div class="inc-entry-head">
       <button class="inc-back" id="inc-back" type="button" aria-label="Back">←</button>
       <div class="inc-entry-title">
@@ -5278,9 +5289,9 @@ function renderIncenEntry() {
   h += `<button class="inc-add-btn" id="inc-add" type="button">${incenPickOpen ? '− Close staff list' : '+ Add other staff'}</button>`;
   if (incenPickOpen) h += incenPickHtml();
   h += `</div>`;
-  h += `<div class="inc-card inc-entered"><span>ENTERED TOTAL</span><b id="inc-total">₹${esc(inr(incenEnteredTotal(d)))}</b></div>`;
+  h += `<div class="inc-card inc-entered"><span>ENTERED TOTAL</span><b id="inc-total">${esc(inr(incenEnteredTotal(d)))}</b></div>`;
   h += `<div class="inc-foot">
-      <div class="inc-rule-hint">Sel1 = ₹200 auto · Sel2 = ₹0 · Tap Calc for tough math</div>
+      <div class="inc-rule-hint">Sel1 = 200 auto · Sel2 = 0 · Tap Calc for tough math</div>
       <button class="inc-done-toggle" id="inc-done" type="button" aria-pressed="${d.markDone ? 'true' : 'false'}"><span>Mark as Done ✓</span><span class="box2">✓</span></button>
       <button class="inc-save" id="inc-save" type="button"${incenSaving ? ' disabled' : ''}>${incenSaving ? 'Saving…' : 'Save Room'}</button>
       <div class="inc-save-hint">Saves to each staff's daily ledger</div>
@@ -5316,9 +5327,9 @@ function renderIncenCalc() {
   const hasResult = c.result != null;
   let resInner;
   if (c.error) resInner = `<div class="res err">${c.error === 'div0' ? 'Cannot divide by zero' : 'Check the expression'}</div>`;
-  else if (hasResult) resInner = `<div class="res">₹${esc(inr2(c.result))}</div>`;
-  else if (val != null) resInner = `<div class="res">₹${esc(inr2(val))}</div>`;
-  else resInner = `<div class="res">${c.expr ? '—' : '₹0'}</div>`;
+  else if (hasResult) resInner = `<div class="res">${esc(inr(c.result))}</div>`;
+  else if (val != null) resInner = `<div class="res">${esc(inr(val))}</div>`;
+  else resInner = `<div class="res">${c.expr ? '—' : '0'}</div>`;
   const cats = INCEN_CATS.map(x => `<button type="button" data-ccat="${x.id}" class="${c.cat === x.id ? 'on' : ''}">${esc(x.label)}</button>`).join('');
   const pills = d.rows.map(r => `<button type="button" data-cst="${esc(r.name)}" class="${r.name === c.staff ? 'on' : ''}">${esc(r.name)}</button>`).join('');
   const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', 'C', '+', '='].map(k => {
@@ -5629,9 +5640,9 @@ function incenAllSelectRows() {
   return incenSortStaff(rows, incenLedgerSort);
 }
 function incenAllCardHtml(r) {
-  const sub = 'Booking ' + inr2(r.booking) + ' · Coke ' + inr2(r.coke) + ' · Beer ' + inr2(r.beer) + ' · Food ' + inr2(r.food) + ' · Sel1 ' + inr2(r.sel1);
+  const sub = 'Booking ' + inr(r.booking) + ' · Coke ' + inr(r.coke) + ' · Beer ' + inr(r.beer) + ' · Food ' + inr(r.food) + ' · Sel1 ' + inr(r.sel1);
   return `<button type="button" class="inc-sc" data-staff="${esc(r.name)}">
-      <div class="inc-sc-top"><span class="inc-sc-name">${esc(r.name)}</span><span class="inc-sc-amt${r.total > 0 ? '' : ' zero'}">₹${esc(inr2(r.total))}</span></div>
+      <div class="inc-sc-top"><span class="inc-sc-name">${esc(r.name)}</span><span class="inc-sc-amt${r.total > 0 ? '' : ' zero'}">${esc(inr(r.total))}</span></div>
       <div class="inc-sc-sub">${esc(sub)}</div>
     </button>`;
 }
@@ -5653,7 +5664,7 @@ function renderIncenAllStaff(host, month, months) {
   const byNorm = {};
   all.forEach(r => { byNorm[incenNormName(r.name)] = r; });
   // Names with records this month + the full staffList / managerList (dedup, no WALKIN)
-  // so the search box can also find people at ₹0.
+  // so the search box can also find people at 0.
   const pool = {};
   (incenStaffList || []).forEach(n => { const k = incenNormName(n); if (k && k !== 'WALKIN') pool[k] = true; });
   (incenManagerList || []).forEach(n => { const k = incenNormName(n); if (k && k !== 'WALKIN') pool[k] = true; });
@@ -5670,12 +5681,16 @@ function renderIncenAllStaff(host, month, months) {
         <button type="button" data-sort="az" class="${incenLedgerSort === 'az' ? 'active' : ''}" aria-pressed="${incenLedgerSort === 'az' ? 'true' : 'false'}">A–Z</button>
       </div>
     </div>`;
-  h += `<input id="inc-staff-search" class="inc-search" type="search" placeholder="Search staff…" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search staff" value="${esc(incenLedgerQuery)}">`;
+  h += `<div class="inc-search-wrap">
+      <span class="inc-search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.8-3.8"></path></svg></span>
+      <input id="inc-staff-search" class="inc-search" type="text" placeholder="Search staff…" enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search staff" value="${esc(incenLedgerQuery)}">
+      <button type="button" id="inc-search-clear" class="inc-search-clear" aria-label="Clear search"${incenLedgerQuery ? '' : ' style="display:none"'}>×</button>
+    </div>`;
   h += `<div class="inc-card inc-all-sum-card">
       <div class="inc-all-sum-l">
         <div class="inc-eyebrow">${esc(incenMonthLabel(month).toUpperCase())} · ALL STAFF</div>
         <div class="inc-all-lbl">Total Payout</div>
-        <div class="inc-total-big">₹${esc(inr2(totalPayout))}</div>
+        <div class="inc-total-big">${esc(inr(totalPayout))}</div>
       </div>
       <div class="inc-all-sum-r"><span>Active Staff</span><b>${active.length}</b></div>
     </div>`;
@@ -5713,24 +5728,24 @@ function renderIncenLedger() {
     </div>`;
   h += `<div class="inc-card inc-total">
       <div class="inc-eyebrow">${esc(incenMonthLabel(month).toUpperCase())} TOTAL · ${rows.length} ${rows.length === 1 ? 'ENTRY' : 'ENTRIES'}</div>
-      <div class="inc-total-big">₹${esc(inr2(tot.total))}</div>
+      <div class="inc-total-big">${esc(inr(tot.total))}</div>
       <div class="inc-chips5">
-        <div class="inc-c5"><span>Booking</span><b>₹${esc(inr2(tot.booking))}</b></div>
-        <div class="inc-c5"><span>Coke</span><b>₹${esc(inr2(tot.coke))}</b></div>
-        <div class="inc-c5"><span>Beer</span><b>₹${esc(inr2(tot.beer))}</b></div>
-        <div class="inc-c5"><span>Food</span><b>₹${esc(inr2(tot.food))}</b></div>
-        <div class="inc-c5"><span>Sel1</span><b>₹${esc(inr2(tot.sel1))}</b></div>
+        <div class="inc-c5"><span>Booking</span><b>${esc(inr(tot.booking))}</b></div>
+        <div class="inc-c5"><span>Coke</span><b>${esc(inr(tot.coke))}</b></div>
+        <div class="inc-c5"><span>Beer</span><b>${esc(inr(tot.beer))}</b></div>
+        <div class="inc-c5"><span>Food</span><b>${esc(inr(tot.food))}</b></div>
+        <div class="inc-c5"><span>Sel1</span><b>${esc(inr(tot.sel1))}</b></div>
       </div>
     </div>`;
-  const cell = (v, cls) => `<td class="${cls}${v > 0 ? '' : ' c0'}">${v > 0 ? esc(inr2(v)) : '–'}</td>`;
+  const cell = (v, cls) => `<td class="${cls}${v > 0 ? '' : ' c0'}">${v > 0 ? esc(inr(v)) : '–'}</td>`;
   const body = rows.length
-    ? rows.map(r => `<tr><td class="d">${esc(String(r.date).slice(5).replace('-', '/'))}</td><td>${esc(String(r.room))}</td>${cell(r.booking, '')}${cell(r.coke, '')}${cell(r.beer, '')}${cell(r.food, '')}${cell(r.sel1, 'ok-c')}<td class="day${r.total > 0 ? '' : ' c0'}">${r.total > 0 ? esc(inr2(r.total)) : '–'}</td></tr>`).join('')
+    ? rows.map(r => `<tr><td class="d">${esc(String(r.date).slice(5).replace('-', '/'))}</td><td>${esc(String(r.room))}</td>${cell(r.booking, '')}${cell(r.coke, '')}${cell(r.beer, '')}${cell(r.food, '')}${cell(r.sel1, 'ok-c')}<td class="day${r.total > 0 ? '' : ' c0'}">${r.total > 0 ? esc(inr(r.total)) : '–'}</td></tr>`).join('')
     : `<tr><td colspan="8" style="text-align:center;color:var(--quiet);padding:18px 0">No entries for ${esc(staff || 'this staff')} in ${esc(incenMonthLabel(month))}.</td></tr>`;
   h += `<div class="inc-card inc-ledger-card"><div class="inc-table-wrap"><table>
       <colgroup><col style="width:13%"><col style="width:10%"><col style="width:14%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col style="width:19%"></colgroup>
       <thead><tr><th>Date</th><th>Room</th><th>Booking</th><th>Coke</th><th>Beer</th><th>Food</th><th>Sel1</th><th>Total</th></tr></thead>
       <tbody>${body}</tbody>
-      <tfoot><tr><td colspan="2">Total</td><td>${esc(inr2(tot.booking))}</td><td>${esc(inr2(tot.coke))}</td><td>${esc(inr2(tot.beer))}</td><td>${esc(inr2(tot.food))}</td><td class="ok-c">${esc(inr2(tot.sel1))}</td><td class="day">${esc(inr2(tot.total))}</td></tr></tfoot>
+      <tfoot><tr><td colspan="2">Total</td><td>${esc(inr(tot.booking))}</td><td>${esc(inr(tot.coke))}</td><td>${esc(inr(tot.beer))}</td><td>${esc(inr(tot.food))}</td><td class="ok-c">${esc(inr(tot.sel1))}</td><td class="day">${esc(inr(tot.total))}</td></tr></tfoot>
     </table></div>
     <div class="inc-ledger-note">Booking = auto booking incentive (rooms booked by this staff) · Total = row total</div>
     </div>`;
@@ -5744,22 +5759,22 @@ function incenSummaryText() {
   const tot = incenLedgerTotals(rows);
   const lines = [];
   lines.push('*A+ INCENTIVE SUMMARY · ' + incenMonthLabel(month) + ' · ' + staff + '*');
-  lines.push('Booking  ₹' + inr2(tot.booking));
-  lines.push('Coke  ₹' + inr2(tot.coke));
-  lines.push('Beer  ₹' + inr2(tot.beer));
-  lines.push('Food  ₹' + inr2(tot.food));
-  lines.push('Sel1  ₹' + inr2(tot.sel1));
-  lines.push('*TOTAL  ₹' + inr2(tot.total) + '*');
+  lines.push('Booking  ' + inr(tot.booking));
+  lines.push('Coke  ' + inr(tot.coke));
+  lines.push('Beer  ' + inr(tot.beer));
+  lines.push('Food  ' + inr(tot.food));
+  lines.push('Sel1  ' + inr(tot.sel1));
+  lines.push('*TOTAL  ' + inr(tot.total) + '*');
   lines.push('');
   lines.push('Details (' + rows.length + '):');
   rows.forEach(r => {
     const parts = [];
-    if (r.booking > 0) parts.push('Booking ' + inr2(r.booking));
-    if (r.coke > 0) parts.push('Coke ' + inr2(r.coke));
-    if (r.beer > 0) parts.push('Beer ' + inr2(r.beer));
-    if (r.food > 0) parts.push('Food ' + inr2(r.food));
-    if (r.sel1 > 0) parts.push('Sel1 ' + inr2(r.sel1));
-    lines.push(String(r.date).slice(5).replace('-', '/') + ' · Room ' + r.room + ': ' + (parts.join(' + ') || '–') + ' = ' + inr2(r.total));
+    if (r.booking > 0) parts.push('Booking ' + inr(r.booking));
+    if (r.coke > 0) parts.push('Coke ' + inr(r.coke));
+    if (r.beer > 0) parts.push('Beer ' + inr(r.beer));
+    if (r.food > 0) parts.push('Food ' + inr(r.food));
+    if (r.sel1 > 0) parts.push('Sel1 ' + inr(r.sel1));
+    lines.push(String(r.date).slice(5).replace('-', '/') + ' · Room ' + r.room + ': ' + (parts.join(' + ') || '–') + ' = ' + inr(r.total));
   });
   return lines.join('\n');
 }
@@ -5770,13 +5785,13 @@ function incenAllSummaryText() {
   const total = Math.round(active.reduce((a, r) => a + r.total, 0) * 100) / 100;
   const lines = [];
   lines.push('*A+ INCENTIVE SUMMARY · ' + incenMonthLabel(month) + ' · ALL STAFF*');
-  lines.push('Total Payout  ₹' + inr2(total));
+  lines.push('Total Payout  ' + inr(total));
   lines.push('Active Staff  ' + active.length);
   if (list.length) {
     lines.push('');
     list.forEach((r, i) => {
-      lines.push((i + 1) + '. ' + r.name + '  ₹' + inr2(r.total));
-      lines.push('   Booking ' + inr2(r.booking) + ' · Coke ' + inr2(r.coke) + ' · Beer ' + inr2(r.beer) + ' · Food ' + inr2(r.food) + ' · Sel1 ' + inr2(r.sel1));
+      lines.push((i + 1) + '. ' + r.name + '  ' + inr(r.total));
+      lines.push('   Booking ' + inr(r.booking) + ' · Coke ' + inr(r.coke) + ' · Beer ' + inr(r.beer) + ' · Food ' + inr(r.food) + ' · Sel1 ' + inr(r.sel1));
     });
   }
   return lines.join('\n');
@@ -6104,7 +6119,7 @@ $('inc-entry').addEventListener('input', e => {
     const box = t.closest('.inc-box');
     if (box) box.classList.toggle('auto', k === 'sel1' && row.tag === 'Sel1' && clean === '200');
     const tot = $('inc-total');
-    if (tot) tot.textContent = '₹' + inr(incenEnteredTotal(incenDraft));
+    if (tot) tot.textContent = inr(incenEnteredTotal(incenDraft));
   }
 });
 $('inc-entry').addEventListener('keydown', e => {
@@ -6122,12 +6137,37 @@ $('inc-ledger').addEventListener('change', e => {
 });
 $('inc-ledger').addEventListener('input', e => {
   const t = e.target;
-  if (t && t.id === 'inc-staff-search') { incenLedgerQuery = t.value || ''; incenRefreshAllList(); }
+  if (t && t.id === 'inc-staff-search') {
+    incenLedgerQuery = t.value || '';
+    const c = $('inc-search-clear');
+    if (c) c.style.display = incenLedgerQuery ? '' : 'none';
+    incenRefreshAllList();
+  }
+});
+$('inc-ledger').addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.key === 'Escape' && t && t.id === 'inc-staff-search' && (t.value || incenLedgerQuery)) {
+    e.preventDefault();
+    incenLedgerQuery = '';
+    t.value = '';
+    const c = $('inc-search-clear');
+    if (c) c.style.display = 'none';
+    incenRefreshAllList();
+  }
 });
 $('inc-ledger').addEventListener('click', e => {
   const t = e.target;
   if (!t || !t.closest) return;
   if (t.closest('#inc-copy')) { copyIncenSummary(); return; }
+  if (t.closest('#inc-search-clear')) {
+    incenLedgerQuery = '';
+    const inp = $('inc-staff-search');
+    if (inp) { inp.value = ''; try { inp.focus(); } catch (_) {} }
+    const c = $('inc-search-clear');
+    if (c) c.style.display = 'none';
+    incenRefreshAllList();
+    return;
+  }
   if (t.closest('#inc-all-back')) { incenLedgerStaff = ''; renderIncenLedger(); try { window.scrollTo(0, 0); } catch (_) {} return; }
   const sortBtn = t.closest('[data-sort]');
   if (sortBtn) { incenLedgerSort = sortBtn.getAttribute('data-sort') === 'az' ? 'az' : 'total'; renderIncenLedger(); return; }
